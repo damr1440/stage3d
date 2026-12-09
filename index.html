@@ -820,6 +820,31 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
   pointer-events: none;
 }
 .stage-countdown-banner.hidden { display: none !important; }
+#pane-timeline.tl-expanded { height: 19rem !important; }
+.kf-span-bar {
+  position: absolute;
+  top: 50%;
+  height: 5px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  opacity: 0.34;
+  pointer-events: none;
+}
+.tl-btn-mini {
+  padding: 0 0.28rem;
+  border-radius: 0.22rem;
+  border: 1px solid transparent;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.tl-btn-mini:hover {
+  border-color: var(--primary);
+  color: var(--foreground);
+  background: var(--content);
+}
+.tl-track-muted { opacity: 0.42; }
 
   </style>
 </head>
@@ -1089,6 +1114,8 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             </label>
           </div>
           <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-dock-autoblend" class="dock-mode-btn border-[var(--primary)]/70" title="Auto-Blend Subject Lighting, Silhouette Rim, Floor Shadow & Reflection into 3D Scene">Auto-Blend</button>
+            <button id="btn-dock-recplay" class="dock-mode-btn border-[var(--error)]/70" title="Play Global Timeline from 0s & Record Live Camera Feed Together">Rec+Play</button>
             <button data-dock-place="center" class="dock-place-btn dock-mode-btn" title="Center Hero on Stage">Center</button>
             <button data-dock-place="left" class="dock-place-btn dock-mode-btn" title="Anchor Left">Left</button>
             <button data-dock-place="right" class="dock-place-btn dock-mode-btn" title="Anchor Right">Right</button>
@@ -1098,7 +1125,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5 overflow-x-auto pt-0.5 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-0.5 border-t border-[var(--border)]">
           <div class="flex items-center gap-1 shrink-0">
             <button data-dock-key="0" class="dock-key-btn dock-mode-btn active" title="Chroma Key (Green / Blue / Solid Color)">Chroma</button>
             <button data-dock-key="4" class="dock-key-btn dock-mode-btn" title="Clean Room Difference Key — No Green Screen Needed!">Clean Room</button>
@@ -1112,9 +1139,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
+            <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)]" title="3D Scene Light & Environment Color Blend">
+              <span>Blend</span>
+              <input id="dock-blend-slider" type="range" min="0" max="1" step="0.02" value="0.52" class="studio-slider" style="width:44px;" />
+            </label>
             <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)]">
               <span>Tol</span>
-              <input id="dock-sim-slider" type="range" min="0.04" max="0.72" step="0.01" value="0.25" class="studio-slider" style="width:44px;" />
+              <input id="dock-sim-slider" type="range" min="0.04" max="0.72" step="0.01" value="0.25" class="studio-slider" style="width:42px;" />
             </label>
             <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)]">
               <span>Edge</span>
@@ -1238,35 +1269,57 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-add-obj-kf" title="Add Keyframe for Selected Object (K)" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">
-          + Object Key
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-key-all" title="Global Keyframe Snapshot (Shift+K): Key Camera + Lighting + Look + Motion + Selected Object" class="px-2 py-1 rounded bg-[var(--primary)]/15 border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-[11px] font-semibold transition-colors">
+          + Key All
         </button>
-        <button id="btn-add-cam-kf" title="Add Keyframe for Camera (C)" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">
-          + Cam Key
+        <button id="btn-add-cam-kf" title="Add Camera Keyframe (C)" class="px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">
+          + Cam
+        </button>
+        <button id="btn-add-light-kf" title="Add Stage & Lighting Keyframe" class="px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">
+          + Light
+        </button>
+        <button id="btn-add-look-kf" title="Add Cinema Look & Post-FX Keyframe" class="px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">
+          + Look
+        </button>
+        <button id="btn-add-motion-kf" title="Add Global Motion & Speed Keyframe" class="px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">
+          + Motion
+        </button>
+        <button id="btn-add-obj-kf" title="Add Keyframe for Selected Object (K)" class="px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">
+          + Obj
         </button>
 
-        <div id="kf-edit-controls" class="hidden items-center gap-1.5 pl-1 border-l border-[var(--border)]">
-          <select id="kf-ease-select" title="Keyframe Easing" class="bg-[var(--content)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs">
-            <option value="smooth">Smooth (Cubic)</option>
+        <div id="kf-edit-controls" class="hidden items-center gap-1 pl-1 border-l border-[var(--border)]">
+          <select id="kf-ease-select" title="Keyframe Easing" class="bg-[var(--content)] border border-[var(--border)] rounded px-1 py-0.5 text-[11px]">
+            <option value="smooth">Smooth</option>
             <option value="expoOut">Expo Out</option>
             <option value="backOut">Overshoot</option>
-            <option value="elasticOut">Elastic Snap</option>
-            <option value="bounceOut">Bounce Out</option>
-            <option value="sineInOut">Sine Glide</option>
+            <option value="elasticOut">Elastic</option>
+            <option value="bounceOut">Bounce</option>
+            <option value="sineInOut">Sine</option>
             <option value="easeOut">Ease Out</option>
             <option value="easeIn">Ease In</option>
-            <option value="step">Hold / Step</option>
+            <option value="step">Step</option>
             <option value="linear">Linear</option>
           </select>
-          <button id="btn-delete-kf" title="Delete Selected Keyframe" class="px-2 py-0.5 rounded border border-[var(--border)] text-[var(--error)] hover:bg-[var(--error)]/10 text-xs font-medium">
-            Del Key
+          <button id="btn-dup-kf" title="Duplicate Selected Keyframe (+0.5s)" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">
+            Dup
+          </button>
+          <button id="btn-delete-kf" title="Delete Selected Keyframe" class="px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--error)] hover:bg-[var(--error)]/10 text-[11px] font-medium">
+            Del
           </button>
         </div>
 
+        <button id="btn-tl-snap" title="Snap Keyframe Dragging to 0.25s Grid" class="px-1.5 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/15 text-[11px] font-medium">
+          Snap
+        </button>
+        <button id="btn-tl-expand" title="Expand / Collapse Global Multi-Track Timeline" class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">
+          Expand
+        </button>
+
         <label class="flex items-center gap-1 text-[var(--muted-foreground)] pl-1 border-l border-[var(--border)]">
           <span>Dur</span>
-          <input id="input-duration" type="number" min="2" max="60" step="1" value="8" class="w-12 bg-[var(--content)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs font-mono tabular-nums text-[var(--foreground)]" />
+          <input id="input-duration" type="number" min="2" max="60" step="1" value="8" class="w-11 bg-[var(--content)] border border-[var(--border)] rounded px-1 py-0.5 text-xs font-mono tabular-nums text-[var(--foreground)]" />
           <span>s</span>
         </label>
       </div>
@@ -3425,6 +3478,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       uniform vec3 uKeyLightCol;
       uniform vec3 uRimLightCol;
       uniform vec3 uAccentLightCol;
+      uniform vec3 uKeyDir;
+      uniform vec3 uRimDir;
+      uniform vec3 uAmbientGround;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform float uSceneBlend;   // 0..1 seamless 3D environment color & relighting blend
+      uniform int uIsChromaStage;
       uniform float uTime;
       uniform float uClipPlaneY;
       uniform float uClipSign;
@@ -3450,21 +3510,19 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
 
       void main() {
-        if (uClipSign > 0.5 && vWorldPos.y > uClipPlaneY + 0.008) discard;
+        bool clipOut = (uClipSign > 0.5 && vWorldPos.y > uClipPlaneY + 0.008);
 
         vec2 uv = vUV;
         if (uFlipX == 1) uv.x = 1.0 - uv.x;
 
         // 4-side garbage matte crop (removes light stands / studio edges outside green screen)
-        if (uv.x < uCrop.x || uv.x > (1.0 - uCrop.y) || uv.y < uCrop.w || uv.y > (1.0 - uCrop.z)) {
-          discard;
-        }
+        bool cropOut = (uv.x < uCrop.x || uv.x > (1.0 - uCrop.y) || uv.y < uCrop.w || uv.y > (1.0 - uCrop.z));
 
-        vec4 tex = texture(uTex, uv);
+        vec4 tex = texture(uTex, clamp(uv, vec2(0.0), vec2(1.0)));
         vec3 srgb = tex.rgb;
-        float alpha = tex.a * uOpacity;
+        float alpha = cropOut ? 0.0 : (tex.a * uOpacity);
 
-        if (uKeyMode == 0 || uKeyMode == 5) {
+        if (!cropOut && (uKeyMode == 0 || uKeyMode == 5)) {
           // Perceptual YCbCr Chroma Key (Mode 0: manual/eyedropper, Mode 5: Auto Smart-Key)
           vec3 py = rgb2ycbcr(srgb);
           vec3 ky = rgb2ycbcr(uKeyColor);
@@ -3496,17 +3554,17 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
               srgb = mix(srgb, vec3(luma), spillFactor * 0.75);
             }
           }
-        } else if (uKeyMode == 1) {
+        } else if (!cropOut && uKeyMode == 1) {
           // Luma Dark Key (removes black/dark backgrounds for VFX overlays)
           float luma = dot(srgb, vec3(0.299, 0.587, 0.114));
           float lo = clamp(uSimilarity * 0.65 + uChoke * 0.2, 0.01, 0.9);
           alpha *= smoothstep(lo, lo + max(0.02, uSmoothness), luma);
-        } else if (uKeyMode == 2) {
+        } else if (!cropOut && uKeyMode == 2) {
           // White Studio Backdrop Key
           float dWhite = length(vec3(1.0) - srgb);
           float lo = clamp(uSimilarity * 0.85 + uChoke * 0.2, 0.01, 0.95);
           alpha *= smoothstep(lo, lo + max(0.02, uSmoothness), dWhite);
-        } else if (uKeyMode == 4) {
+        } else if (!cropOut && uKeyMode == 4) {
           // Clean-Plate / Empty-Room Background Subtraction (NO Green Screen Needed!)
           if (uHasBgRef == 1) {
             vec2 stepUV = vec2(1.0 / 360.0, 1.0 / 202.0);
@@ -3522,6 +3580,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           }
         }
 
+        // Compute real-time silhouette edge normal BEFORE any discard (strict uniform control flow)
+        vec2 silGrad = vec2(dFdx(alpha), dFdy(alpha));
+        float silEdge = smoothstep(0.08, 0.72, length(silGrad)) * smoothstep(0.25, 0.92, alpha);
+        vec2 silNorm = length(silGrad) > 0.01 ? normalize(-silGrad) : vec2(0.0, 1.0);
+
+        if (clipOut || cropOut) discard;
+
         if (uMatteView == 1) {
           fragColor = vec4(vec3(alpha), 1.0);
           return;
@@ -3536,16 +3601,43 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         // Convert to Linear HDR space for Stage3D ACES pipeline
         vec3 col = pow(max(srgb, vec3(0.0)), vec3(2.2));
 
-        // 3D Stage Relighting & Edge Light Wrap (integrates subject into 3D environment)
+        // Seamless Virtual Production 3D Environment Relighting & Color Integration
         vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
         vec3 V = normalize(uCamPos - vWorldPos);
         float NdotV = max(dot(N, V), 0.0);
+        float blendAmt = clamp(uSceneBlend, 0.0, 1.0);
+
+        if (blendAmt > 0.005) {
+          // 1. Subtle 3D Studio Color-Temp & Directional Key Shading across torso/face
+          vec2 key2D = normalize(uKeyDir.xy + vec2(0.0001));
+          vec2 rim2D = normalize(uRimDir.xy + vec2(0.0001));
+          float dirSide = clamp(dot(vUV * 2.0 - 1.0, key2D) * 0.5 + 0.5, 0.0, 1.0);
+          vec3 stageGrade = mix(vec3(1.0), mix(uAmbientGround * 0.65 + vec3(0.48), uKeyLightCol * 0.72 + vec3(0.38), dirSide), blendAmt * 0.36);
+          col *= stageGrade;
+
+          // 2. Floor & Ambient Bounce Lift on lower body (grounds subject onto illuminated 3D floor)
+          float floorBounce = pow(clamp(1.0 - vUV.y, 0.0, 1.0), 2.2);
+          col += (uAmbientGround * 0.25 + uAccentLightCol * 0.10) * floorBounce * blendAmt * 0.26;
+
+          // 3. Soft Directional Silhouette Rim Backlight (hair & shoulders catch 3D rim/key light naturally)
+          float rimCatch = clamp(dot(silNorm, rim2D) * 0.6 + 0.35, 0.0, 1.0);
+          float keyCatch = clamp(dot(silNorm, key2D) * 0.55 + 0.25, 0.0, 1.0);
+          vec3 silGlow = uRimLightCol * rimCatch * 0.32 + uKeyLightCol * keyCatch * 0.18 + uAccentLightCol * 0.12;
+          col += silGlow * silEdge * blendAmt * (0.35 + uLightWrap * 0.42);
+        }
+
         if (uLightWrap > 0.005) {
-          float edgeMask = clamp((1.0 - alpha) * 2.2, 0.0, 1.0);
-          float fres = pow(1.0 - NdotV, 2.2);
-          vec3 envTint = mix(uKeyLightCol, uRimLightCol, 0.55) * 0.55 + uAccentLightCol * 0.35;
-          col = mix(col, col * mix(vec3(1.0), uKeyLightCol * 0.7 + vec3(0.45), 0.35), uLightWrap * 0.35);
-          col += envTint * (edgeMask * 0.85 + fres * 0.45) * uLightWrap;
+          float edgeMask = clamp((1.0 - alpha) * 1.15 + silEdge * 0.28, 0.0, 1.0);
+          float fres = pow(1.0 - NdotV, 2.5);
+          vec3 envTint = mix(uKeyLightCol, uRimLightCol, 0.55) * 0.34 + uAccentLightCol * 0.20;
+          col += envTint * (edgeMask * 0.42 + fres * 0.22) * uLightWrap * smoothstep(0.18, 0.85, alpha);
+        }
+
+        // Match 3D Stage Atmospheric Distance Fog
+        if (uIsChromaStage == 0 && uFogDensity > 0.0001 && blendAmt > 0.01) {
+          float camDist = length(uCamPos - vWorldPos);
+          float fogFactor = (1.0 - exp(-pow(camDist * uFogDensity, 1.65))) * blendAmt * 0.75;
+          col = mix(col, uFogColor, clamp(fogFactor, 0.0, 0.85));
         }
 
         // Optional 3D Hologram Call Mode
@@ -4898,7 +4990,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           smoothness: 0.12,
           spill: 0.72,
           choke: 0.0,
-          lightWrap: 0.45,
+          lightWrap: 0.52,
+          sceneBlend: 0.52,
+          groundShadow: true,
           exposure: 1.02,
           saturation: 1.05,
           flipX: false,
@@ -8715,9 +8809,11 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       document.querySelectorAll('.dock-key-btn').forEach(btn => {
         btn.classList.toggle('active', parseInt(btn.dataset.dockKey, 10) === (p.keyMode ?? 0));
       });
+      const bl = document.getElementById('dock-blend-slider');
       const sim = document.getElementById('dock-sim-slider');
       const sm = document.getElementById('dock-smooth-slider');
       const sp = document.getElementById('dock-spill-slider');
+      if (bl) bl.value = p.sceneBlend ?? 0.52;
       if (sim) sim.value = p.similarity ?? 0.25;
       if (sm) sm.value = p.smoothness ?? 0.12;
       if (sp) sp.value = p.spill ?? 0.78;
@@ -8743,6 +8839,27 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
       if (activeInspectorTab === 'object') renderInspector();
       showToast(`Positioned live subject: ${mode}`);
+    }
+
+    function autoBlendSubjectToScene() {
+      const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      snapshotProject();
+      const p = subj.params;
+      const floorY = project.lighting.floorY ?? -1.05;
+      const halfH = (p.height || 1.75) * 0.5 * (subj.scale[1] || 1);
+      p.sceneBlend = 0.68;
+      p.lightWrap = 0.72;
+      p.groundShadow = true;
+      p.billboard = true;
+      p.spill = Math.max(p.spill ?? 0.72, 0.78);
+      subj.pos[1] = Number((floorY + halfH).toFixed(2));
+      if ((project.lighting.floorReflect ?? 0) < 0.35) {
+        project.lighting.floorReflect = 0.48;
+      }
+      syncLiveCamDock();
+      renderGreenScreenControls();
+      if (activeInspectorTab === 'object' || activeInspectorTab === 'lighting') renderInspector();
+      showToast('Auto-Blended subject lighting, silhouette rim, contact shadow & reflection into 3D scene!');
     }
 
     function snapshotProject() {
@@ -8803,7 +8920,134 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       return sorted[0];
     }
 
+    let timelineSnapEnabled = true;
+    let timelineExpanded = false;
+
+    function ensureGlobalTimelineTracks(proj = project) {
+      if (!proj) return;
+      if (!Array.isArray(proj.lightingKeyframes)) proj.lightingKeyframes = [];
+      if (!Array.isArray(proj.postKeyframes)) proj.postKeyframes = [];
+      if (!Array.isArray(proj.motionKeyframes)) proj.motionKeyframes = [];
+      if (!proj.globalMotion) proj.globalMotion = { speedScale: 1.0, ampScale: 1.0, deformScale: 1.0, audioGain: 1.0 };
+      if (!proj.trackMuted) proj.trackMuted = {};
+    }
+
+    function lerpHexColor(hexA, hexB, u) {
+      const parse = (h) => {
+        const s = (h || '#ffffff').replace('#', '');
+        const f = s.length === 3 ? s.split('').map(c => c + c).join('') : s.padEnd(6, '0');
+        const n = parseInt(f, 16) || 0;
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      };
+      const a = parse(hexA), b = parse(hexB);
+      const r = Math.round(lerp(a[0], b[0], u));
+      const g = Math.round(lerp(a[1], b[1], u));
+      const bl = Math.round(lerp(a[2], b[2], u));
+      return `#${[r, g, bl].map(v => clamp(v, 0, 255).toString(16).padStart(2, '0')).join('')}`;
+    }
+
+    function evaluateGlobalMotion(t) {
+      ensureGlobalTimelineTracks();
+      const base = project.globalMotion;
+      if (project.trackMuted.motion || !project.motionKeyframes.length) return { ...base };
+      const res = evalKeyframes(project.motionKeyframes, t, base);
+      if (res && res.interp) {
+        const { a, b, e } = res;
+        return {
+          speedScale: lerp(a.speedScale ?? 1, b.speedScale ?? 1, e),
+          ampScale: lerp(a.ampScale ?? 1, b.ampScale ?? 1, e),
+          deformScale: lerp(a.deformScale ?? 1, b.deformScale ?? 1, e),
+          audioGain: lerp(a.audioGain ?? 1, b.audioGain ?? 1, e)
+        };
+      }
+      return {
+        speedScale: res?.speedScale ?? base.speedScale,
+        ampScale: res?.ampScale ?? base.ampScale,
+        deformScale: res?.deformScale ?? base.deformScale,
+        audioGain: res?.audioGain ?? base.audioGain
+      };
+    }
+
+    function evaluateLighting(t) {
+      ensureGlobalTimelineTracks();
+      const base = project.lighting;
+      if (project.trackMuted.lighting || !project.lightingKeyframes.length) return base;
+      const res = evalKeyframes(project.lightingKeyframes, t, base);
+      if (res && res.interp) {
+        const { a, b, e } = res;
+        return {
+          ...base,
+          keyIntensity: lerp(a.keyIntensity ?? base.keyIntensity, b.keyIntensity ?? base.keyIntensity, e),
+          keyAzimuth: lerp(a.keyAzimuth ?? base.keyAzimuth, b.keyAzimuth ?? base.keyAzimuth, e),
+          keyElevation: lerp(a.keyElevation ?? base.keyElevation, b.keyElevation ?? base.keyElevation, e),
+          keyColor: lerpHexColor(a.keyColor || base.keyColor, b.keyColor || base.keyColor, e),
+          rimIntensity: lerp(a.rimIntensity ?? base.rimIntensity, b.rimIntensity ?? base.rimIntensity, e),
+          rimColor: lerpHexColor(a.rimColor || base.rimColor, b.rimColor || base.rimColor, e),
+          accentIntensity: lerp(a.accentIntensity ?? base.accentIntensity, b.accentIntensity ?? base.accentIntensity, e),
+          accentColor: lerpHexColor(a.accentColor || base.accentColor, b.accentColor || base.accentColor, e),
+          fogDensity: lerp(a.fogDensity ?? base.fogDensity, b.fogDensity ?? base.fogDensity, e),
+          floorReflect: lerp(a.floorReflect ?? (base.floorReflect ?? 0.38), b.floorReflect ?? (base.floorReflect ?? 0.38), e),
+          glowIntensity: lerp(a.glowIntensity ?? (base.glowIntensity ?? 1.0), b.glowIntensity ?? (base.glowIntensity ?? 1.0), e)
+        };
+      }
+      return res ? { ...base, ...res } : base;
+    }
+
+    function evaluatePost(t) {
+      ensureGlobalTimelineTracks();
+      const base = project.post;
+      if (project.trackMuted.post || !project.postKeyframes.length) return base;
+      const res = evalKeyframes(project.postKeyframes, t, base);
+      if (res && res.interp) {
+        const { a, b, e } = res;
+        return {
+          ...base,
+          bloom: lerp(a.bloom ?? base.bloom, b.bloom ?? base.bloom, e),
+          exposure: lerp(a.exposure ?? base.exposure, b.exposure ?? base.exposure, e),
+          contrast: lerp(a.contrast ?? base.contrast, b.contrast ?? base.contrast, e),
+          saturation: lerp(a.saturation ?? (base.saturation ?? 1), b.saturation ?? (base.saturation ?? 1), e),
+          dofStrength: lerp(a.dofStrength ?? (base.dofStrength ?? 0), b.dofStrength ?? (base.dofStrength ?? 0), e),
+          focusDist: lerp(a.focusDist ?? (base.focusDist ?? 5.5), b.focusDist ?? (base.focusDist ?? 5.5), e),
+          anamorphic: lerp(a.anamorphic ?? (base.anamorphic ?? 0), b.anamorphic ?? (base.anamorphic ?? 0), e),
+          godRays: lerp(a.godRays ?? (base.godRays ?? 0), b.godRays ?? (base.godRays ?? 0), e),
+          glitch: lerp(a.glitch ?? (base.glitch ?? 0), b.glitch ?? (base.glitch ?? 0), e),
+          vignette: lerp(a.vignette ?? base.vignette, b.vignette ?? base.vignette, e),
+          chromatic: lerp(a.chromatic ?? base.chromatic, b.chromatic ?? base.chromatic, e),
+          letterbox: lerp(a.letterbox ?? (base.letterbox ?? 0), b.letterbox ?? (base.letterbox ?? 0), e)
+        };
+      }
+      return res ? { ...base, ...res } : base;
+    }
+
+    function evaluateObjectAnimatedProps(obj, t) {
+      ensureGlobalTimelineTracks();
+      const baseOp = obj.material?.opacity ?? 1.0;
+      const baseEm = obj.material?.emissiveStrength ?? 0.0;
+      const baseBlend = obj.params?.sceneBlend ?? 0.52;
+      const baseWrap = obj.params?.lightWrap ?? 0.52;
+      if (project.trackMuted[obj.id] || !obj.keyframes || !obj.keyframes.length) {
+        return { opacity: baseOp, emissiveStrength: baseEm, sceneBlend: baseBlend, lightWrap: baseWrap };
+      }
+      const res = evalKeyframes(obj.keyframes, t, obj);
+      if (res && res.interp) {
+        const { a, b, e } = res;
+        return {
+          opacity: lerp(a.opacity ?? baseOp, b.opacity ?? baseOp, e),
+          emissiveStrength: lerp(a.emissiveStrength ?? baseEm, b.emissiveStrength ?? baseEm, e),
+          sceneBlend: lerp(a.sceneBlend ?? baseBlend, b.sceneBlend ?? baseBlend, e),
+          lightWrap: lerp(a.lightWrap ?? baseWrap, b.lightWrap ?? baseWrap, e)
+        };
+      }
+      return {
+        opacity: res?.opacity ?? baseOp,
+        emissiveStrength: res?.emissiveStrength ?? baseEm,
+        sceneBlend: res?.sceneBlend ?? baseBlend,
+        lightWrap: res?.lightWrap ?? baseWrap
+      };
+    }
+
     function evaluateCamera(t) {
+      ensureGlobalTimelineTracks();
       const c = project.camera;
       let targetOverride = null;
       if (c.trackObjId) {
@@ -8813,7 +9057,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           targetOverride = [...tr.pos];
         }
       }
-      if (camManualOverride) {
+      if (camManualOverride || project.trackMuted.camera) {
         return { yaw: c.yaw, pitch: c.pitch, dist: c.dist, target: targetOverride || [...c.target], fov: c.fov, roll: c.roll };
       }
       const res = evalKeyframes(c.keyframes, t, c);
@@ -8852,8 +9096,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     }
 
     function evaluateObjectTransform(obj, t) {
+      ensureGlobalTimelineTracks();
       let pos = [...obj.pos], rot = [...obj.rot], scale = [...obj.scale];
-      if (obj.keyframes && obj.keyframes.length) {
+      if (!project.trackMuted[obj.id] && obj.keyframes && obj.keyframes.length) {
         const res = evalKeyframes(obj.keyframes, t, obj);
         if (res && res.interp) {
           const { a, b, e } = res;
@@ -8864,9 +9109,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           pos = [...res.pos]; rot = [...res.rot]; scale = [...res.scale];
         }
       }
-      // Procedural motion modifier (13 behaviors + axis + phase)
+      // Procedural motion modifier (13 behaviors + axis + phase + global timeline speed/amp)
+      const gMot = evaluateGlobalMotion(t);
       const m = obj.motion || {};
-      const spd = m.speed ?? 1.0, amp = m.amp ?? 0.2, del = m.delay ?? 0;
+      const spd = (m.speed ?? 1.0) * (gMot.speedScale ?? 1.0);
+      const amp = (m.amp ?? 0.2) * (gMot.ampScale ?? 1.0);
+      const del = m.delay ?? 0;
       const axis = m.axis || 'y';
       const phaseRad = (m.phase || 0) * DEG2RAD;
       const mt = Math.max(0, t - del);
@@ -9302,12 +9550,22 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     // Build list of renderable draw calls for current frame
     function buildDrawList(t, camYaw = 0) {
       const draws = [];
+      const gMot = evaluateGlobalMotion(t);
+      const dScale = gMot.deformScale ?? 1.0;
+      const floorY = (project.lighting.floorY ?? -1.05);
       for (const obj of project.objects) {
         if (!obj.visible) continue;
         const tr = evaluateObjectTransform(obj, t);
         const baseM = mat4TRS(tr.pos, tr.rot, tr.scale);
-        const mat = obj.material;
-        const deform = obj.deform || { twist: 0, wave: 0, taper: 0, audioSpike: 0 };
+        const animProps = evaluateObjectAnimatedProps(obj, t);
+        const mat = { ...obj.material, opacity: animProps.opacity, emissiveStrength: animProps.emissiveStrength };
+        const rawDf = obj.deform || { twist: 0, wave: 0, taper: 0, audioSpike: 0 };
+        const deform = {
+          twist: (rawDf.twist || 0) * dScale,
+          wave: (rawDf.wave || 0) * dScale,
+          taper: (rawDf.taper || 0) * dScale,
+          audioSpike: (rawDf.audioSpike || 0) * dScale
+        };
 
         if (obj.type === 'particles') {
           draws.push({ kind: 'particles', obj, M: baseM });
@@ -9378,8 +9636,25 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
               M: mat4Multiply(sM, scaleM),
               tex,
               deform,
-              params: p
+              params: p,
+              animProps
             });
+            // Subtle 3D Floor Contact Shadow grounding the keyed camera subject onto the virtual stage
+            if (p.groundShadow !== false && (project.lighting.floorMode || 'grid') !== 'none') {
+              const shadowW = Math.max(0.45, w * 0.28 * (tr.scale[0] || 1));
+              const shadowD = Math.max(0.28, w * 0.14 * (tr.scale[2] || 1));
+              const shM = mat4TRS([tr.pos[0], floorY + 0.012, tr.pos[2]], [0, p.billboard ? (camYaw || 0) : tr.rot[1], 0], [shadowW, 0.008, shadowD]);
+              draws.push({
+                kind: 'mesh',
+                mesh: engine.meshes.cylinder,
+                obj: null,
+                M: shM,
+                mat: { color: '#04060b', metallic: 0.0, roughness: 0.96, emissive: '#000', emissiveStrength: 0, opacity: 0.34 * animProps.opacity, pattern: 0 },
+                transparent: true,
+                castShadow: false,
+                doubleSided: false
+              });
+            }
             continue;
           }
 
@@ -9475,13 +9750,15 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     function renderFrame(t, exportMode = false) {
       if (!engine.ok) return;
       const W = engine.width, H = engine.height;
-      const bd = BACKDROPS[project.lighting.backdrop] || BACKDROPS.obsidian;
-      const lg = project.lighting;
-      const post = project.post;
+      const lg = evaluateLighting(t);
+      const post = evaluatePost(t);
+      const gMot = evaluateGlobalMotion(t);
+      const bd = BACKDROPS[lg.backdrop] || BACKDROPS.obsidian;
       const chromaCol = bd.chromaColor || [0.0, 0.6941, 0.251];
       const floorY = lg.floorY ?? -1.05;
 
       audioEngine.sample(t);
+      audioEngine.level = clamp(audioEngine.level * (gMot.audioGain ?? 1.0), 0, 1.8);
 
       // Compute Camera Matrices
       const cam = evaluateCamera(t);
@@ -9686,6 +9963,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform1f(chromaP.u.uDeformAudio, df.audioSpike || 0);
         gl.uniform1f(chromaP.u.uAudioLevel, audioEngine.level);
 
+        const ap = d.animProps || {};
         gl.uniform1i(chromaP.u.uKeyMode, p.keyMode ?? 0);
         gl.uniform1i(chromaP.u.uHasBgRef, mediaStudio.hasBgRef ? 1 : 0);
         gl.uniform3fv(chromaP.u.uKeyColor, hexToSrgb(p.keyColor || '#00b140'));
@@ -9693,10 +9971,11 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform1f(chromaP.u.uSmoothness, p.smoothness ?? 0.12);
         gl.uniform1f(chromaP.u.uSpill, p.spill ?? 0.78);
         gl.uniform1f(chromaP.u.uChoke, p.choke ?? 0.0);
-        gl.uniform1f(chromaP.u.uLightWrap, p.lightWrap ?? 0.42);
+        gl.uniform1f(chromaP.u.uLightWrap, ap.lightWrap ?? (p.lightWrap ?? 0.52));
+        gl.uniform1f(chromaP.u.uSceneBlend, ap.sceneBlend ?? (p.sceneBlend ?? 0.52));
         gl.uniform1f(chromaP.u.uExposure, p.exposure ?? 1.05);
         gl.uniform1f(chromaP.u.uSaturation, p.saturation ?? 1.0);
-        gl.uniform1f(chromaP.u.uOpacity, d.obj?.material?.opacity ?? 1.0);
+        gl.uniform1f(chromaP.u.uOpacity, ap.opacity ?? (d.obj?.material?.opacity ?? 1.0));
         gl.uniform1i(chromaP.u.uFlipX, p.flipX ? 1 : 0);
         gl.uniform1i(chromaP.u.uMatteView, (!cleanFeed && p.matteView) ? 1 : 0);
         gl.uniform1i(chromaP.u.uHoloMode, p.holoMode ? 1 : 0);
@@ -9705,6 +9984,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform3fv(chromaP.u.uKeyLightCol, hexToRgb(lg.keyColor));
         gl.uniform3fv(chromaP.u.uRimLightCol, hexToRgb(lg.rimColor));
         gl.uniform3fv(chromaP.u.uAccentLightCol, hexToRgb(lg.accentColor));
+        gl.uniform3fv(chromaP.u.uKeyDir, keyDir);
+        gl.uniform3fv(chromaP.u.uRimDir, rimDir);
+        gl.uniform3fv(chromaP.u.uAmbientGround, bd.ground);
+        gl.uniform3fv(chromaP.u.uFogColor, bd.fog);
+        gl.uniform1f(chromaP.u.uFogDensity, lg.fogDensity);
+        gl.uniform1i(chromaP.u.uIsChromaStage, bd.chroma ? 1 : 0);
         gl.uniform1f(chromaP.u.uClipPlaneY, floorY);
         gl.uniform1f(chromaP.u.uClipSign, clipSign);
         gl.uniform1i(chromaP.u.uSelected, isSel ? 1 : 0);
@@ -10219,25 +10504,185 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       showToast(`Camera keyframe saved at ${formatTime(tRound)}`);
     }
 
-    function addObjectKeyframe(objId = selectedObjId, t = currentTime) {
+    function getKeyframeArrayByTarget(target) {
+      ensureGlobalTimelineTracks();
+      if (target === 'camera') return project.camera.keyframes;
+      if (target === 'lighting') return project.lightingKeyframes;
+      if (target === 'post') return project.postKeyframes;
+      if (target === 'motion') return project.motionKeyframes;
+      const obj = project.objects.find(o => o.id === target);
+      return obj ? obj.keyframes : null;
+    }
+
+    function addObjectKeyframe(objId = selectedObjId, t = currentTime, silent = false) {
       const obj = project.objects.find(o => o.id === objId);
-      if (!obj) { showToast('Select an object first'); return; }
-      snapshotProject();
+      if (!obj) { if (!silent) showToast('Select an object first'); return; }
+      if (!silent) snapshotProject();
       const tRound = Math.round(t * 100) / 100;
+      const snap = {
+        pos: [...obj.pos],
+        rot: [...obj.rot],
+        scale: [...obj.scale],
+        opacity: obj.material?.opacity ?? 1.0,
+        emissiveStrength: obj.material?.emissiveStrength ?? 0.0,
+        sceneBlend: obj.params?.sceneBlend ?? 0.52,
+        lightWrap: obj.params?.lightWrap ?? 0.52
+      };
       const existing = obj.keyframes.find(k => Math.abs(k.t - tRound) < 0.08);
       if (existing) {
-        existing.pos = [...obj.pos]; existing.rot = [...obj.rot]; existing.scale = [...obj.scale];
+        Object.assign(existing, snap);
         selectedKeyframe = { target: obj.id, kfId: existing.id };
       } else {
         const id = makeId('ok');
-        obj.keyframes.push({ id, t: tRound, pos: [...obj.pos], rot: [...obj.rot], scale: [...obj.scale], ease: 'smooth' });
+        obj.keyframes.push({ id, t: tRound, ...snap, ease: 'smooth' });
         selectedKeyframe = { target: obj.id, kfId: id };
       }
       obj.keyframes.sort((a, b) => a.t - b.t);
+      if (!silent) {
+        renderTimeline();
+        renderOutliner();
+        if (activeInspectorTab === 'object') renderInspector();
+        showToast(`Saved ${obj.name} keyframe at ${formatTime(tRound)}`);
+      }
+    }
+
+    function addLightingKeyframe(t = currentTime, silent = false) {
+      ensureGlobalTimelineTracks();
+      if (!silent) snapshotProject();
+      const lg = project.lighting;
+      const tRound = Math.round(t * 100) / 100;
+      const snap = {
+        keyIntensity: lg.keyIntensity,
+        keyAzimuth: lg.keyAzimuth,
+        keyElevation: lg.keyElevation,
+        keyColor: lg.keyColor,
+        rimIntensity: lg.rimIntensity,
+        rimColor: lg.rimColor,
+        accentIntensity: lg.accentIntensity,
+        accentColor: lg.accentColor,
+        fogDensity: lg.fogDensity,
+        floorReflect: lg.floorReflect ?? 0.38,
+        glowIntensity: lg.glowIntensity ?? 1.0
+      };
+      const existing = project.lightingKeyframes.find(k => Math.abs(k.t - tRound) < 0.08);
+      if (existing) {
+        Object.assign(existing, snap);
+        selectedKeyframe = { target: 'lighting', kfId: existing.id };
+      } else {
+        const id = makeId('lk');
+        project.lightingKeyframes.push({ id, t: tRound, ...snap, ease: 'smooth' });
+        selectedKeyframe = { target: 'lighting', kfId: id };
+      }
+      project.lightingKeyframes.sort((a, b) => a.t - b.t);
+      if (!silent) {
+        renderTimeline();
+        showToast(`Stage & Lighting keyframe saved at ${formatTime(tRound)}`);
+      }
+    }
+
+    function addPostKeyframe(t = currentTime, silent = false) {
+      ensureGlobalTimelineTracks();
+      if (!silent) snapshotProject();
+      const p = project.post;
+      const tRound = Math.round(t * 100) / 100;
+      const snap = {
+        bloom: p.bloom,
+        exposure: p.exposure,
+        contrast: p.contrast,
+        saturation: p.saturation ?? 1.0,
+        dofStrength: p.dofStrength ?? 0.0,
+        focusDist: p.focusDist ?? 5.5,
+        anamorphic: p.anamorphic ?? 0.0,
+        godRays: p.godRays ?? 0.0,
+        glitch: p.glitch ?? 0.0,
+        vignette: p.vignette,
+        chromatic: p.chromatic,
+        letterbox: p.letterbox ?? 0.0
+      };
+      const existing = project.postKeyframes.find(k => Math.abs(k.t - tRound) < 0.08);
+      if (existing) {
+        Object.assign(existing, snap);
+        selectedKeyframe = { target: 'post', kfId: existing.id };
+      } else {
+        const id = makeId('pk');
+        project.postKeyframes.push({ id, t: tRound, ...snap, ease: 'smooth' });
+        selectedKeyframe = { target: 'post', kfId: id };
+      }
+      project.postKeyframes.sort((a, b) => a.t - b.t);
+      if (!silent) {
+        renderTimeline();
+        showToast(`Cinema Look & FX keyframe saved at ${formatTime(tRound)}`);
+      }
+    }
+
+    function addGlobalMotionKeyframe(t = currentTime, silent = false) {
+      ensureGlobalTimelineTracks();
+      if (!silent) snapshotProject();
+      const gm = project.globalMotion;
+      const tRound = Math.round(t * 100) / 100;
+      const snap = {
+        speedScale: gm.speedScale ?? 1.0,
+        ampScale: gm.ampScale ?? 1.0,
+        deformScale: gm.deformScale ?? 1.0,
+        audioGain: gm.audioGain ?? 1.0
+      };
+      const existing = project.motionKeyframes.find(k => Math.abs(k.t - tRound) < 0.08);
+      if (existing) {
+        Object.assign(existing, snap);
+        selectedKeyframe = { target: 'motion', kfId: existing.id };
+      } else {
+        const id = makeId('mk');
+        project.motionKeyframes.push({ id, t: tRound, ...snap, ease: 'smooth' });
+        selectedKeyframe = { target: 'motion', kfId: id };
+      }
+      project.motionKeyframes.sort((a, b) => a.t - b.t);
+      if (!silent) {
+        renderTimeline();
+        showToast(`Global Motion keyframe saved at ${formatTime(tRound)}`);
+      }
+    }
+
+    function addGlobalAllKeyframes(t = currentTime) {
+      snapshotProject();
+      const tRound = Math.round(t * 100) / 100;
+      // Camera
+      const pose = evaluateCamera(t);
+      const exCam = project.camera.keyframes.find(k => Math.abs(k.t - tRound) < 0.08);
+      if (exCam) Object.assign(exCam, { yaw: pose.yaw, pitch: pose.pitch, dist: pose.dist, target: [...pose.target], fov: pose.fov, roll: pose.roll });
+      else project.camera.keyframes.push({ id: makeId('ck'), t: tRound, yaw: pose.yaw, pitch: pose.pitch, dist: pose.dist, target: [...pose.target], fov: pose.fov, roll: pose.roll, ease: 'smooth' });
+      project.camera.keyframes.sort((a, b) => a.t - b.t);
+      camManualOverride = false;
+      updateCamDirtyBadge();
+      // Lighting, Look/FX, Global Motion, Selected Object
+      addLightingKeyframe(tRound, true);
+      addPostKeyframe(tRound, true);
+      addGlobalMotionKeyframe(tRound, true);
+      if (selectedObjId) addObjectKeyframe(selectedObjId, tRound, true);
       renderTimeline();
       renderOutliner();
-      if (activeInspectorTab === 'object') renderInspector();
-      showToast(`Saved ${obj.name} keyframe at ${formatTime(tRound)}`);
+      if (activeInspectorTab === 'camera' || activeInspectorTab === 'object') renderInspector();
+      drawCameraRadar();
+      showToast(`Global Snapshot keyed (Cam + Light + Look + Motion${selectedObjId ? ' + Object' : ''}) @ ${formatTime(tRound)}`);
+    }
+
+    function duplicateSelectedKeyframe() {
+      if (!selectedKeyframe) return;
+      const list = getKeyframeArrayByTarget(selectedKeyframe.target);
+      if (!list) return;
+      const src = list.find(k => k.id === selectedKeyframe.kfId);
+      if (!src) return;
+      snapshotProject();
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = makeId('kf');
+      copy.t = clamp(Math.round((src.t + 0.5) * 100) / 100, 0, project.meta.duration);
+      list.push(copy);
+      list.sort((a, b) => a.t - b.t);
+      selectedKeyframe = { target: selectedKeyframe.target, kfId: copy.id };
+      currentTime = copy.t;
+      updatePlayheadVisual();
+      renderTimeline();
+      renderOutliner();
+      showToast(`Duplicated keyframe to ${formatTime(copy.t)}`);
     }
 
     // 30 Categorized One-Click Camera Move Rigs
@@ -11428,12 +11873,21 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       box.appendChild(sliderRow('Edge Feather / Smoothness', p.smoothness ?? 0.12, 0.01, 0.45, 0.01, v => { p.smoothness = v; }));
       box.appendChild(sliderRow('Spill Suppression', p.spill ?? 0.78, 0, 1.0, 0.02, v => { p.spill = v; }));
       box.appendChild(sliderRow('Edge Choke / Shrink', p.choke ?? 0.0, -0.25, 0.25, 0.01, v => { p.choke = v; }));
-      box.appendChild(sliderRow('3D Stage Light-Wrap', p.lightWrap ?? 0.42, 0, 1.4, 0.02, v => { p.lightWrap = v; }));
+      box.appendChild(sliderRow('3D Scene Blend (Relighting)', p.sceneBlend ?? 0.52, 0, 1.0, 0.02, v => { p.sceneBlend = v; syncLiveCamDock(); }));
+      box.appendChild(sliderRow('3D Stage Light-Wrap', p.lightWrap ?? 0.52, 0, 1.4, 0.02, v => { p.lightWrap = v; }));
       box.appendChild(sliderRow('Subject Exposure', p.exposure ?? 1.05, 0.4, 1.8, 0.02, v => { p.exposure = v; }));
       box.appendChild(sliderRow('Subject Saturation', p.saturation ?? 1.0, 0.0, 1.8, 0.02, v => { p.saturation = v; }));
 
+      const blendBtn = document.createElement('button');
+      blendBtn.type = 'button';
+      blendBtn.className = 'w-full py-1.5 rounded bg-[var(--primary)]/15 border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-semibold transition-colors';
+      blendBtn.textContent = 'Auto-Blend Subject into 3D Environment';
+      blendBtn.addEventListener('click', () => autoBlendSubjectToScene());
+      box.appendChild(blendBtn);
+
       const toggles = document.createElement('div');
       toggles.className = 'grid grid-cols-2 gap-x-3 gap-y-1 pt-1 border-t border-[var(--border)]';
+      toggles.appendChild(toggleRow('Floor Contact Shadow', p.groundShadow !== false, v => { p.groundShadow = v; }));
       toggles.appendChild(toggleRow('Face 3D Camera', !!p.billboard, v => { p.billboard = v; }));
       toggles.appendChild(toggleRow('Mirror Flip X', !!p.flipX, v => { p.flipX = v; }));
       toggles.appendChild(toggleRow('Curved Screen', !!p.curved, v => { p.curved = v; }));
@@ -11650,12 +12104,20 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           vc.appendChild(sliderRow('Edge Feather', p.smoothness ?? 0.12, 0.01, 0.45, 0.01, v => { p.smoothness = v; syncLiveCamDock(); }));
           vc.appendChild(sliderRow('Spill Suppression', p.spill ?? 0.78, 0, 1.0, 0.02, v => { p.spill = v; syncLiveCamDock(); }));
           vc.appendChild(sliderRow('Edge Choke', p.choke ?? 0.0, -0.25, 0.25, 0.01, v => { p.choke = v; }));
-          vc.appendChild(sliderRow('3D Stage Light-Wrap', p.lightWrap ?? 0.42, 0, 1.4, 0.02, v => { p.lightWrap = v; }));
+          vc.appendChild(sliderRow('3D Scene Blend (Relighting)', p.sceneBlend ?? 0.52, 0, 1.0, 0.02, v => { p.sceneBlend = v; syncLiveCamDock(); }));
+          vc.appendChild(sliderRow('3D Stage Light-Wrap', p.lightWrap ?? 0.52, 0, 1.4, 0.02, v => { p.lightWrap = v; }));
           vc.appendChild(sliderRow('Exposure', p.exposure ?? 1.05, 0.4, 1.8, 0.02, v => { p.exposure = v; }));
           vc.appendChild(sliderRow('Saturation', p.saturation ?? 1.0, 0.0, 1.8, 0.02, v => { p.saturation = v; }));
+          const blendRow = document.createElement('button');
+          blendRow.type = 'button';
+          blendRow.className = 'w-full py-1.5 rounded bg-[var(--primary)]/15 border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-semibold transition-colors';
+          blendRow.textContent = 'Auto-Blend Subject into 3D Stage';
+          blendRow.addEventListener('click', () => autoBlendSubjectToScene());
+          vc.appendChild(blendRow);
           vc.appendChild(sliderRow('Plane Width', p.width || 3.1, 0.8, 7.0, 0.05, v => { p.width = v; }));
           vc.appendChild(sliderRow('Plane Height', p.height || 1.75, 0.5, 5.0, 0.05, v => { p.height = v; }));
           vc.appendChild(sliderRow('Opacity', obj.material.opacity ?? 1, 0.1, 1, 0.02, v => { obj.material.opacity = v; }));
+          vc.appendChild(toggleRow('Floor Contact Shadow', p.groundShadow !== false, v => { p.groundShadow = v; }));
           vc.appendChild(toggleRow('Face 3D Camera (Billboard)', !!p.billboard, v => { p.billboard = v; }));
           vc.appendChild(toggleRow('Curved Virtual Screen', !!p.curved, v => { p.curved = v; }));
           vc.appendChild(toggleRow('Mirror Flip Horizontal', !!p.flipX, v => { p.flipX = v; }));
@@ -12160,7 +12622,25 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
 
       if (activeInspectorTab === 'lighting') {
+        ensureGlobalTimelineTracks();
         const lg = project.lighting;
+
+        const lKfCard = sectionCard(`Stage & Lighting Timeline (${project.lightingKeyframes.length} keys)`);
+        const lKfRow = document.createElement('div');
+        lKfRow.className = 'flex gap-1.5';
+        lKfRow.innerHTML = `
+          <button type="button" data-lk="add" class="flex-1 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">+ Key Stage & Lights</button>
+          <button type="button" data-lk="clear" class="px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">Clear</button>
+        `;
+        lKfRow.querySelector('[data-lk="add"]').addEventListener('click', () => { addLightingKeyframe(currentTime); renderInspector(); });
+        lKfRow.querySelector('[data-lk="clear"]').addEventListener('click', () => {
+          snapshotProject();
+          project.lightingKeyframes = [];
+          renderTimeline(); renderInspector();
+          showToast('Cleared Stage & Lighting keyframes');
+        });
+        lKfCard.appendChild(lKfRow);
+        body.appendChild(lKfCard);
 
         const lpCard = sectionCard(`Lighting & Sky Presets (${LIGHTING_PRESETS.length})`);
         lpCard.appendChild(buildFilterablePresetPicker('lighting', LIGHTING_PRESETS, (preset) => applyLightingPreset(preset)));
@@ -12213,7 +12693,25 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
 
       if (activeInspectorTab === 'look') {
+        ensureGlobalTimelineTracks();
         const post = project.post;
+        const gm = project.globalMotion;
+
+        const gmCard = sectionCard(`Global Motion & Timeline Master`);
+        gmCard.appendChild(sliderRow('Global Motion Speed', gm.speedScale ?? 1.0, 0.0, 3.0, 0.05, v => { gm.speedScale = v; }, '×'));
+        gmCard.appendChild(sliderRow('Global Amplitude Scale', gm.ampScale ?? 1.0, 0.0, 2.5, 0.05, v => { gm.ampScale = v; }, '×'));
+        gmCard.appendChild(sliderRow('Global Deform Intensity', gm.deformScale ?? 1.0, 0.0, 2.5, 0.05, v => { gm.deformScale = v; }, '×'));
+        gmCard.appendChild(sliderRow('Global Audio Gain', gm.audioGain ?? 1.0, 0.0, 2.5, 0.05, v => { gm.audioGain = v; }, '×'));
+        const gmRow = document.createElement('div');
+        gmRow.className = 'grid grid-cols-2 gap-1.5 pt-1';
+        gmRow.innerHTML = `
+          <button type="button" data-gm="motion" class="py-1.5 rounded bg-[var(--primary)]/15 border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-semibold transition-colors">+ Key Motion (${project.motionKeyframes.length})</button>
+          <button type="button" data-gm="look" class="py-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-semibold transition-colors">+ Key Look (${project.postKeyframes.length})</button>
+        `;
+        gmRow.querySelector('[data-gm="motion"]').addEventListener('click', () => { addGlobalMotionKeyframe(currentTime); renderInspector(); });
+        gmRow.querySelector('[data-gm="look"]').addEventListener('click', () => { addPostKeyframe(currentTime); renderInspector(); });
+        gmCard.appendChild(gmRow);
+        body.appendChild(gmCard);
 
         const lookPresetsCard = sectionCard(`Cinema Look Presets (${LOOK_PRESETS.length})`);
         lookPresetsCard.appendChild(buildFilterablePresetPicker('looks', LOOK_PRESETS, (preset) => applyLookPreset(preset)));
@@ -12290,8 +12788,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
     }
 
-    // --- MULTI-TRACK TIMELINE RENDER & SCRUBBING ---
+    // --- GLOBAL MULTI-TRACK TIMELINE RENDER & SCRUBBING ---
     function renderTimeline() {
+      ensureGlobalTimelineTracks();
       const dur = project.meta.duration;
       document.getElementById('timecode-total').textContent = formatTime(dur);
       document.getElementById('input-duration').value = dur;
@@ -12311,44 +12810,104 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
       const labels = document.getElementById('timeline-labels');
       const tracks = document.getElementById('timeline-tracks');
-      labels.innerHTML = '<div class="h-6 border-b border-[var(--border)] px-2.5 flex items-center text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--card)] sticky top-0 z-10">Tracks</div>';
+      labels.innerHTML = '<div class="h-6 border-b border-[var(--border)] px-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--card)] sticky top-0 z-10 whitespace-nowrap"><span>Tracks</span><span class="font-mono opacity-75">Key · On</span></div>';
       tracks.innerHTML = '';
 
       const rows = [
-        { id: 'camera', label: 'Camera Rig', color: 'var(--primary)', kfs: project.camera.keyframes },
+        { id: 'camera', label: 'Camera Rig', color: '#f97316', tab: 'camera', kfs: project.camera.keyframes },
+        { id: 'lighting', label: 'Stage & Lighting', color: '#f59e0b', tab: 'lighting', kfs: project.lightingKeyframes },
+        { id: 'post', label: 'Cinema Look & FX', color: '#a855f7', tab: 'look', kfs: project.postKeyframes },
+        { id: 'motion', label: 'Global Motion', color: '#ec4899', tab: 'look', kfs: project.motionKeyframes },
         ...project.objects.map(o => ({
-          id: o.id, label: o.name,
+          id: o.id,
+          label: o.name,
           color: o.type === 'video_subject' ? '#10b981' : (o.type === 'title_card' ? (o.params.accentColor || '#f97316') : '#38bdf8'),
+          tab: 'object',
           kfs: o.keyframes
         }))
       ];
 
+      const addKeyForRow = (rowId, t) => {
+        if (rowId === 'camera') addCameraKeyframe(t);
+        else if (rowId === 'lighting') addLightingKeyframe(t);
+        else if (rowId === 'post') addPostKeyframe(t);
+        else if (rowId === 'motion') addGlobalMotionKeyframe(t);
+        else addObjectKeyframe(rowId, t);
+      };
+
       rows.forEach((row) => {
-        const isSelRow = (row.id === 'camera' && activeInspectorTab === 'camera') || row.id === selectedObjId;
+        const isMuted = !!project.trackMuted[row.id];
+        const isSelRow =
+          (row.id === 'camera' && activeInspectorTab === 'camera') ||
+          (row.id === 'lighting' && activeInspectorTab === 'lighting') ||
+          ((row.id === 'post' || row.id === 'motion') && activeInspectorTab === 'look' && selectedKeyframe?.target === row.id) ||
+          (row.id === selectedObjId);
+
         const lbl = document.createElement('div');
-        lbl.className = `h-7 px-2.5 border-b border-[var(--border)] flex items-center justify-between text-xs truncate cursor-pointer ${
+        lbl.className = `h-7 px-2 border-b border-[var(--border)] flex items-center justify-between gap-1 text-xs cursor-pointer ${
           isSelRow ? 'bg-[var(--primary)]/12 font-semibold text-[var(--foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--card)]'
-        }`;
-        lbl.innerHTML = `<span class="truncate">${escapeHtml(row.label)}</span><span class="font-mono text-[11px] opacity-65">${row.kfs.length}</span>`;
-        lbl.addEventListener('click', () => {
-          if (row.id === 'camera') { selectedObjId = null; activeInspectorTab = 'camera'; }
-          else { selectedObjId = row.id; activeInspectorTab = 'object'; }
+        } ${isMuted ? 'tl-track-muted' : ''}`;
+        lbl.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${row.color}"></span>
+            <span class="truncate">${escapeHtml(row.label)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="font-mono text-[10px] opacity-65 tabular-nums">${row.kfs.length}</span>
+            <button type="button" data-tl-add="1" class="tl-btn-mini" title="Add Keyframe on ${escapeHtml(row.label)} at Playhead">+</button>
+            <button type="button" data-tl-mute="1" class="tl-btn-mini" title="${isMuted ? 'Unmute / Enable Track' : 'Mute / Bypass Track'}">${isMuted ? '○' : '●'}</button>
+          </div>
+        `;
+        lbl.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          if (row.id === 'camera' || row.id === 'lighting' || row.id === 'post' || row.id === 'motion') {
+            selectedObjId = null;
+            activeInspectorTab = row.tab;
+          } else {
+            selectedObjId = row.id;
+            activeInspectorTab = 'object';
+          }
           syncAllUI();
+        });
+        lbl.querySelector('[data-tl-add]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          addKeyForRow(row.id, currentTime);
+        });
+        lbl.querySelector('[data-tl-mute]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          project.trackMuted[row.id] = !project.trackMuted[row.id];
+          renderTimeline();
+          showToast(`${row.label} track ${project.trackMuted[row.id] ? 'muted' : 'active'}`);
         });
         labels.appendChild(lbl);
 
         const lane = document.createElement('div');
-        lane.className = `h-7 border-b border-[var(--border)] relative ${isSelRow ? 'bg-[var(--primary)]/[0.04]' : ''}`;
+        lane.className = `h-7 border-b border-[var(--border)] relative ${isSelRow ? 'bg-[var(--primary)]/[0.04]' : ''} ${isMuted ? 'tl-track-muted' : ''}`;
         // Double click lane to add keyframe at that time
         lane.addEventListener('dblclick', (e) => {
           const rect = lane.getBoundingClientRect();
-          const t = clamp(((e.clientX - rect.left) / rect.width) * dur, 0, dur);
+          let t = clamp(((e.clientX - rect.left) / rect.width) * dur, 0, dur);
+          if (timelineSnapEnabled) t = Math.round(t * 4) / 4;
           currentTime = t;
-          if (row.id === 'camera') addCameraKeyframe(t);
-          else addObjectKeyframe(row.id, t);
+          addKeyForRow(row.id, t);
         });
 
-        row.kfs.forEach((kf) => {
+        // Draw animated span connector bars between consecutive keyframes
+        const sortedKfs = [...row.kfs].sort((a, b) => a.t - b.t);
+        for (let i = 0; i < sortedKfs.length - 1; i++) {
+          const p0 = clamp((sortedKfs[i].t / dur) * 100, 0, 100);
+          const p1 = clamp((sortedKfs[i + 1].t / dur) * 100, 0, 100);
+          if (p1 > p0) {
+            const bar = document.createElement('div');
+            bar.className = 'kf-span-bar';
+            bar.style.left = `${p0}%`;
+            bar.style.width = `${p1 - p0}%`;
+            bar.style.backgroundColor = row.color;
+            lane.appendChild(bar);
+          }
+        }
+
+        sortedKfs.forEach((kf) => {
           const pct = clamp((kf.t / dur) * 100, 0, 100);
           const isSelKf = selectedKeyframe && selectedKeyframe.target === row.id && selectedKeyframe.kfId === kf.id;
           const dm = document.createElement('div');
@@ -12366,8 +12925,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             renderTimeline();
             const laneRect = lane.getBoundingClientRect();
             const onMove = (me) => {
-              const nt = clamp(((me.clientX - laneRect.left) / laneRect.width) * dur, 0, dur);
-              kf.t = Math.round(nt * 100) / 100;
+              let nt = clamp(((me.clientX - laneRect.left) / laneRect.width) * dur, 0, dur);
+              nt = timelineSnapEnabled ? Math.round(nt * 4) / 4 : Math.round(nt * 100) / 100;
+              kf.t = clamp(nt, 0, dur);
               currentTime = kf.t;
               dm.style.left = `${(kf.t / dur) * 100}%`;
               updatePlayheadVisual();
@@ -12375,6 +12935,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             const onUp = () => {
               window.removeEventListener('pointermove', onMove);
               window.removeEventListener('pointerup', onUp);
+              row.kfs.sort((a, b) => a.t - b.t);
               renderTimeline();
             };
             snapshotProject();
@@ -12405,9 +12966,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         box.classList.remove('flex');
         return;
       }
-      const list = selectedKeyframe.target === 'camera'
-        ? project.camera.keyframes
-        : (project.objects.find(o => o.id === selectedKeyframe.target)?.keyframes || []);
+      const list = getKeyframeArrayByTarget(selectedKeyframe.target) || [];
       const kf = list.find(k => k.id === selectedKeyframe.kfId);
       if (!kf) {
         selectedKeyframe = null;
@@ -12772,6 +13331,28 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
       mediaStudio.autoSampleFromSource(subj, currentTime, false);
     });
+    document.getElementById('btn-dock-autoblend').addEventListener('click', () => autoBlendSubjectToScene());
+    document.getElementById('btn-dock-recplay').addEventListener('click', () => {
+      ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      if (mediaStudio.liveRecActive) {
+        mediaStudio.toggleLiveRecord();
+        return;
+      }
+      currentTime = 0;
+      camManualOverride = false;
+      isPlaying = true;
+      updateCamDirtyBadge();
+      updatePlayheadVisual();
+      syncLoopAndPlayButtons();
+      mediaStudio.toggleLiveRecord();
+    });
+    document.getElementById('dock-blend-slider').addEventListener('input', (e) => {
+      const subj = getActiveVideoSubject();
+      if (subj) {
+        subj.params.sceneBlend = parseFloat(e.target.value);
+        subj.params.lightWrap = clamp(0.25 + subj.params.sceneBlend * 0.85, 0, 1.4);
+      }
+    });
     document.getElementById('dock-sim-slider').addEventListener('input', (e) => {
       const subj = getActiveVideoSubject();
       if (subj) subj.params.similarity = parseFloat(e.target.value);
@@ -13076,31 +13657,52 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       syncLoopAndPlayButtons();
     });
 
+    document.getElementById('btn-key-all').addEventListener('click', () => addGlobalAllKeyframes(currentTime));
     document.getElementById('btn-add-obj-kf').addEventListener('click', () => addObjectKeyframe(selectedObjId, currentTime));
     document.getElementById('btn-add-cam-kf').addEventListener('click', () => addCameraKeyframe(currentTime));
+    document.getElementById('btn-add-light-kf').addEventListener('click', () => addLightingKeyframe(currentTime));
+    document.getElementById('btn-add-look-kf').addEventListener('click', () => addPostKeyframe(currentTime));
+    document.getElementById('btn-add-motion-kf').addEventListener('click', () => addGlobalMotionKeyframe(currentTime));
+    document.getElementById('btn-dup-kf').addEventListener('click', () => duplicateSelectedKeyframe());
+
+    document.getElementById('btn-tl-snap').addEventListener('click', () => {
+      timelineSnapEnabled = !timelineSnapEnabled;
+      const btn = document.getElementById('btn-tl-snap');
+      btn.className = timelineSnapEnabled
+        ? 'px-1.5 py-0.5 rounded border border-[var(--primary)] bg-[var(--primary)]/15 text-[11px] font-medium'
+        : 'px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] text-[11px] font-medium';
+      showToast(timelineSnapEnabled ? 'Timeline Snap ON (0.25s grid)' : 'Timeline Snap OFF (free drag)');
+    });
+
+    document.getElementById('btn-tl-expand').addEventListener('click', () => {
+      timelineExpanded = !timelineExpanded;
+      const pane = document.getElementById('pane-timeline');
+      const btn = document.getElementById('btn-tl-expand');
+      pane.classList.toggle('tl-expanded', timelineExpanded);
+      btn.textContent = timelineExpanded ? 'Compact' : 'Expand';
+      btn.classList.toggle('border-[var(--primary)]', timelineExpanded);
+      btn.classList.toggle('bg-[var(--primary)]/15', timelineExpanded);
+      setTimeout(resizeViewportBox, 30);
+    });
 
     document.getElementById('kf-ease-select').addEventListener('change', (e) => {
       if (!selectedKeyframe) return;
-      const list = selectedKeyframe.target === 'camera'
-        ? project.camera.keyframes
-        : (project.objects.find(o => o.id === selectedKeyframe.target)?.keyframes || []);
+      const list = getKeyframeArrayByTarget(selectedKeyframe.target) || [];
       const kf = list.find(k => k.id === selectedKeyframe.kfId);
       if (kf) { snapshotProject(); kf.ease = e.target.value; }
     });
 
     document.getElementById('btn-delete-kf').addEventListener('click', () => {
       if (!selectedKeyframe) return;
+      const list = getKeyframeArrayByTarget(selectedKeyframe.target);
+      if (!list) return;
       snapshotProject();
-      if (selectedKeyframe.target === 'camera') {
-        project.camera.keyframes = project.camera.keyframes.filter(k => k.id !== selectedKeyframe.kfId);
-      } else {
-        const obj = project.objects.find(o => o.id === selectedKeyframe.target);
-        if (obj) obj.keyframes = obj.keyframes.filter(k => k.id !== selectedKeyframe.kfId);
-      }
+      const idx = list.findIndex(k => k.id === selectedKeyframe.kfId);
+      if (idx >= 0) list.splice(idx, 1);
       selectedKeyframe = null;
       renderTimeline();
       renderOutliner();
-      if (activeInspectorTab === 'camera' || activeInspectorTab === 'object') renderInspector();
+      if (activeInspectorTab === 'camera' || activeInspectorTab === 'object' || activeInspectorTab === 'lighting' || activeInspectorTab === 'look') renderInspector();
     });
 
     document.getElementById('input-duration').addEventListener('change', (e) => {
@@ -13132,6 +13734,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           if (!parsed || !Array.isArray(parsed.objects)) throw new Error('Invalid scene file');
           snapshotProject();
           project = parsed;
+          ensureGlobalTimelineTracks();
           selectedObjId = project.objects[0] ? project.objects[0].id : null;
           currentTime = 0;
           syncAllUI();
@@ -13211,6 +13814,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         e.preventDefault();
         handleCamBookmark(Number(e.code.slice(5)), e.shiftKey);
       }
+      else if (k === 'k' && e.shiftKey) { e.preventDefault(); addGlobalAllKeyframes(currentTime); }
       else if (k === 'k') { addObjectKeyframe(selectedObjId, currentTime); }
       else if (k === 'c' && !e.ctrlKey && !e.metaKey) { addCameraKeyframe(currentTime); }
       else if (k === 'g') { document.getElementById('btn-guides').click(); }
