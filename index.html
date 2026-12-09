@@ -758,6 +758,68 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 .hover\:border-\[var\(--success\)\]:hover { border-color: var(--success); }
 .hover\:border-\[var\(--error\)\]:hover { border-color: var(--error); }
 .max-h-\[88vh\] { max-height: 88vh; }
+.cam-live-active {
+  background: color-mix(in srgb, var(--success) 20%, var(--card)) !important;
+  border-color: var(--success) !important;
+  color: var(--foreground) !important;
+}
+.live-cam-dock {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+  border-radius: 0.45rem;
+  padding: 0.25rem 0.45rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+.live-cam-dock.hidden { display: none !important; }
+.dock-mode-btn {
+  padding: 0.14rem 0.36rem;
+  border-radius: 0.28rem;
+  border: 1px solid var(--border);
+  background: var(--content);
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.dock-mode-btn:hover { border-color: var(--primary); color: var(--foreground); }
+.dock-mode-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.stage-rec-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(15, 17, 21, 0.86);
+  border: 1px solid rgba(239, 68, 68, 0.85);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35);
+}
+.stage-rec-pill.hidden { display: none !important; }
+.stage-countdown-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 18, 0.55);
+  color: #ffffff;
+  pointer-events: none;
+}
+.stage-countdown-banner.hidden { display: none !important; }
 
   </style>
 </head>
@@ -969,8 +1031,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             <span class="rec-dot"></span>
             <span>Auto-Key</span>
           </button>
+          <!-- 1-Click Live Camera on Main 3D Stage (L) -->
+          <button id="btn-stage-cam" title="Put Live Camera Feed on Main 3D Stage with Real-Time Background Removal (L)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--success)]/70 hover:border-[var(--success)] text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
+            <span id="hud-cam-dot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            <span id="hud-cam-label">Live Cam</span>
+          </button>
           <!-- Live Virtual Production Recorder -->
-          <button id="btn-live-rec" title="Record Live Real-Time 3D Take (with Green Screen & 3D Camera Controls)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-semibold shadow-sm transition-colors hidden md:flex items-center gap-1">
+          <button id="btn-live-rec" title="Record Live Real-Time 3D Take with Background Removed (and 3D Camera Controls)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
             <span id="hud-rec-dot" class="rec-dot"></span>
             <span id="hud-rec-label">Live Rec</span>
           </button>
@@ -1005,10 +1072,80 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         </div>
       </div>
 
+      <!-- On-Stage Real-Time Camera & Background Removal Control Dock -->
+      <div id="live-cam-dock" class="hidden w-full shrink-0 live-cam-dock space-y-1">
+        <div class="flex items-center justify-between gap-1 overflow-x-auto">
+          <div class="flex items-center gap-1 shrink-0">
+            <span id="dock-source-badge" class="px-1.5 py-0.5 rounded bg-[var(--success)]/15 border border-[var(--success)]/60 text-[10px] font-mono font-semibold text-[var(--foreground)]">LIVE CAM</span>
+            <select id="dock-device-select" title="Switch Live Camera Device" class="bg-[var(--content)] border border-[var(--border)] rounded px-1 py-0.5 text-[10px] text-[var(--foreground)] max-w-[115px]">
+              <option value="">Default Camera</option>
+            </select>
+            <button id="btn-dock-webcam" class="dock-mode-btn" title="Start or Restart Live Webcam on Main Stage">Webcam</button>
+            <button id="btn-dock-demo" class="dock-mode-btn" title="Use Built-In Live Demo Talent">Demo</button>
+            <button id="btn-dock-stop" class="dock-mode-btn hover:border-[var(--error)]" title="Stop Live Webcam Feed">Stop</button>
+            <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)] cursor-pointer pl-0.5 whitespace-nowrap" title="Keep your live camera feed on stage when switching between any of the 240 templates">
+              <input id="dock-pin-templates" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span>Pin Cam</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-dock-place="center" class="dock-place-btn dock-mode-btn" title="Center Hero on Stage">Center</button>
+            <button data-dock-place="left" class="dock-place-btn dock-mode-btn" title="Anchor Left">Left</button>
+            <button data-dock-place="right" class="dock-place-btn dock-mode-btn" title="Anchor Right">Right</button>
+            <button data-dock-place="floor" class="dock-place-btn dock-mode-btn" title="Snap Feet to 3D Floor">Floor</button>
+            <button id="btn-dock-rig" class="dock-mode-btn" title="Open Full Green Screen Studio Rig">Rig</button>
+            <button id="btn-dock-hide" class="dock-mode-btn" title="Hide On-Stage Dock (Camera Stays Live)">✕</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-1.5 overflow-x-auto pt-0.5 border-t border-[var(--border)]">
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-dock-key="0" class="dock-key-btn dock-mode-btn active" title="Chroma Key (Green / Blue / Solid Color)">Chroma</button>
+            <button data-dock-key="4" class="dock-key-btn dock-mode-btn" title="Clean Room Difference Key — No Green Screen Needed!">Clean Room</button>
+            <button data-dock-key="5" class="dock-key-btn dock-mode-btn" title="Auto Smart-Key — Continuously Adapts to Perimeter Backdrop">Auto</button>
+            <button data-dock-key="1" class="dock-key-btn dock-mode-btn" title="Remove Dark / Black Background">Dark</button>
+            <button data-dock-key="2" class="dock-key-btn dock-mode-btn" title="Remove Bright / White Background">White</button>
+            <button data-dock-key="3" class="dock-key-btn dock-mode-btn" title="Full Unkeyed Camera Frame">Raw</button>
+            <button id="btn-dock-cleanplate" class="dock-mode-btn border-[var(--success)]/70" title="Capture Empty Room Reference Frame Instantly (for Clean Room mode)">Capture Room</button>
+            <button id="btn-dock-cleanplate-timer" class="dock-mode-btn" title="3-Second Countdown to Step Out & Capture Empty Room">3s</button>
+            <button id="btn-dock-autopick" class="dock-mode-btn" title="Auto-Sample Backdrop Color from Frame Corners">Pick BG</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)]">
+              <span>Tol</span>
+              <input id="dock-sim-slider" type="range" min="0.04" max="0.72" step="0.01" value="0.25" class="studio-slider" style="width:44px;" />
+            </label>
+            <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)]">
+              <span>Edge</span>
+              <input id="dock-smooth-slider" type="range" min="0.01" max="0.45" step="0.01" value="0.12" class="studio-slider" style="width:40px;" />
+            </label>
+            <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)]">
+              <span>Spill</span>
+              <input id="dock-spill-slider" type="range" min="0" max="1" step="0.02" value="0.78" class="studio-slider" style="width:40px;" />
+            </label>
+          </div>
+        </div>
+      </div>
+
       <!-- Unobstructed Aspect-Ratio Locked Canvas Container -->
       <div id="viewport-stage-wrap" class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
         <div id="viewport-stage" class="relative viewport-frame rounded-lg overflow-hidden bg-black flex items-center justify-center">
           <canvas id="gl-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+          <!-- Non-Exported On-Air Live Recording Banner (never burned into recorded video) -->
+          <div id="stage-rec-overlay" class="hidden stage-rec-pill">
+            <span class="rec-dot live"></span>
+            <span id="stage-rec-timer" class="font-mono tabular-nums">REC 00:00</span>
+            <span class="text-[10px] opacity-75">· BG Removed · Clean Feed</span>
+            <button id="btn-stage-rec-stop" class="ml-1 px-2 py-0.5 rounded bg-[var(--error)] text-white text-[10px] font-semibold hover:opacity-90">Stop &amp; Save</button>
+          </div>
+
+          <!-- Non-Exported Clean-Plate Room Capture 3-2-1 Countdown Banner -->
+          <div id="stage-countdown-overlay" class="hidden stage-countdown-banner">
+            <div id="stage-countdown-num" class="text-sm font-bold font-mono" style="font-size: 42px; line-height: 1;">3</div>
+            <div class="text-xs font-semibold pt-2">Step out of frame — capturing empty room background...</div>
+          </div>
 
           <!-- Interactive Split-Screen Before/After Post-FX Divider -->
           <div id="split-fx-line" class="hidden" style="left: 50%;">
@@ -1370,9 +1507,11 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">GPU Chroma Key &amp; Background Removal</span>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1 flex-wrap">
                 <button data-gs-preset="green" class="gs-key-preset mini-action-btn">Green</button>
                 <button data-gs-preset="blue" class="gs-key-preset mini-action-btn">Blue</button>
+                <button data-gs-preset="room" class="gs-key-preset mini-action-btn border-[var(--success)]/70">Clean Room</button>
+                <button data-gs-preset="auto" class="gs-key-preset mini-action-btn">Auto</button>
                 <button data-gs-preset="black" class="gs-key-preset mini-action-btn">Dark</button>
                 <button data-gs-preset="white" class="gs-key-preset mini-action-btn">White</button>
               </div>
@@ -1395,6 +1534,31 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           <div class="flex items-center justify-end gap-2 pt-1">
             <button id="btn-gs-insert" class="flex-1 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Enter 3D Stage &amp; Control Camera</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECORDED LIVE 3D TAKE PREVIEW & DOWNLOAD MODAL -->
+  <div id="take-ready-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Live 3D Stage Take Recorded</h2>
+            <p id="take-meta-text" class="text-[11px] text-[var(--muted-foreground)]">Ready to preview and download</p>
+          </div>
+        </div>
+        <button id="btn-close-take" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="rounded-lg overflow-hidden border border-[var(--border)] bg-black">
+          <video id="take-preview-video" controls autoplay loop playsinline class="w-full block" style="max-height:52vh;"></video>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="take-download-link" class="flex-1 text-center py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold" download="stage3d-live-take.webm">Download Recording</a>
+          <button id="btn-take-record-again" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">Record Another Take</button>
         </div>
       </div>
     </div>
@@ -3241,7 +3405,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       in vec4 vLightSpacePos;
 
       uniform sampler2D uTex;
-      uniform int uKeyMode;        // 0:Chroma(YCbCr), 1:LumaDark, 2:WhiteBG, 3:FullFrame
+      uniform sampler2D uBgRefTex; // Captured empty-room clean plate for mode 4 (no green screen)
+      uniform int uHasBgRef;       // 1 if clean-plate reference texture is captured
+      uniform int uKeyMode;        // 0:Chroma(YCbCr), 1:LumaDark, 2:WhiteBG, 3:FullFrame, 4:CleanRoomDiff, 5:AutoSmart
       uniform vec3 uKeyColor;      // sRGB [0..1] target key color
       uniform float uSimilarity;   // chroma/luma threshold
       uniform float uSmoothness;   // edge feather width
@@ -3272,6 +3438,17 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         return vec3(y, cb, cr);
       }
 
+      float roomDiffMetric(vec3 cur, vec3 refC) {
+        vec3 py = rgb2ycbcr(cur);
+        vec3 ry = rgb2ycbcr(refC);
+        float cDist = length(py.yz - ry.yz);
+        float lDiff = abs(py.x - ry.x);
+        vec3 dc = abs(cur - refC);
+        float maxChan = max(dc.r, max(dc.g, dc.b));
+        // Weight chroma strongly so cast wall shadows stay suppressed while subjects pop cleanly
+        return cDist * 1.85 + lDiff * 0.42 + maxChan * 0.35;
+      }
+
       void main() {
         if (uClipSign > 0.5 && vWorldPos.y > uClipPlaneY + 0.008) discard;
 
@@ -3287,12 +3464,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         vec3 srgb = tex.rgb;
         float alpha = tex.a * uOpacity;
 
-        if (uKeyMode == 0) {
-          // Perceptual YCbCr Chroma Key
+        if (uKeyMode == 0 || uKeyMode == 5) {
+          // Perceptual YCbCr Chroma Key (Mode 0: manual/eyedropper, Mode 5: Auto Smart-Key)
           vec3 py = rgb2ycbcr(srgb);
           vec3 ky = rgb2ycbcr(uKeyColor);
           float cDist = length(py.yz - ky.yz);
-          float lDiff = abs(py.x - ky.x) * 0.16;
+          float lDiff = abs(py.x - ky.x) * (uKeyMode == 5 ? 0.22 : 0.16);
           float metric = cDist + lDiff;
           float lo = clamp(uSimilarity + uChoke * 0.25, 0.01, 0.92);
           float hi = lo + max(0.015, uSmoothness);
@@ -3329,6 +3506,20 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           float dWhite = length(vec3(1.0) - srgb);
           float lo = clamp(uSimilarity * 0.85 + uChoke * 0.2, 0.01, 0.95);
           alpha *= smoothstep(lo, lo + max(0.02, uSmoothness), dWhite);
+        } else if (uKeyMode == 4) {
+          // Clean-Plate / Empty-Room Background Subtraction (NO Green Screen Needed!)
+          if (uHasBgRef == 1) {
+            vec2 stepUV = vec2(1.0 / 360.0, 1.0 / 202.0);
+            float d0 = roomDiffMetric(srgb, texture(uBgRefTex, uv).rgb);
+            float d1 = roomDiffMetric(texture(uTex, uv + vec2(stepUV.x, 0.0)).rgb, texture(uBgRefTex, uv + vec2(stepUV.x, 0.0)).rgb);
+            float d2 = roomDiffMetric(texture(uTex, uv - vec2(stepUV.x, 0.0)).rgb, texture(uBgRefTex, uv - vec2(stepUV.x, 0.0)).rgb);
+            float d3 = roomDiffMetric(texture(uTex, uv + vec2(0.0, stepUV.y)).rgb, texture(uBgRefTex, uv + vec2(0.0, stepUV.y)).rgb);
+            float d4 = roomDiffMetric(texture(uTex, uv - vec2(0.0, stepUV.y)).rgb, texture(uBgRefTex, uv - vec2(0.0, stepUV.y)).rgb);
+            float metric = d0 * 0.44 + (d1 + d2 + d3 + d4) * 0.14;
+            float lo = clamp(uSimilarity * 0.95 + uChoke * 0.25, 0.02, 0.92);
+            float hi = lo + max(0.025, uSmoothness * 1.15);
+            alpha *= smoothstep(lo, hi, metric);
+          }
         }
 
         if (uMatteView == 1) {
@@ -7770,7 +7961,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     }
 
     // =========================================================================
-    // 7B. REAL-TIME GREEN SCREEN CAPTURE RIG, FOOTAGE ENGINE & LIVE RECORDER
+    // 7B. REAL-TIME LIVE CAMERA ON 3D STAGE, BG REMOVAL ENGINE & LIVE RECORDER
     // =========================================================================
     const mediaStudio = {
       webcamStream: null,
@@ -7781,12 +7972,26 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       demoCtx: null,
       demoTex: null,
       demoActive: false,
+      bgRefCanvas: null,
+      bgRefCtx: null,
+      bgRefTex: null,
+      hasBgRef: false,
+      bgRefDirty: false,
+      sampleCanvas: null,
+      sampleCtx: null,
+      lastAutoSampleMs: 0,
+      keepAcrossTemplates: true,
+      dockHidden: false,
+      countdownTimer: null,
       uploadedMap: new Map(), // mediaId -> { kind:'video'|'image', el, tex, aspect, name, url }
       liveRec: null,
       liveRecChunks: [],
       liveRecStart: 0,
       liveRecUrl: null,
       liveRecActive: false,
+      liveRecCodec: null,
+      liveRecSizeBytes: 0,
+      liveRecMixCtx: null,
 
       ensureDemoCanvas() {
         if (this.demoCanvas) return;
@@ -7796,17 +8001,36 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         this.demoCtx = this.demoCanvas.getContext('2d', { willReadFrequently: true });
       },
 
-      paintDemoTalent(t) {
-        this.ensureDemoCanvas();
-        const ctx = this.demoCtx;
-        const W = 640, H = 360;
-        // Studio Chroma Green cyclorama backdrop with subtle realistic studio lighting falloff
+      ensureSampleCanvas() {
+        if (this.sampleCanvas) return;
+        this.sampleCanvas = document.createElement('canvas');
+        this.sampleCanvas.width = 64;
+        this.sampleCanvas.height = 36;
+        this.sampleCtx = this.sampleCanvas.getContext('2d', { willReadFrequently: true });
+      },
+
+      ensureBgRefCanvas() {
+        if (this.bgRefCanvas) return;
+        this.bgRefCanvas = document.createElement('canvas');
+        this.bgRefCanvas.width = 640;
+        this.bgRefCanvas.height = 360;
+        this.bgRefCtx = this.bgRefCanvas.getContext('2d', { willReadFrequently: true });
+      },
+
+      paintDemoBackdropOnly(ctx, W = 640, H = 360) {
         const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.5, W * 0.65);
         bg.addColorStop(0, '#00c448');
         bg.addColorStop(0.65, '#00b140');
         bg.addColorStop(1, '#009635');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
+      },
+
+      paintDemoTalent(t) {
+        this.ensureDemoCanvas();
+        const ctx = this.demoCtx;
+        const W = 640, H = 360;
+        this.paintDemoBackdropOnly(ctx, W, H);
 
         // Animated Stylized Studio Presenter (head, shoulders, jacket, mic, gesturing hand, subtle green edge spill)
         const bob = Math.sin(t * 2.1) * 5.5;
@@ -7816,7 +8040,6 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const cx = W * 0.5 + sway;
 
         ctx.save();
-        // Subtle green spill halo right on silhouette edges to showcase GPU spill suppression
         ctx.shadowColor = 'rgba(0, 210, 80, 0.35)';
         ctx.shadowBlur = 7;
 
@@ -7849,7 +8072,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         ctx.arc(cx - 44, 246 + bob, 5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Gesturing Hand holding a sleek studio presenter mic / cue card
+        // Gesturing Hand holding a sleek studio presenter mic
         const hx = cx + 88 + Math.cos(t * 2.2) * 8;
         const hy = 262 + bob - gesture * 0.45;
         ctx.strokeStyle = '#1e293b';
@@ -7863,7 +8086,6 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         ctx.beginPath();
         ctx.arc(hx, hy, 15, 0, Math.PI * 2);
         ctx.fill();
-        // Handheld broadcast microphone
         ctx.save();
         ctx.translate(hx, hy - 14);
         ctx.rotate(-0.35 + Math.sin(t * 2.4) * 0.08);
@@ -7899,7 +8121,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         ctx.closePath();
         ctx.fill();
 
-        // Eyes, Brows & Animated Speaking Mouth
+        // Eyes & Animated Speaking Mouth
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
         ctx.arc(cx - 16, 130 + bob, 4.2, 0, Math.PI * 2);
@@ -7916,7 +8138,6 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         ctx.ellipse(cx, 160 + bob, 12, 3.2 + talk * 4.2, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle live audio indicator badge on chest
         ctx.fillStyle = 'rgba(15,23,42,0.85)';
         ctx.fillRect(cx - 38, 304 + bob, 76, 22);
         ctx.fillStyle = '#38bdf8';
@@ -7927,32 +8148,38 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       },
 
       async refreshDevices() {
-        const sel = document.getElementById('gs-device-select');
-        if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        const selects = [document.getElementById('gs-device-select'), document.getElementById('dock-device-select')].filter(Boolean);
+        if (!selects.length) return;
         try {
           const devs = await navigator.mediaDevices.enumerateDevices();
           const cams = devs.filter(d => d.kind === 'videoinput');
-          const prev = sel.value;
-          sel.innerHTML = `<option value="">Default Camera</option>`;
-          cams.forEach((c, idx) => {
-            const opt = document.createElement('option');
-            opt.value = c.deviceId;
-            opt.textContent = c.label || `Camera ${idx + 1}`;
-            if (c.deviceId === prev) opt.selected = true;
-            sel.appendChild(opt);
-          });
+          for (const sel of selects) {
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">Default Camera</option>`;
+            cams.forEach((c, idx) => {
+              const opt = document.createElement('option');
+              opt.value = c.deviceId;
+              opt.textContent = c.label || `Camera ${idx + 1}`;
+              if (c.deviceId === prev) opt.selected = true;
+              sel.appendChild(opt);
+            });
+          }
         } catch {}
       },
 
-      async startWebcam(targetObj = null) {
+      async startWebcam(targetObj = null, forcedDeviceId = null) {
+        this.dockHidden = false;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Webcam unavailable in this browser — switched to Demo Green Screen');
+          showToast('Webcam unavailable in this browser — Live Demo Talent placed on 3D stage');
           this.startDemo(targetObj);
           return false;
         }
         try {
           this.stopWebcam(true);
-          const devId = document.getElementById('gs-device-select')?.value || '';
+          const devId = forcedDeviceId !== null
+            ? forcedDeviceId
+            : (document.getElementById('dock-device-select')?.value || document.getElementById('gs-device-select')?.value || '');
           const resH = parseInt(document.getElementById('gs-res-select')?.value || '1080', 10);
           const withAudio = !!document.getElementById('gs-mic-check')?.checked;
           const constraints = {
@@ -7979,14 +8206,22 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           await this.refreshDevices();
           const subj = targetObj || ensureVideoSubjectOnStage('webcam');
           subj.params.sourceMode = 'webcam';
-          subj.params.mediaName = 'Live Webcam Capture';
+          subj.params.mediaName = 'Live Camera Feed';
           subj.params.flipX = true;
-          this.updateBadge(`LIVE CAMERA · ${this.webcamVideo.videoWidth || 1280}×${this.webcamVideo.videoHeight || 720}`);
+          const vw = this.webcamVideo.videoWidth || 1280;
+          const vh = this.webcamVideo.videoHeight || 720;
+          const asp = vw / Math.max(1, vh);
+          const h = subj.params.height || 1.85;
+          subj.params.width = Number((h * asp).toFixed(2));
+          // Position cleanly on main 3D stage floor
+          const floorY = project.lighting.floorY ?? -1.05;
+          if (subj.pos[1] < floorY + h * 0.45) subj.pos[1] = Number((floorY + h * 0.5).toFixed(2));
+          this.updateBadge(`LIVE CAMERA · ${vw}×${vh}`);
           syncAllUI();
-          showToast('Live Green Screen Camera active!');
+          showToast('Live camera feed is now on the main 3D stage! Use Clean Room or Chroma to remove BG.');
           return true;
         } catch (err) {
-          showToast('Camera permission denied/unavailable — using Demo Green Screen');
+          showToast('No webcam permission/device — Demo Talent placed live on main 3D stage');
           this.startDemo(targetObj);
           return false;
         }
@@ -8003,28 +8238,101 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         this.webcamActive = false;
         if (!silent) {
           this.updateBadge(this.demoActive ? 'DEMO GREEN SCREEN ACTIVE' : 'Camera Stopped');
+          syncLiveCamDock();
           showToast('Stopped live camera feed');
         }
       },
 
       startDemo(targetObj = null) {
         this.demoActive = true;
+        this.dockHidden = false;
         const subj = targetObj || ensureVideoSubjectOnStage('demo');
         subj.params.sourceMode = 'demo';
         subj.params.mediaName = 'Demo Green Screen Talent';
-        subj.params.keyMode = 0;
+        if (subj.params.keyMode === 3) subj.params.keyMode = 0;
         subj.params.keyColor = '#00b140';
         subj.params.similarity = 0.25;
         subj.params.smoothness = 0.12;
         subj.params.spill = 0.78;
         this.updateBadge('DEMO GREEN SCREEN · 640×360 @ 30fps');
         syncAllUI();
-        showToast('Live Demo Green Screen active — click background to test eyedropper!');
+        showToast('Live Demo Talent active on main 3D stage with background removed!');
         return subj;
+      },
+
+      captureCleanPlate(withCountdown = false) {
+        const subj = ensureVideoSubjectOnStage(this.webcamActive ? 'webcam' : 'demo');
+        const doCapture = () => {
+          this.ensureBgRefCanvas();
+          const ctx = this.bgRefCtx;
+          const W = 640, H = 360;
+          ctx.clearRect(0, 0, W, H);
+          if (subj.params.sourceMode === 'webcam' && this.webcamActive && this.webcamVideo && this.webcamVideo.readyState >= 2) {
+            ctx.drawImage(this.webcamVideo, 0, 0, W, H);
+          } else if (subj.params.sourceMode === 'footage' && subj.params.mediaId && this.uploadedMap.has(subj.params.mediaId)) {
+            const entry = this.uploadedMap.get(subj.params.mediaId);
+            if (entry && entry.el) ctx.drawImage(entry.el, 0, 0, W, H);
+          } else {
+            // Demo mode: capture pure empty cyclorama plate so Clean Room difference keying works immediately!
+            this.paintDemoBackdropOnly(ctx, W, H);
+          }
+          this.hasBgRef = true;
+          this.bgRefDirty = true;
+          subj.params.keyMode = 4;
+          if ((subj.params.similarity ?? 0.25) > 0.32 || (subj.params.similarity ?? 0.25) < 0.08) {
+            subj.params.similarity = 0.20;
+          }
+          subj.params.smoothness = 0.12;
+          syncLiveCamDock();
+          renderGreenScreenControls();
+          if (activeInspectorTab === 'object') renderInspector();
+          showToast('Empty room captured! Clean Room BG removal is now active in real time.');
+        };
+
+        if (!withCountdown) {
+          doCapture();
+          return;
+        }
+        if (this.countdownTimer) clearInterval(this.countdownTimer);
+        const ov = document.getElementById('stage-countdown-overlay');
+        const num = document.getElementById('stage-countdown-num');
+        let left = 3;
+        if (ov && num) {
+          num.textContent = String(left);
+          ov.classList.remove('hidden');
+        }
+        this.countdownTimer = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(this.countdownTimer);
+            this.countdownTimer = null;
+            if (ov) ov.classList.add('hidden');
+            doCapture();
+          } else if (num) {
+            num.textContent = String(left);
+          }
+        }, 1000);
+      },
+
+      getBgRefTexture(glCtx) {
+        if (!this.hasBgRef || !this.bgRefCanvas) return engine.zeroTex;
+        if (!this.bgRefTex) this.bgRefTex = glCtx.createTexture();
+        if (this.bgRefDirty) {
+          glCtx.bindTexture(glCtx.TEXTURE_2D, this.bgRefTex);
+          glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, true);
+          glCtx.texImage2D(glCtx.TEXTURE_2D, 0, glCtx.RGBA, glCtx.RGBA, glCtx.UNSIGNED_BYTE, this.bgRefCanvas);
+          glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MIN_FILTER, glCtx.LINEAR);
+          glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MAG_FILTER, glCtx.LINEAR);
+          glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_S, glCtx.CLAMP_TO_EDGE);
+          glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_T, glCtx.CLAMP_TO_EDGE);
+          this.bgRefDirty = false;
+        }
+        return this.bgRefTex;
       },
 
       registerUploadedFile(file, targetObj = null) {
         if (!file) return null;
+        this.dockHidden = false;
         const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name);
         const url = URL.createObjectURL(file);
         const mediaId = `media_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
@@ -8049,6 +8357,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             if (entry) entry.aspect = asp;
             vid.play().catch(() => {});
             this.updateBadge(`VIDEO FOOTAGE · ${file.name.slice(0, 22)}`);
+            syncLiveCamDock();
             if (activeInspectorTab === 'object') renderInspector();
           };
           this.uploadedMap.set(mediaId, { kind: 'video', el: vid, tex: null, aspect: 16 / 9, name: file.name, url });
@@ -8062,6 +8371,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             const entry = this.uploadedMap.get(mediaId);
             if (entry) entry.aspect = asp;
             this.updateBadge(`IMAGE FOOTAGE · ${file.name.slice(0, 22)}`);
+            syncLiveCamDock();
             if (activeInspectorTab === 'object') renderInspector();
           };
           img.src = url;
@@ -8105,10 +8415,51 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         return this.demoCanvas;
       },
 
+      autoSampleFromSource(subj, t, silent = false) {
+        if (!subj) return null;
+        this.ensureSampleCanvas();
+        const src = this.getSourceElement(subj, t);
+        if (!src) return null;
+        const ctx = this.sampleCtx;
+        const W = 64, H = 36;
+        try {
+          ctx.drawImage(src, 0, 0, W, H);
+          const pts = [[0.06, 0.10], [0.94, 0.10], [0.06, 0.45], [0.94, 0.45], [0.50, 0.06]];
+          let r = 0, g = 0, b = 0;
+          for (const [u, v] of pts) {
+            const d = ctx.getImageData(Math.floor(u * W), Math.floor(v * H), 1, 1).data;
+            r += d[0]; g += d[1]; b += d[2];
+          }
+          r = Math.round(r / pts.length);
+          g = Math.round(g / pts.length);
+          b = Math.round(b / pts.length);
+          const hex = `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`;
+          subj.params.keyColor = hex;
+          if (!silent) {
+            if (subj.params.keyMode !== 5) subj.params.keyMode = 0;
+            showToast(`Auto-sampled backdrop color ${hex}`);
+            syncLiveCamDock();
+            renderGreenScreenControls();
+            if (activeInspectorTab === 'object') renderInspector();
+          }
+          return hex;
+        } catch {
+          return null;
+        }
+      },
+
       getSubjectTexture(glCtx, obj, t) {
         const p = obj.params || {};
         const src = this.getSourceElement(obj, t);
         if (!src) return engine.whiteTex;
+        // Mode 5 (Auto Smart-Key): adapt backdrop key color from frame perimeter every 600ms
+        if (p.keyMode === 5) {
+          const nowMs = performance.now();
+          if (nowMs - this.lastAutoSampleMs > 600) {
+            this.lastAutoSampleMs = nowMs;
+            this.autoSampleFromSource(obj, t, true);
+          }
+        }
         let tex = null;
         if (src === this.webcamVideo) {
           if (!this.webcamTex) this.webcamTex = glCtx.createTexture();
@@ -8140,6 +8491,20 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         if (dot) dot.classList.toggle('rec-dot', this.webcamActive || this.demoActive);
       },
 
+      updateLiveRecTimer() {
+        if (!this.liveRecActive) return;
+        const sec = Math.floor((performance.now() - this.liveRecStart) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        const txt = `${mm}:${ss}`;
+        const tm = document.getElementById('gs-rec-timer');
+        if (tm) tm.textContent = txt;
+        const hudLbl = document.getElementById('hud-rec-label');
+        if (hudLbl) hudLbl.textContent = `REC ${txt}`;
+        const stageTm = document.getElementById('stage-rec-timer');
+        if (stageTm) stageTm.textContent = `REC ${txt}`;
+      },
+
       renderPreviewModal(t) {
         const modal = document.getElementById('greenscreen-modal');
         if (!modal || modal.classList.contains('hidden')) return;
@@ -8157,7 +8522,6 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         }
         ctx.drawImage(src, 0, 0, W, H);
         ctx.restore();
-        // Draw visual garbage-matte crop guides on preview canvas
         if (subj) {
           const p = subj.params;
           const xL = (p.cropL || 0) * W, xR = (p.cropR || 0) * W;
@@ -8173,15 +8537,6 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             ctx.strokeRect(xL + 1, yT + 1, Math.max(2, W - xL - xR - 2), Math.max(2, H - yT - yB - 2));
           }
         }
-        if (this.liveRecActive) {
-          const sec = Math.floor((performance.now() - this.liveRecStart) / 1000);
-          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-          const ss = String(sec % 60).padStart(2, '0');
-          const tm = document.getElementById('gs-rec-timer');
-          if (tm) tm.textContent = `${mm}:${ss}`;
-          const hudLbl = document.getElementById('hud-rec-label');
-          if (hudLbl) hudLbl.textContent = `REC ${mm}:${ss}`;
-        }
       },
 
       sampleColorFromPreview(u, v) {
@@ -8191,28 +8546,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const x = clamp(Math.floor(u * pCanvas.width), 0, pCanvas.width - 1);
         const y = clamp(Math.floor(v * pCanvas.height), 0, pCanvas.height - 1);
         const d = ctx.getImageData(x, y, 1, 1).data;
-        const hex = `#${[d[0], d[1], d[2]].map(c => c.toString(16).padStart(2, '0')).join('')}`;
-        return hex;
+        return `#${[d[0], d[1], d[2]].map(c => c.toString(16).padStart(2, '0')).join('')}`;
       },
 
       autoSampleBackdrop(subj) {
         if (!subj) return;
-        const pCanvas = document.getElementById('gs-preview-canvas');
-        if (!pCanvas) return;
-        const ctx = pCanvas.getContext('2d', { willReadFrequently: true });
-        const pts = [[0.06, 0.10], [0.94, 0.10], [0.06, 0.50], [0.94, 0.50]];
-        let r = 0, g = 0, b = 0;
-        for (const [u, v] of pts) {
-          const d = ctx.getImageData(Math.floor(u * pCanvas.width), Math.floor(v * pCanvas.height), 1, 1).data;
-          r += d[0]; g += d[1]; b += d[2];
-        }
-        r = Math.round(r / pts.length); g = Math.round(g / pts.length); b = Math.round(b / pts.length);
-        const hex = `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`;
-        subj.params.keyMode = 0;
-        subj.params.keyColor = hex;
-        showToast(`Auto-sampled backdrop color ${hex}`);
-        renderGreenScreenControls();
-        if (activeInspectorTab === 'object') renderInspector();
+        this.autoSampleFromSource(subj, currentTime, false);
       },
 
       toggleLiveRecord() {
@@ -8225,41 +8564,78 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           showToast('Live recording is not supported in this browser.');
           return;
         }
+        // Build clean video + mixed audio stream (mic + optional stage synth/track)
         const stream = canvas.captureStream(30);
-        if (this.webcamStream) {
+        const hasMic = this.webcamStream && this.webcamStream.getAudioTracks().length > 0;
+        const hasStageAudio = audioEngine.dest && (audioEngine.synthActive || (audioEngine.uploadedEl && !audioEngine.uploadedEl.paused));
+        if (hasMic && hasStageAudio && (window.AudioContext || window.webkitAudioContext)) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!this.liveRecMixCtx) this.liveRecMixCtx = new Ctx();
+            const mixDest = this.liveRecMixCtx.createMediaStreamDestination();
+            this.liveRecMixCtx.createMediaStreamSource(new MediaStream(this.webcamStream.getAudioTracks())).connect(mixDest);
+            this.liveRecMixCtx.createMediaStreamSource(audioEngine.dest.stream).connect(mixDest);
+            mixDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+          } catch {
+            this.webcamStream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+          }
+        } else if (hasMic) {
           this.webcamStream.getAudioTracks().forEach(tr => stream.addTrack(tr));
-        } else if (audioEngine.dest && (audioEngine.synthActive || (audioEngine.uploadedEl && !audioEngine.uploadedEl.paused))) {
+        } else if (hasStageAudio) {
           audioEngine.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
         }
+
         this.liveRecChunks = [];
-        const rec = new MediaRecorder(stream, { mimeType: codec.mime, videoBitsPerSecond: 12000000 });
+        this.liveRecCodec = codec;
+        this.liveRecSizeBytes = 0;
+        const rec = new MediaRecorder(stream, { mimeType: codec.mime, videoBitsPerSecond: 14000000 });
         this.liveRec = rec;
-        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.liveRecChunks.push(e.data); };
+        rec.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) this.liveRecChunks.push(e.data);
+        };
         rec.onstop = () => {
+          const durationSec = Math.max(0.2, (performance.now() - this.liveRecStart) / 1000);
           this.liveRecActive = false;
           this.syncRecordUI();
           if (this.liveRecChunks.length) {
             const blob = new Blob(this.liveRecChunks, { type: codec.mime });
+            this.liveRecSizeBytes = blob.size;
             if (this.liveRecUrl) URL.revokeObjectURL(this.liveRecUrl);
             this.liveRecUrl = URL.createObjectURL(blob);
+            const filename = `stage3d-live-take.${codec.ext}`;
+            const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
             const dl = document.getElementById('gs-rec-download');
             if (dl) {
               dl.href = this.liveRecUrl;
-              dl.download = `stage3d-live-take.${codec.ext}`;
+              dl.download = filename;
               dl.classList.remove('hidden');
             }
-            const a = document.createElement('a');
-            a.href = this.liveRecUrl;
-            a.download = `stage3d-live-take.${codec.ext}`;
-            a.click();
-            showToast(`Saved live 3D take (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`);
+            // Open Recorded Take Preview & Download Modal right on top of the stage
+            const takeVid = document.getElementById('take-preview-video');
+            const takeDl = document.getElementById('take-download-link');
+            const takeMeta = document.getElementById('take-meta-text');
+            const takeModal = document.getElementById('take-ready-modal');
+            if (takeVid) { takeVid.src = this.liveRecUrl; takeVid.play().catch(() => {}); }
+            if (takeDl) {
+              takeDl.href = this.liveRecUrl;
+              takeDl.download = filename;
+              takeDl.textContent = `Download Recording (${sizeMb} MB · .${codec.ext})`;
+            }
+            if (takeMeta) {
+              takeMeta.textContent = `${durationSec.toFixed(1)}s · ${codec.label} · ${sizeMb} MB · Clean 3D Stage Feed`;
+            }
+            if (takeModal) takeModal.classList.remove('hidden');
+            showToast(`Live 3D take recorded (${sizeMb} MB) — ready to preview & download!`);
           }
         };
-        rec.start(250);
+        rec.start(200);
         this.liveRecActive = true;
         this.liveRecStart = performance.now();
         this.syncRecordUI();
-        showToast('Recording live 3D take — orbit or animate the 3D camera freely!');
+        this.updateLiveRecTimer();
+        // Close modal automatically if user hit record inside Green Screen Rig so they can direct the 3D stage live
+        closeGreenScreenStudio();
+        showToast('Recording live 3D stage (clean feed, BG removed) — steer 3D camera freely!');
       },
 
       syncRecordUI() {
@@ -8270,12 +8646,14 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const hudBtn = document.getElementById('btn-live-rec');
         const hudLbl = document.getElementById('hud-rec-label');
         const hudDot = document.getElementById('hud-rec-dot');
+        const stageOv = document.getElementById('stage-rec-overlay');
         if (gsBtn) gsBtn.classList.toggle('live-rec-active', active);
         if (gsLbl) gsLbl.textContent = active ? 'Stop & Save Take' : 'Record Live 3D Take';
         if (gsDot) gsDot.classList.toggle('live', active);
         if (hudBtn) hudBtn.classList.toggle('live-rec-active', active);
         if (hudLbl && !active) hudLbl.textContent = 'Live Rec';
         if (hudDot) hudDot.classList.toggle('live', active);
+        if (stageOv) stageOv.classList.toggle('hidden', !active);
       }
     };
 
@@ -8289,8 +8667,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       let subj = getActiveVideoSubject();
       if (!subj) {
         snapshotProject();
+        const floorY = project.lighting.floorY ?? -1.05;
         subj = createDefaultObject('video_subject', {
-          name: sourceMode === 'webcam' ? 'Live Green Screen' : (sourceMode === 'footage' ? 'Keyed Footage' : 'Green Screen Subject'),
+          name: sourceMode === 'webcam' ? 'Live Camera Feed' : (sourceMode === 'footage' ? 'Keyed Footage' : 'Green Screen Subject'),
+          pos: [0, Number((floorY + 0.92).toFixed(2)), 0.55],
           params: { sourceMode }
         });
         project.objects.push(subj);
@@ -8301,6 +8681,68 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         selectedObjId = subj.id;
       }
       return subj;
+    }
+
+    function syncLiveCamDock() {
+      const dock = document.getElementById('live-cam-dock');
+      const camBtn = document.getElementById('btn-stage-cam');
+      const camLbl = document.getElementById('hud-cam-label');
+      const subj = getActiveVideoSubject();
+      const hasLiveOnStage = !!subj;
+
+      if (camBtn) camBtn.classList.toggle('cam-live-active', hasLiveOnStage);
+      if (camLbl) {
+        camLbl.textContent = !subj ? 'Live Cam'
+          : (subj.params.sourceMode === 'webcam' && mediaStudio.webcamActive ? 'Live Cam ON'
+            : (subj.params.sourceMode === 'footage' ? 'Footage ON' : 'Stage Cam ON'));
+      }
+      if (!dock) return;
+      const shouldShow = hasLiveOnStage && !mediaStudio.dockHidden;
+      const wasHidden = dock.classList.contains('hidden');
+      dock.classList.toggle('hidden', !shouldShow);
+      if (wasHidden !== !shouldShow) requestAnimationFrame(resizeViewportBox);
+      if (!subj) return;
+
+      const p = subj.params || {};
+      const badge = document.getElementById('dock-source-badge');
+      if (badge) {
+        badge.textContent = (p.sourceMode === 'webcam' && mediaStudio.webcamActive) ? '● LIVE WEBCAM'
+          : (p.sourceMode === 'footage' ? '● FOOTAGE' : '● DEMO CAM');
+      }
+      const pinChk = document.getElementById('dock-pin-templates');
+      if (pinChk) pinChk.checked = !!mediaStudio.keepAcrossTemplates;
+
+      document.querySelectorAll('.dock-key-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.dockKey, 10) === (p.keyMode ?? 0));
+      });
+      const sim = document.getElementById('dock-sim-slider');
+      const sm = document.getElementById('dock-smooth-slider');
+      const sp = document.getElementById('dock-spill-slider');
+      if (sim) sim.value = p.similarity ?? 0.25;
+      if (sm) sm.value = p.smoothness ?? 0.12;
+      if (sp) sp.value = p.spill ?? 0.78;
+    }
+
+    function placeSubjectOnStage(mode) {
+      const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      const floorY = project.lighting.floorY ?? -1.05;
+      const halfH = (subj.params.height || 1.75) * 0.5 * (subj.scale[1] || 1);
+      snapshotProject();
+      if (mode === 'center') {
+        subj.pos = [0, Number((floorY + halfH).toFixed(2)), 0.55];
+        subj.rot = [0, 0, 0];
+        subj.scale = [1, 1, 1];
+      } else if (mode === 'left') {
+        subj.pos = [-1.45, Number((floorY + halfH).toFixed(2)), 0.65];
+        subj.rot = [0, 12, 0];
+      } else if (mode === 'right') {
+        subj.pos = [1.45, Number((floorY + halfH).toFixed(2)), 0.65];
+        subj.rot = [0, -12, 0];
+      } else if (mode === 'floor') {
+        subj.pos[1] = Number((floorY + halfH).toFixed(2));
+      }
+      if (activeInspectorTab === 'object') renderInspector();
+      showToast(`Positioned live subject: ${mode}`);
     }
 
     function snapshotProject() {
@@ -9168,11 +9610,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform1i(pbr.u.uReflTex, 2);
       };
 
+      const cleanFeed = exportMode || mediaStudio.liveRecActive;
       const drawMeshItem = (d, overrideM = null, flipCull = false) => {
         const m = d.mat;
         const df = d.deform || {};
         const matM = overrideM || d.M;
-        const isSel = !exportMode && !flipCull && d.obj && d.obj.id === selectedObjId;
+        const isSel = !cleanFeed && !flipCull && d.obj && d.obj.id === selectedObjId;
         gl.uniformMatrix4fv(pbr.u.uModel, false, matM);
         gl.uniformMatrix3fv(pbr.u.uNormalMat, false, mat3NormalFromMat4(matM));
         gl.uniform3fv(pbr.u.uBaseColor, Array.isArray(m.color) ? m.color : hexToRgb(m.color));
@@ -9228,7 +9671,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const p = d.params || {};
         const df = d.deform || {};
         const matM = overrideM || d.M;
-        const isSel = !exportMode && clipSign < 0.5 && d.obj && d.obj.id === selectedObjId;
+        const isSel = !cleanFeed && clipSign < 0.5 && d.obj && d.obj.id === selectedObjId;
         gl.useProgram(chromaP.prog);
         gl.uniformMatrix4fv(chromaP.u.uViewProj, false, viewProj);
         gl.uniformMatrix4fv(chromaP.u.uLightVP, false, lightVP);
@@ -9244,6 +9687,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform1f(chromaP.u.uAudioLevel, audioEngine.level);
 
         gl.uniform1i(chromaP.u.uKeyMode, p.keyMode ?? 0);
+        gl.uniform1i(chromaP.u.uHasBgRef, mediaStudio.hasBgRef ? 1 : 0);
         gl.uniform3fv(chromaP.u.uKeyColor, hexToSrgb(p.keyColor || '#00b140'));
         gl.uniform1f(chromaP.u.uSimilarity, p.similarity ?? 0.25);
         gl.uniform1f(chromaP.u.uSmoothness, p.smoothness ?? 0.12);
@@ -9254,7 +9698,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform1f(chromaP.u.uSaturation, p.saturation ?? 1.0);
         gl.uniform1f(chromaP.u.uOpacity, d.obj?.material?.opacity ?? 1.0);
         gl.uniform1i(chromaP.u.uFlipX, p.flipX ? 1 : 0);
-        gl.uniform1i(chromaP.u.uMatteView, (!exportMode && p.matteView) ? 1 : 0);
+        gl.uniform1i(chromaP.u.uMatteView, (!cleanFeed && p.matteView) ? 1 : 0);
         gl.uniform1i(chromaP.u.uHoloMode, p.holoMode ? 1 : 0);
         gl.uniform4f(chromaP.u.uCrop, p.cropL || 0, p.cropR || 0, p.cropT || 0, p.cropB || 0);
         gl.uniform3fv(chromaP.u.uCamPos, eye);
@@ -9268,6 +9712,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, d.tex || engine.whiteTex);
         gl.uniform1i(chromaP.u.uTex, 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, mediaStudio.getBgRefTexture(gl));
+        gl.uniform1i(chromaP.u.uBgRefTex, 1);
 
         gl.disable(gl.CULL_FACE);
         gl.bindVertexArray(d.mesh.vao);
@@ -9994,9 +10442,22 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
     function loadTemplateById(id) {
       snapshotProject();
+      const carriedSubjects = mediaStudio.keepAcrossTemplates
+        ? project.objects.filter(o => o.type === 'video_subject').map(o => JSON.parse(JSON.stringify(o)))
+        : [];
       activeTemplateId = id;
       project = buildTemplate(id);
-      selectedObjId = project.objects[0] ? project.objects[0].id : null;
+      if (carriedSubjects.length) {
+        const floorY = project.lighting.floorY ?? -1.05;
+        for (const subj of carriedSubjects) {
+          const halfH = (subj.params?.height || 1.75) * 0.5 * (subj.scale?.[1] || 1);
+          subj.pos = [subj.pos[0], Number((floorY + halfH).toFixed(2)), Math.max(0.45, subj.pos[2])];
+          project.objects.push(subj);
+        }
+        selectedObjId = carriedSubjects[0].id;
+      } else {
+        selectedObjId = project.objects[0] ? project.objects[0].id : null;
+      }
       selectedKeyframe = null;
       camManualOverride = false;
       currentTime = 0;
@@ -10004,7 +10465,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       if (sel) sel.value = id;
       updateCamDirtyBadge();
       syncAllUI();
-      showToast(`Loaded template: ${project.meta.title}`);
+      showToast(carriedSubjects.length
+        ? `Loaded ${project.meta.title} (Live Camera kept on 3D stage)`
+        : `Loaded template: ${project.meta.title}`);
     }
 
     function remixSceneLook() {
@@ -10943,10 +11406,22 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
       box.appendChild(selectRow('Key Removal Mode', p.keyMode ?? 0, [
         [0, 'Chroma Key (Green / Blue / Any)'],
+        [4, 'Clean Room Key (No Green Screen!)'],
+        [5, 'Auto Smart-Key (Auto Perimeter)'],
         [1, 'Luma Dark Key (Remove Black BG)'],
         [2, 'White Studio Key (Remove White BG)'],
         [3, 'Full Frame (No Keying)']
-      ], v => { p.keyMode = parseInt(v, 10); if (activeInspectorTab === 'object') renderInspector(); }));
+      ], v => { p.keyMode = parseInt(v, 10); syncLiveCamDock(); if (activeInspectorTab === 'object') renderInspector(); }));
+
+      const roomRow = document.createElement('div');
+      roomRow.className = 'grid grid-cols-2 gap-1.5';
+      roomRow.innerHTML = `
+        <button type="button" data-cap="now" class="mini-action-btn text-center border-[var(--success)]/70">Capture Empty Room</button>
+        <button type="button" data-cap="timer" class="mini-action-btn text-center">3s Room Countdown</button>
+      `;
+      roomRow.querySelector('[data-cap="now"]').addEventListener('click', () => mediaStudio.captureCleanPlate(false));
+      roomRow.querySelector('[data-cap="timer"]').addEventListener('click', () => { closeGreenScreenStudio(); mediaStudio.captureCleanPlate(true); });
+      box.appendChild(roomRow);
 
       box.appendChild(colorRow('Key Color', p.keyColor || '#00b140', v => { p.keyColor = v; if (activeInspectorTab === 'object') renderInspector(); }));
       box.appendChild(sliderRow('Key Tolerance / Similarity', p.similarity ?? 0.25, 0.04, 0.72, 0.01, v => { p.similarity = v; }));
@@ -11158,12 +11633,22 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           vc.appendChild(srcBtns);
 
           vc.appendChild(selectRow('Key Removal Mode', p.keyMode ?? 0, [
-            [0, 'Chroma Key (Green/Blue)'], [1, 'Luma Dark (Black BG)'], [2, 'White Studio BG'], [3, 'Full Frame (No Key)']
-          ], v => { p.keyMode = parseInt(v, 10); }));
+            [0, 'Chroma Key (Green/Blue)'], [4, 'Clean Room (No Green Screen)'], [5, 'Auto Smart-Key'],
+            [1, 'Luma Dark (Black BG)'], [2, 'White Studio BG'], [3, 'Full Frame (No Key)']
+          ], v => { p.keyMode = parseInt(v, 10); syncLiveCamDock(); }));
+          const keyActs = document.createElement('div');
+          keyActs.className = 'grid grid-cols-2 gap-1.5';
+          keyActs.innerHTML = `
+            <button type="button" data-ka="room" class="mini-action-btn text-center border-[var(--success)]/70">Capture Empty Room</button>
+            <button type="button" data-ka="pick" class="mini-action-btn text-center">Auto-Pick BG Color</button>
+          `;
+          keyActs.querySelector('[data-ka="room"]').addEventListener('click', () => mediaStudio.captureCleanPlate(false));
+          keyActs.querySelector('[data-ka="pick"]').addEventListener('click', () => mediaStudio.autoSampleFromSource(obj, currentTime, false));
+          vc.appendChild(keyActs);
           vc.appendChild(colorRow('Key Color', p.keyColor || '#00b140', v => { p.keyColor = v; }));
-          vc.appendChild(sliderRow('Key Tolerance', p.similarity ?? 0.25, 0.04, 0.72, 0.01, v => { p.similarity = v; }));
-          vc.appendChild(sliderRow('Edge Feather', p.smoothness ?? 0.12, 0.01, 0.45, 0.01, v => { p.smoothness = v; }));
-          vc.appendChild(sliderRow('Spill Suppression', p.spill ?? 0.78, 0, 1.0, 0.02, v => { p.spill = v; }));
+          vc.appendChild(sliderRow('Key Tolerance', p.similarity ?? 0.25, 0.04, 0.72, 0.01, v => { p.similarity = v; syncLiveCamDock(); }));
+          vc.appendChild(sliderRow('Edge Feather', p.smoothness ?? 0.12, 0.01, 0.45, 0.01, v => { p.smoothness = v; syncLiveCamDock(); }));
+          vc.appendChild(sliderRow('Spill Suppression', p.spill ?? 0.78, 0, 1.0, 0.02, v => { p.spill = v; syncLiveCamDock(); }));
           vc.appendChild(sliderRow('Edge Choke', p.choke ?? 0.0, -0.25, 0.25, 0.01, v => { p.choke = v; }));
           vc.appendChild(sliderRow('3D Stage Light-Wrap', p.lightWrap ?? 0.42, 0, 1.4, 0.02, v => { p.lightWrap = v; }));
           vc.appendChild(sliderRow('Exposure', p.exposure ?? 1.05, 0.4, 1.8, 0.02, v => { p.exposure = v; }));
@@ -11985,6 +12470,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       renderTimeline();
       updateUndoButtons();
       updateAudioUI();
+      syncLiveCamDock();
       resizeViewportBox();
     }
 
@@ -12053,8 +12539,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       renderFrame(0, true);
 
       const stream = canvas.captureStream(fps);
-      if (includeAudio && audioEngine.dest && (audioEngine.synthActive || (audioEngine.uploadedEl && !audioEngine.uploadedEl.paused))) {
-        audioEngine.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+      if (includeAudio) {
+        if (mediaStudio.webcamStream && mediaStudio.webcamStream.getAudioTracks().length) {
+          mediaStudio.webcamStream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+        } else if (audioEngine.dest && (audioEngine.synthActive || (audioEngine.uploadedEl && !audioEngine.uploadedEl.paused))) {
+          audioEngine.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+        }
       }
 
       const chunks = [];
@@ -12207,9 +12697,109 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       e.target.value = '';
     });
 
-    // Auto-Key & Live Virtual Production Take Recording HUD Controls
+    // Auto-Key, 1-Click Live Cam on Stage (L), & Live Virtual Production Take Recording HUD Controls
     document.getElementById('btn-autokey').addEventListener('click', () => toggleAutoKey());
     document.getElementById('btn-live-rec').addEventListener('click', () => mediaStudio.toggleLiveRecord());
+    document.getElementById('btn-stage-rec-stop').addEventListener('click', () => {
+      if (mediaStudio.liveRecActive) mediaStudio.toggleLiveRecord();
+    });
+
+    const toggleStageLiveCam = async () => {
+      const existing = getActiveVideoSubject();
+      if (existing) {
+        if (mediaStudio.dockHidden) {
+          mediaStudio.dockHidden = false;
+          syncLiveCamDock();
+          showToast('Opened Live Camera Controls on 3D Stage');
+        } else if (!mediaStudio.webcamActive) {
+          await mediaStudio.startWebcam(existing);
+        } else {
+          selectedObjId = existing.id;
+          activeInspectorTab = 'object';
+          syncAllUI();
+          showToast('Live Camera is active on the main 3D stage');
+        }
+        return;
+      }
+      await mediaStudio.startWebcam();
+    };
+    document.getElementById('btn-stage-cam').addEventListener('click', toggleStageLiveCam);
+
+    // On-Stage Real-Time Camera & Background Removal Dock Controls
+    document.getElementById('dock-device-select').addEventListener('change', async (e) => {
+      const gsSel = document.getElementById('gs-device-select');
+      if (gsSel) gsSel.value = e.target.value;
+      if (mediaStudio.webcamActive) {
+        await mediaStudio.startWebcam(null, e.target.value);
+      }
+    });
+    document.getElementById('btn-dock-webcam').addEventListener('click', () => mediaStudio.startWebcam());
+    document.getElementById('btn-dock-demo').addEventListener('click', () => mediaStudio.startDemo());
+    document.getElementById('btn-dock-stop').addEventListener('click', () => mediaStudio.stopWebcam());
+    document.getElementById('dock-pin-templates').addEventListener('change', (e) => {
+      mediaStudio.keepAcrossTemplates = e.target.checked;
+      showToast(e.target.checked ? 'Live camera will stay on stage across all 240 templates' : 'Template switch will clear live camera');
+    });
+    document.querySelectorAll('.dock-place-btn').forEach(btn => {
+      btn.addEventListener('click', () => placeSubjectOnStage(btn.dataset.dockPlace));
+    });
+    document.getElementById('btn-dock-rig').addEventListener('click', openGreenScreenStudio);
+    document.getElementById('btn-dock-hide').addEventListener('click', () => {
+      mediaStudio.dockHidden = true;
+      syncLiveCamDock();
+      showToast('Dock hidden (camera stays live — click Live Cam to reopen)');
+    });
+    document.querySelectorAll('.dock-key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+        const mode = parseInt(btn.dataset.dockKey, 10);
+        if (mode === 4 && !mediaStudio.hasBgRef) {
+          mediaStudio.captureCleanPlate(false);
+          return;
+        }
+        subj.params.keyMode = mode;
+        if (mode === 5) mediaStudio.autoSampleFromSource(subj, currentTime, true);
+        syncLiveCamDock();
+        renderGreenScreenControls();
+        if (activeInspectorTab === 'object') renderInspector();
+        const modeNames = { 0: 'Chroma Key', 1: 'Dark BG Removal', 2: 'White BG Removal', 3: 'Full Raw Feed', 4: 'Clean Room BG Removal', 5: 'Auto Smart-Key' };
+        showToast(`BG Removal: ${modeNames[mode] || mode}`);
+      });
+    });
+    document.getElementById('btn-dock-cleanplate').addEventListener('click', () => mediaStudio.captureCleanPlate(false));
+    document.getElementById('btn-dock-cleanplate-timer').addEventListener('click', () => mediaStudio.captureCleanPlate(true));
+    document.getElementById('btn-dock-autopick').addEventListener('click', () => {
+      const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      mediaStudio.autoSampleFromSource(subj, currentTime, false);
+    });
+    document.getElementById('dock-sim-slider').addEventListener('input', (e) => {
+      const subj = getActiveVideoSubject();
+      if (subj) subj.params.similarity = parseFloat(e.target.value);
+    });
+    document.getElementById('dock-smooth-slider').addEventListener('input', (e) => {
+      const subj = getActiveVideoSubject();
+      if (subj) subj.params.smoothness = parseFloat(e.target.value);
+    });
+    document.getElementById('dock-spill-slider').addEventListener('input', (e) => {
+      const subj = getActiveVideoSubject();
+      if (subj) subj.params.spill = parseFloat(e.target.value);
+    });
+
+    // Recorded Live Take Preview & Download Modal
+    const closeTakeReadyModal = () => {
+      const m = document.getElementById('take-ready-modal');
+      const v = document.getElementById('take-preview-video');
+      if (v) v.pause();
+      if (m) m.classList.add('hidden');
+    };
+    document.getElementById('btn-close-take').addEventListener('click', closeTakeReadyModal);
+    document.getElementById('take-ready-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'take-ready-modal') closeTakeReadyModal();
+    });
+    document.getElementById('btn-take-record-again').addEventListener('click', () => {
+      closeTakeReadyModal();
+      mediaStudio.toggleLiveRecord();
+    });
 
     // Real-Time Green Screen Capture Rig & Virtual Studio Modal
     document.getElementById('btn-open-greenscreen').addEventListener('click', openGreenScreenStudio);
@@ -12270,22 +12860,29 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       if (hex) {
         subj.params.keyMode = 0;
         subj.params.keyColor = hex;
+        syncLiveCamDock();
         renderGreenScreenControls();
         if (activeInspectorTab === 'object') renderInspector();
         showToast(`Eyedropper sampled key color ${hex}`);
       }
     });
 
-    // Quick Keyer Presets (Green / Blue / Dark / White)
+    // Quick Keyer Presets (Green / Blue / Clean Room / Auto / Dark / White)
     document.querySelectorAll('.gs-key-preset').forEach(btn => {
       btn.addEventListener('click', () => {
         const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
         const p = subj.params;
         const kind = btn.dataset.gsPreset;
+        if (kind === 'room') {
+          mediaStudio.captureCleanPlate(false);
+          return;
+        }
         if (kind === 'green') { p.keyMode = 0; p.keyColor = '#00b140'; p.similarity = 0.25; p.smoothness = 0.12; p.spill = 0.78; }
         else if (kind === 'blue') { p.keyMode = 0; p.keyColor = '#0047bb'; p.similarity = 0.26; p.smoothness = 0.12; p.spill = 0.78; }
+        else if (kind === 'auto') { p.keyMode = 5; p.similarity = 0.26; p.smoothness = 0.12; p.spill = 0.70; mediaStudio.autoSampleFromSource(subj, currentTime, true); }
         else if (kind === 'black') { p.keyMode = 1; p.similarity = 0.20; p.smoothness = 0.14; p.spill = 0.0; }
         else if (kind === 'white') { p.keyMode = 2; p.similarity = 0.22; p.smoothness = 0.14; p.spill = 0.0; }
+        syncLiveCamDock();
         renderGreenScreenControls();
         if (activeInspectorTab === 'object') renderInspector();
         showToast(`Key Preset: ${kind.toUpperCase()}`);
@@ -12588,6 +13185,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         closeTemplateGallery();
         closePresetVault();
         closeGreenScreenStudio();
+        closeTakeReadyModal();
         closeRenderModal();
         return;
       }
@@ -12602,6 +13200,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       else if (k === 't' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openTemplateGallery(); }
       else if (k === 'p' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openPresetVault(); }
       else if (k === 'v' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openGreenScreenStudio(); }
+      else if (k === 'l' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleStageLiveCam(); }
       else if (k === 'a' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleAutoKey(); }
       else if (k === 'q' && !e.ctrlKey && !e.metaKey) { setGizmoMode('orbit'); }
       else if (k === 'w' && !e.ctrlKey && !e.metaKey) { setGizmoMode('move'); }
@@ -12667,6 +13266,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         }
         renderFrame(currentTime, false);
         mediaStudio.renderPreviewModal(currentTime);
+        mediaStudio.updateLiveRecTimer();
       }
 
       fpsAccum += dt; fpsFrames++;
@@ -12682,6 +13282,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     syncCamBookmarkButtons();
     populateTemplateSelect();
     initWebGL();
+    mediaStudio.refreshDevices();
     syncAllUI();
     requestAnimationFrame(tick);
   })();
