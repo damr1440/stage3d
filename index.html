@@ -706,10 +706,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
       <!-- Template Picker & Preset Vault Triggers -->
       <div class="flex items-center gap-1">
-        <button id="btn-open-templates" title="Browse All 40 Scene Templates (T)" class="px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] text-xs font-semibold flex items-center gap-1 transition-colors">
+        <button id="btn-open-templates" title="Browse All 240 Scene Templates (T)" class="px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] text-xs font-semibold flex items-center gap-1 transition-colors">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           <span>Templates</span>
-          <span id="template-count-badge" class="tpl-meta-pill">40</span>
+          <span id="template-count-badge" class="tpl-meta-pill">240</span>
         </button>
         <button id="btn-open-presets" title="Browse 174+ Studio Presets & Custom Vault (P)" class="px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] text-xs font-semibold flex items-center gap-1 transition-colors">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -1145,20 +1145,24 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     </div>
   </div>
 
-  <!-- TEMPLATE GALLERY MODAL -->
+  <!-- TEMPLATE GALLERY MODAL (240 Choreographed 3D Scenes) -->
   <div id="template-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-4xl max-h-[84vh] bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col">
       <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
         <div>
           <h2 class="text-sm font-semibold text-[var(--foreground)]">Stage3D Template Library</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">Choose a choreographed 3D studio scene — all cameras, lights, titles, and animations are fully editable.</p>
+          <p class="text-[11px] text-[var(--muted-foreground)]">240 choreographed 3D studio scenes across 12 categories — every camera, light, material, deformer, and animation is 100% editable.</p>
         </div>
-        <button id="btn-close-templates" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+        <div class="flex items-center gap-2">
+          <button id="btn-random-template" title="Load a Random 3D Template" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Surprise Me</button>
+          <button id="btn-close-templates" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+        </div>
       </div>
       <div class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--sidebar)] flex flex-col gap-2 shrink-0">
-        <div class="flex items-center gap-2">
-          <input id="tpl-search" type="text" placeholder="Search 40 templates (e.g. aurora, ultrawide, mograph, crown, synthwave, chroma, shorts)..." class="flex-1 bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-          <span id="tpl-results-count" class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">40 scenes</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input id="tpl-search" type="text" placeholder="Search 240 templates (e.g. trailer, hypercar, aurora, mograph, luxury, shorts, black hole, chroma)..." class="flex-1 min-w-0 bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          <div id="tpl-aspect-chips" class="flex items-center gap-1 shrink-0"></div>
+          <span id="tpl-results-count" class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">240 scenes</span>
         </div>
         <div id="tpl-category-chips" class="flex items-center flex-wrap gap-1.5"></div>
       </div>
@@ -4492,6 +4496,1657 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       { id: 'chroma_subscribe', title: 'Chroma 3D Subscribe Pop', category: 'Chroma Overlays', aspect: '16:9', dur: 5, colors: ['#00b140', '#e5484d'], desc: 'Bouncy pop-in Subscribe CTA pill badge + spinning gold 3D star on Chroma Green.' }
     ];
 
+    // 100 Additional Cutting-Edge Choreographed 3D Scene Blueprints (Total: 140 Templates)
+    const EXTENDED_TEMPLATE_SPECS = [
+      // --- 1. TECH & PRODUCT (14) ---
+      { id: 'foldable_phone_lab', title: 'Foldable Pro Hardware Lab', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#0c1220', '#38bdf8'],
+        desc: 'Twin angled titanium smartphones with holographic specs, mirror stage & anamorphic glow.',
+        arch: 'dual_showdown', hero: 'phone', heroMat: 'titanium', sec: 'phone', secMat: 'oil_slick', light: 'mirror_dark', look: 'anamorphic', cam: 'reveal',
+        titleObj: { kicker: 'FLAGSHIP HARDWARE', headline: 'TITANIUM FOLD', subtitle: 'Dual Display · 120Hz OLED · Clearcoat', bgStyle: 'glass', accentColor: '#38bdf8' },
+        screen: { screenTheme: 'analytics', screenTitle: 'FOLD PRO X', screenSub: 'Aerospace Grade 5', screenAccent: '#38bdf8' }, particles: { color: '#7dd3fc', mode: 'drift', count: 140 } },
+      { id: 'pro_studio_ipad', title: 'Pro Creative Tablet Studio', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#e2e8f0', '#2563eb'],
+        desc: 'High-key daylight Apple-style tablet reveal over clean studio floor with floating stylus prism.',
+        arch: 'device_hero', hero: 'tablet', heroMat: 'platinum', sec: 'capsule', secMat: 'chrome', light: 'apple_keynote', look: 'keynote_highkey', cam: 'hero_zoom',
+        titleObj: { kicker: 'CREATOR WORKSPACE', headline: 'CANVAS PRO M5', subtitle: 'Tandem OLED · Ultra-Thin Chassis', bgStyle: 'light', textColor: '#0f172a', accentColor: '#2563eb' },
+        screen: { screenTheme: 'light', screenTitle: 'STUDIO PRO', screenSub: 'Precision Color Pipeline', screenAccent: '#2563eb' }, particles: { color: '#93c5fd', mode: 'drift', count: 90 } },
+      { id: 'titanium_laptop_noir', title: 'Stealth Workstation Noir', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#090d16', '#f97316'],
+        desc: 'Pitch-black OLED stealth laptop showcase with razor rim lighting, live floor mirror & bokeh.',
+        arch: 'device_hero', hero: 'laptop', heroMat: 'black_chrome', sec: 'torus', secMat: 'amber_glow', light: 'oled_stealth', look: 'oled_punch', cam: 'low_hero',
+        titleObj: { kicker: 'STEALTH EDITION', headline: 'BLACKBOOK ULTRA', subtitle: 'Zero-Glare OLED · 24-Core GPU', bgStyle: 'none', accentColor: '#f97316' },
+        screen: { screenTheme: 'code', screenTitle: 'BUILD 4K', screenSub: 'Zero Latency Engine', screenAccent: '#f97316' }, particles: { color: '#fb923c', mode: 'rise', count: 130 } },
+      { id: 'gaming_ultrawide_rig', title: 'Cyber Gaming Ultrawide', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#18062e', '#ec4899'],
+        desc: 'Curved 5K gaming display framed by neon portal arches, cyber rain & anamorphic lens streaks.',
+        arch: 'device_hero', hero: 'monitor', heroMat: 'carbon', sec: 'arch', secMat: 'neon_pink', light: 'tokyo_rain_rig', look: 'cyberpunk', cam: 'cinematic_arc',
+        titleObj: { kicker: '240HZ OLED CURVED', headline: 'HYPERION 49"', subtitle: '0.03ms Response · True HDR1000', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#ec4899' },
+        screen: { screenTheme: 'terminal', screenTitle: '240 FPS LOCK', screenSub: 'RTX Path Tracing Active', screenAccent: '#22d3ee' }, particles: { color: '#f472b6', mode: 'rain', count: 170 } },
+      { id: 'ai_chip_monolith', title: 'Neural AI Silicon Reveal', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#081a28', '#06b6d4'],
+        desc: 'Animated PCB circuit silicon monolith hovering inside concentric gyro rings with god rays.',
+        arch: 'sculpt_mirror', hero: 'box', heroMat: 'pcb_cyber', sec: 'ring_stack', secMat: 'neon_cyan', light: 'blueprint_tech', look: 'volumetric_rays', cam: 'macro_sweep',
+        titleObj: { kicker: '2NM NEURAL ENGINE', headline: 'NPU QUANTUM', subtitle: '120 TOPS · Animated Circuit Shader', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#22d3ee' },
+        heroScale: [1.5, 0.28, 1.5], motion: { mode: 'float', speed: 1.2, amp: 0.14 }, particles: { color: '#22d3ee', mode: 'rise', count: 160 } },
+      { id: 'smart_ring_macro', title: 'Titanium Smart Ring Macro', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#141418', '#e2e8f0'],
+        desc: 'Horology-grade brushed titanium wearable ring with macro Bokeh DoF & mirror floor reflection.',
+        arch: 'sculpt_mirror', hero: 'torus', heroMat: 'titanium', sec: 'sphere', secMat: 'pearl_opal', light: 'watch_macro_rig', look: 'macro_product', cam: 'macro_sweep',
+        titleObj: { kicker: 'BIOMETRIC WEARABLE', headline: 'AURA RING 4', subtitle: 'Grade-5 Titanium · 7-Day Battery', bgStyle: 'none', accentColor: '#f8fafc' },
+        heroScale: [1.35, 1.35, 1.35], motion: { mode: 'spin', speed: 0.55, amp: 0.2, axis: 'y' }, particles: { color: '#e2e8f0', mode: 'drift', count: 110 } },
+      { id: 'vr_spatial_prism', title: 'Spatial Computing Prism', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#0d102b', '#a855f7'],
+        desc: 'Optical glass spatial capsule surrounded by iridescent floating prism halo & dreamy bloom.',
+        arch: 'sculpt_mirror', hero: 'capsule', heroMat: 'smoked_glass', sec: 'wave_ribbon', secMat: 'aurora_chrome', light: 'velvet_violet', look: 'dreamy_glow', cam: 'orbit',
+        titleObj: { kicker: 'SPATIAL OS 3.0', headline: 'VISION GLASS', subtitle: 'Dual 8K Micro-OLED · Optical Clearcoat', bgStyle: 'glass', accentColor: '#a855f7' },
+        heroScale: [1.15, 0.72, 0.75], motion: { mode: 'float', speed: 1.3, amp: 0.15 }, particles: { color: '#c084fc', mode: 'vortex', count: 150 } },
+      { id: 'saas_dashboard_3d', title: 'SaaS Platform Showcase', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#0f172a', '#14b8a6'],
+        desc: 'Floating curved SaaS monitor paired with animated KPI bars & clean editorial studio lighting.',
+        arch: 'device_hero', hero: 'monitor', heroMat: 'gunmetal', sec: 'bar', secMat: 'neon_cyan', light: 'studio_3pt', look: 'tech_punch', cam: 'reveal',
+        titleObj: { kicker: 'CLOUD ANALYTICS', headline: 'SCALE FASTER', subtitle: 'Real-Time Telemetry · Zero Setup', bgStyle: 'glass', accentColor: '#14b8a6' },
+        screen: { screenTheme: 'analytics', screenTitle: 'REVENUE +340%', screenSub: 'Live Global Cohort', screenAccent: '#14b8a6' }, particles: { color: '#2dd4bf', mode: 'rise', count: 120 } },
+      { id: 'cyber_server_rack', title: 'GPU Data Center Cluster', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#051520', '#0ea5e9'],
+        desc: 'MoGraph grid of glowing PCB compute blades pulsing in a cooled mirror server hall.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'pcb_cyber', sec: 'torus', secMat: 'neon_cyan', light: 'mirror_dark', look: 'anamorphic', cam: 'side_track',
+        cloner: { mode: 'grid', count: 16, spacing: 1.15, radius: 2.2, rotStep: 0, scaleDecay: 0, waveAmp: 0.22, waveSpeed: 2.0 },
+        heroScale: [0.46, 0.92, 0.46], titleObj: { kicker: 'H200 AI CLUSTER', headline: 'EXASCALE CLOUD', subtitle: 'Liquid-Cooled Compute Fabric', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#38bdf8' },
+        particles: { color: '#38bdf8', mode: 'rise', count: 160 } },
+      { id: 'quantum_cpu_array', title: 'Quantum Cryostat Chandelier', category: 'Tech & Product', aspect: '16:9', dur: 9, colors: ['#1a1308', '#f5b942'],
+        desc: '24K gold PCB quantum stages stacked inside spiral golden coils with warm luxury flares.',
+        arch: 'mograph_matrix', hero: 'cylinder', heroMat: 'pcb_gold', sec: 'spring', secMat: 'gold24k', light: 'luxury_gold', look: 'anamorphic_gold', cam: 'crane_up',
+        cloner: { mode: 'linear', count: 5, spacing: 0.62, radius: 1.5, rotStep: 18, scaleDecay: 0.14, waveAmp: 0.08, waveSpeed: 1.4 },
+        heroScale: [1.15, 0.18, 1.15], titleObj: { kicker: '1000-QUBIT PROCESSOR', headline: 'QUANTUM GOLD', subtitle: '15 Millikelvin Cryogenic Core', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 140 } },
+      { id: 'minimal_earbud_pill', title: 'Acoustic Pearl Audio Pod', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#18161a', '#f472b6'],
+        desc: 'Pearl-opal acoustic capsule floating above mirror floor with beauty ring-light reflections.',
+        arch: 'sculpt_mirror', hero: 'capsule', heroMat: 'pearl_opal', sec: 'ring_stack', secMat: 'rosegold', light: 'ring_portrait', look: 'shallow_bokeh', cam: 'orbit',
+        titleObj: { kicker: 'LOSSLESS SPATIAL AUDIO', headline: 'SONIC PEARL', subtitle: 'Adaptive ANC · Sculpted Ceramic', bgStyle: 'none', accentColor: '#f472b6' },
+        heroScale: [0.95, 1.1, 0.95], motion: { mode: 'float', speed: 1.4, amp: 0.16 }, particles: { color: '#fbcfe8', mode: 'drift', count: 120 } },
+      { id: 'developer_ide_desk', title: 'Developer Code Workstation', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#061614', '#10b981'],
+        desc: 'Laptop + floating holographic terminal monitor with green matrix reflections & CAD grid.',
+        arch: 'dual_showdown', hero: 'laptop', heroMat: 'gunmetal', sec: 'tablet', secMat: 'hex_armor', light: 'matrix_green', look: 'hacker_terminal', cam: 'reveal',
+        titleObj: { kicker: 'SHIP IN PRODUCTION', headline: 'DEV STUDIO PRO', subtitle: 'WebGL2 · Zero Dependencies · 60fps', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22c55e' },
+        screen: { screenTheme: 'code', screenTitle: 'DEPLOY OK', screenSub: 'All 140 Tests Passing', screenAccent: '#22c55e' }, particles: { color: '#4ade80', mode: 'rise', count: 150 } },
+      { id: 'hardware_teardown_wall', title: 'Blueprint CAD Exploded View', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#071936', '#38bdf8'],
+        desc: 'Technical blueprint wireframe phone & interlocking gears with Sobel depth edge outlines.',
+        arch: 'dual_showdown', hero: 'phone', heroMat: 'wire_blueprint', sec: 'gear', secMat: 'wire_blueprint', light: 'blueprint_tech', look: 'blueprint_outline', cam: 'side_track',
+        titleObj: { kicker: 'SCHEMATIC REV 4.2', headline: 'CAD BLUEPRINT', subtitle: 'Precision Tolerance · Depth Edge Pass', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#38bdf8' },
+        screen: { screenTheme: 'terminal', screenTitle: 'CAD SPEC', screenSub: 'Mesh Integrity 100%', screenAccent: '#38bdf8' }, particles: { color: '#7dd3fc', mode: 'drift', count: 100 } },
+      { id: 'wearable_watch_stage', title: 'Chronograph Studio Macro', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#141210', '#d97706'],
+        desc: 'Precision mechanical bezel & brushed bronze gear stage with dramatic horology skylight.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'bronze', sec: 'ring_stack', secMat: 'gold24k', light: 'watch_macro_rig', look: 'macro_product', cam: 'macro_sweep',
+        titleObj: { kicker: 'SWISS CHRONOGRAPH', headline: 'CALIBRE 360', subtitle: 'Hand-Brushed Bronze · Mirror Stage', bgStyle: 'none', fontStyle: 'serif', accentColor: '#fbbf24' },
+        particles: { color: '#fcd34d', mode: 'drift', count: 110 } },
+
+      // --- 2. MOGRAPH & VFX (14) ---
+      { id: 'liquid_mercury_helix', title: 'Liquid Mercury DNA Helix', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#0e131f', '#cbd5e1'],
+        desc: 'Molten liquid-chrome DNA helix twisting with GPU wave deformer over an obsidian mirror.',
+        arch: 'sculpt_mirror', hero: 'helix', heroMat: 'chrome', sec: 'sphere', secMat: 'oil_slick', light: 'mirror_dark', look: 'hyper_clarity', cam: 'orbit',
+        deform: { twist: 0.45, wave: 0.25, taper: 0, audioSpike: 0 }, motion: { mode: 'spin', speed: 0.65, amp: 0.2, axis: 'y' },
+        titleObj: { kicker: 'GPU VERTEX DEFORMER', headline: 'LIQUID HELIX', subtitle: 'Real-Time Twist & Wave · Mirror Floor', bgStyle: 'none', accentColor: '#e2e8f0' },
+        particles: { color: '#cbd5e1', mode: 'vortex', count: 140 } },
+      { id: 'spiral_diamond_vortex', title: 'Spiral Diamond MoGraph', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#130b29', '#c084fc'],
+        desc: '14-instance golden-spiral crystal cloner orbiting a radiant amethyst core with bokeh glow.',
+        arch: 'mograph_matrix', hero: 'diamond', heroMat: 'diamond_crystal', sec: 'torus', secMat: 'uv_pulse', light: 'velvet_violet', look: 'dreamy_glow', cam: 'spiral_ascent',
+        cloner: { mode: 'spiral', count: 14, spacing: 0.22, radius: 2.1, rotStep: 28, scaleDecay: 0.03, waveAmp: 0.24, waveSpeed: 2.2 },
+        heroScale: [0.46, 0.56, 0.46], titleObj: { kicker: 'SPIRAL CLONER VFX', headline: 'PRISM VORTEX', subtitle: '14x Procedural Instances · Thin-Film', bgStyle: 'glass', accentColor: '#c084fc' },
+        particles: { color: '#e879f9', mode: 'vortex', count: 180 } },
+      { id: 'kinetic_spring_tower', title: 'Iridescent Kinetic Coil', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#081c1a', '#10b981'],
+        desc: 'Scarab-emerald coil spring flexing with real-time taper & wave deformation over mirror glass.',
+        arch: 'sculpt_mirror', hero: 'spring', heroMat: 'beetle_emerald', sec: 'octahedron', secMat: 'gold24k', light: 'aurora_sky_rig', look: 'anamorphic', cam: 'low_hero',
+        deform: { twist: 0.3, wave: 0.35, taper: 0.15, audioSpike: 0 }, motion: { mode: 'pulse', speed: 1.5, amp: 0.18 },
+        titleObj: { kicker: 'PROCEDURAL KINETICS', headline: 'SCARAB COIL', subtitle: 'Emerald Iridescence · Aurora Skybox', bgStyle: 'none', accentColor: '#34d399' },
+        particles: { color: '#34d399', mode: 'rise', count: 150 } },
+      { id: 'chrome_gear_clockwork', title: 'Hyper-Chrome Clockwork', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#0e1522', '#38bdf8'],
+        desc: 'Triple counter-rotating liquid-chrome & Damascus precision gears with cold anamorphic flares.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'damascus', sec: 'gear', secMat: 'chrome', light: 'warehouse_loft', look: 'anamorphic', cam: 'cinematic_arc',
+        titleObj: { kicker: 'MECHANICAL MOTION', headline: 'CLOCKWORK 3D', subtitle: 'Damascus Steel · Skylight IBL', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#38bdf8' },
+        particles: { color: '#93c5fd', mode: 'drift', count: 120 } },
+      { id: 'radial_octa_mandala', title: 'Radial Crystal Mandala', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#1f0b18', '#fb7185'],
+        desc: '12-point radial MoGraph mandala of ruby & sunset-flip octahedrons pulsing in wave harmony.',
+        arch: 'mograph_matrix', hero: 'octahedron', heroMat: 'sunset_flip', sec: 'ring_stack', secMat: 'rosegold', light: 'golden_hour', look: 'anamorphic_gold', cam: 'orbit',
+        cloner: { mode: 'radial', count: 12, spacing: 1.2, radius: 2.35, rotStep: 30, scaleDecay: 0, waveAmp: 0.32, waveSpeed: 2.1 },
+        heroScale: [0.46, 0.62, 0.46], titleObj: { kicker: 'RADIAL SYMMETRY', headline: 'SOLAR MANDALA', subtitle: 'Chameleon Flip Clearcoat · Radial Wave', bgStyle: 'none', accentColor: '#fb7185' },
+        particles: { color: '#fda4af', mode: 'vortex', count: 160 } },
+      { id: 'audio_spike_singularity', title: 'Audio Spike Singularity', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#0c0824', '#6366f1'],
+        desc: 'Audio-spiking plasma icosahedron suspended in a cosmic starfield with volumetric god rays.',
+        arch: 'sculpt_mirror', hero: 'icosahedron', heroMat: 'plasma_core', sec: 'ring_stack', secMat: 'quantum_flux', light: 'cosmic_starfield', look: 'volumetric_rays', cam: 'dolly_zoom',
+        deform: { twist: 0.25, wave: 0.2, taper: 0, audioSpike: 0.55 }, motion: { mode: 'beat', speed: 1.4, amp: 0.3 },
+        titleObj: { kicker: 'AUDIO GPU SHADER', headline: 'SINGULARITY', subtitle: 'Real-Time Vertex Audio Displacement', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#818cf8' },
+        particles: { color: '#818cf8', mode: 'vortex', count: 180 } },
+      { id: 'voronoi_crystal_matrix', title: 'Voronoi Crystal Grid', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#062230', '#2dd4bf'],
+        desc: '4×4 Voronoi faceted sapphire cubes rippling over an optical liquid-caustics backdrop.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'sapphire_ice', sec: 'diamond', secMat: 'diamond_crystal', light: 'underwater_caustics', look: 'arctic_cinema', cam: 'cinematic_arc',
+        cloner: { mode: 'grid', count: 16, spacing: 1.05, radius: 2.2, rotStep: 12, scaleDecay: 0, waveAmp: 0.34, waveSpeed: 1.8 },
+        heroScale: [0.58, 0.58, 0.58], titleObj: { kicker: 'VORONOI CRYSTAL SHADER', headline: 'CAUSTIC GRID', subtitle: 'Animated Caustics Sky · Mirror Floor', bgStyle: 'glass', accentColor: '#2dd4bf' },
+        particles: { color: '#5eead4', mode: 'rise', count: 150 } },
+      { id: 'damascus_twisted_spire', title: 'Damascus Twisted Obelisk', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#191410', '#f59e0b'],
+        desc: 'GPU-twisted forged Damascus steel obelisk bathed in Blade Runner amber haze & god rays.',
+        arch: 'sculpt_mirror', hero: 'pyramid', heroMat: 'damascus', sec: 'torus', secMat: 'amber_glow', light: 'bladerunner_amber', look: 'bladerunner_2049', cam: 'crane_up',
+        deform: { twist: 1.65, wave: 0.08, taper: -0.15, audioSpike: 0 }, heroScale: [1.05, 1.85, 1.05], motion: { mode: 'spin', speed: 0.45, amp: 0.15, axis: 'y' },
+        titleObj: { kicker: 'FORGED SHADER ART', headline: 'OBELISK 2049', subtitle: 'Damascus Ripples · Volumetric Amber', bgStyle: 'none', accentColor: '#f59e0b' },
+        particles: { color: '#fbbf24', mode: 'rise', count: 160 } },
+      { id: 'neon_plasma_torus_tunnel', title: 'Hyper-Drive Ring Tunnel', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#120526', '#f43f8e'],
+        desc: 'Infinite neon torus warp tunnel hurtling toward an iridescent plasma core at 60fps.',
+        arch: 'portal_corridor', hero: 'torus', heroMat: 'neon_pink', sec: 'sphere', secMat: 'plasma_core', light: 'cyber_neon', look: 'cyberpunk', cam: 'flyover',
+        titleObj: { kicker: 'WARP CORRIDOR', headline: 'HYPERDRIVE', subtitle: 'Linear Cloner Tunnel · Anamorphic Bloom', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#f43f8e' },
+        particles: { color: '#38bdf8', mode: 'vortex', count: 180 } },
+      { id: 'hologram_blueprint_grid', title: 'Hologram Cel-Edge Array', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#071929', '#22d3ee'],
+        desc: 'Radial holographic cones & wireframe rings styled with real-time Sobel neon edge outlines.',
+        arch: 'mograph_matrix', hero: 'cone', heroMat: 'hologram', sec: 'ring_stack', secMat: 'wire_blueprint', light: 'blueprint_tech', look: 'neon_cel_edge', cam: 'orbit',
+        cloner: { mode: 'radial', count: 10, spacing: 1.2, radius: 2.2, rotStep: 36, scaleDecay: 0, waveAmp: 0.28, waveSpeed: 2.0 },
+        heroScale: [0.55, 0.85, 0.55], titleObj: { kicker: 'SOBEL EDGE RENDERER', headline: 'HOLO VECTOR', subtitle: 'Depth-Buffer Outlines · Scanline Grid', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#22d3ee', mode: 'rise', count: 130 } },
+      { id: 'scarab_ribbon_dance', title: 'Candy Supercar Ribbon', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#26060e', '#ef4444'],
+        desc: 'Ferrari-grade candy-red dual-lobe clearcoat Mobius ribbon over wet mirror obsidian.',
+        arch: 'sculpt_mirror', hero: 'wave_ribbon', heroMat: 'candy_red', sec: 'sphere', secMat: 'gold24k', light: 'oled_stealth', look: 'anamorphic_gold', cam: 'hero_zoom',
+        heroScale: [1.32, 1.32, 1.32], motion: { mode: 'spin', speed: 0.5, amp: 0.18, axis: 'y' },
+        titleObj: { kicker: 'AUTOMOTIVE CLEARCOAT', headline: 'ROSSO VELOCE', subtitle: 'Dual-Lobe Specular · Planar Mirror', bgStyle: 'none', accentColor: '#ef4444' },
+        particles: { color: '#fca5a5', mode: 'drift', count: 110 } },
+      { id: 'pcb_cyber_monolith_grid', title: 'Cyber Circuit Skyline', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#061a14', '#10b981'],
+        desc: 'Animated pulsing circuit pillars in a 16-unit MoGraph city block with emerald glow.',
+        arch: 'mograph_matrix', hero: 'bar', heroMat: 'pcb_cyber', sec: 'octahedron', secMat: 'electric_lime', light: 'matrix_green', look: 'matrix_code', cam: 'low_hero',
+        cloner: { mode: 'grid', count: 16, spacing: 1.15, radius: 2.2, rotStep: 0, scaleDecay: 0, waveAmp: 0.42, waveSpeed: 1.9 },
+        heroScale: [0.52, 1.45, 0.52], titleObj: { kicker: 'LIVE CIRCUIT SHADER', headline: 'CYBER MATRIX', subtitle: 'Animated Traces · 4×4 Kinetic Grid', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22c55e' },
+        particles: { color: '#4ade80', mode: 'rain', count: 170 } },
+      { id: 'golden_ratio_shell', title: 'Golden Spiral Sculpture', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#1f1608', '#eab308'],
+        desc: '16-piece 24K gold torus spiral growing in Fibonacci proportion with warm cinema flares.',
+        arch: 'mograph_matrix', hero: 'torus', heroMat: 'gold24k', sec: 'sphere', secMat: 'pearl_opal', light: 'luxury_gold', look: 'luxury_24k', cam: 'spiral_ascent',
+        cloner: { mode: 'spiral', count: 16, spacing: 0.18, radius: 1.9, rotStep: 22, scaleDecay: 0.04, waveAmp: 0.14, waveSpeed: 1.5 },
+        heroScale: [0.56, 0.56, 0.56], titleObj: { kicker: 'FIBONACCI MOGRAPH', headline: 'GOLDEN RATIO', subtitle: '24K Gold PBR · Spiral Cloner', bgStyle: 'none', fontStyle: 'serif', accentColor: '#eab308' },
+        particles: { color: '#fde047', mode: 'drift', count: 130 } },
+      { id: 'obsidian_wave_pillars', title: 'Brutalist Kinetic Wave', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#111318', '#f97316'],
+        desc: 'Linear array of beveled obsidian columns rippling like piano keys under warm orange rims.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'irid_obsidian', sec: 'torus', secMat: 'amber_glow', light: 'oled_stealth', look: 'teal_orange', cam: 'side_track',
+        cloner: { mode: 'linear', count: 9, spacing: 0.82, radius: 2.0, rotStep: 8, scaleDecay: 0, waveAmp: 0.45, waveSpeed: 2.2 },
+        heroScale: [0.52, 1.65, 0.52], titleObj: { kicker: 'KINETIC ARCHITECTURE', headline: 'WAVE MONOLITH', subtitle: 'Linear Cloner · Obsidian Iridescence', bgStyle: 'glass', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'rise', count: 120 } },
+
+      // --- 3. INTROS & BRANDING (12) ---
+      { id: 'luxury_gold_monogram', title: 'Luxury Gold Brand Ident', category: 'Intros & Branding', aspect: '16:9', dur: 6, colors: ['#181208', '#f5b942'],
+        desc: 'Prestige serif brand reveal backed by spinning 24K gold gyro rings & warm spotbeams.',
+        arch: 'brand_ident', hero: 'ring_stack', heroMat: 'gold24k', sec: 'crown', secMat: 'gold24k', light: 'luxury_gold', look: 'luxury_24k', cam: 'hero_zoom',
+        titleObj: { kicker: 'ATELIER STUDIO', headline: 'AURELIA', subtitle: 'Haute Production · Est. 2026', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 140 } },
+      { id: 'netflix_cinema_opener', title: 'Widescreen Cinema Opener', category: 'Intros & Branding', aspect: '21:9', dur: 6, colors: ['#1a0408', '#ef4444'],
+        desc: '2.39:1 anamorphic widescreen red-ribbon cinema bumper with sweeping lens flare & deep blacks.',
+        arch: 'brand_ident', hero: 'wave_ribbon', heroMat: 'laser_crimson', sec: 'arch', secMat: 'obsidian', light: 'esports_fire', look: 'anamorphic', cam: 'dolly_zoom',
+        titleObj: { kicker: 'ORIGINAL SERIES', headline: 'REDLINE STUDIOS', subtitle: 'Anamorphic 21:9 Cinema Production', bgStyle: 'none', accentColor: '#ef4444' },
+        lookOv: { flareColor: '#ef4444', anamorphic: 0.72 }, particles: { color: '#f87171', mode: 'rise', count: 130 } },
+      { id: 'glitch_cyber_ident', title: 'Analog Glitch Logo Slam', category: 'Intros & Branding', aspect: '16:9', dur: 6, colors: ['#16062c', '#22d3ee'],
+        desc: 'High-impact cyber glitch opener with RGB tear, CRT scanlines & neon hexagonal frame.',
+        arch: 'brand_ident', hero: 'octahedron', heroMat: 'hex_armor', sec: 'arch', secMat: 'neon_cyan', light: 'acid_cyber', look: 'cyber_glitch', cam: 'whip_pan',
+        titleObj: { kicker: 'SYS://BOOT_SEQ', headline: 'GLITCH LABS', subtitle: 'Signal Override · Live WebGL2', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#ec4899', mode: 'rain', count: 160 } },
+      { id: 'editorial_magazine_title', title: 'Editorial Vogue Title Card', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#ebe5dc', '#18181b'],
+        desc: 'Warm gallery daylight editorial ident with Carrara marble sculpture & Kodak Portra grade.',
+        arch: 'brand_ident', hero: 'knot', heroMat: 'carrara_marble', sec: 'torus', secMat: 'rosegold', light: 'daylight_courtyard', look: 'kodak_portra', cam: 'reveal',
+        titleObj: { kicker: 'ISSUE NO. 42 · SPRING', headline: 'THE MONOGRAPH', subtitle: 'Design, Culture & Visual Craft', bgStyle: 'light', fontStyle: 'serif', textColor: '#111827', accentColor: '#c2410c' },
+        particles: { color: '#fde68a', mode: 'drift', count: 80 } },
+      { id: 'sports_broadcast_bumper', title: 'Live Sports Network Bumper', category: 'Intros & Branding', aspect: '16:9', dur: 6, colors: ['#0a1938', '#ef4444'],
+        desc: 'Broadcast stadium spotbeams, glossy chrome star emblem & kinetic red/blue glass ticker.',
+        arch: 'brand_ident', hero: 'star', heroMat: 'chrome', sec: 'ring_stack', secMat: 'candy_red', light: 'broadcast_desk', look: 'tech_punch', cam: 'whip_pan',
+        titleObj: { kicker: 'LIVE COVERAGE · HD', headline: 'PRIME SPORTS', subtitle: 'Championship Pregame Show', bgStyle: 'gradient_brand', accentColor: '#ef4444' },
+        particles: { color: '#38bdf8', mode: 'rise', count: 140 } },
+      { id: 'documentary_chapter_card', title: 'Film Documentary Chapter', category: 'Intros & Branding', aspect: '21:9', dur: 8, colors: ['#14161a', '#d6b484'],
+        desc: '21:9 moody bleach-bypass cinema title with slow atmospheric push-in & subtle film grain.',
+        arch: 'brand_ident', hero: 'ring_stack', heroMat: 'bronze', sec: 'sphere', secMat: 'obsidian', light: 'moody_noir', look: 'bleach_bypass', cam: 'hero_zoom',
+        titleObj: { kicker: 'CHAPTER THREE', headline: 'THE ARCHITECTS', subtitle: 'An Original Documentary Feature', bgStyle: 'none', fontStyle: 'serif', accentColor: '#d6b484' },
+        particles: { color: '#e5e7eb', mode: 'drift', count: 100 } },
+      { id: 'architectural_glass_logo', title: 'Crystal Glass Agency Ident', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#0d1826', '#7dd3fc'],
+        desc: 'Refractive frosted glass prisms and clean optical white-light reflections on mirror floor.',
+        arch: 'brand_ident', hero: 'diamond', heroMat: 'glass', sec: 'torus', secMat: 'platinum', light: 'mirror_dark', look: 'editorial_clean', cam: 'cinematic_arc',
+        titleObj: { kicker: 'DESIGN & MOTION', headline: 'PRISM COLLECTIVE', subtitle: 'Brand Systems · Spatial Identity', bgStyle: 'glass', accentColor: '#38bdf8' },
+        particles: { color: '#bae6fd', mode: 'drift', count: 110 } },
+      { id: 'vaporwave_chrome_ident', title: '80s Chrome Vaporwave Intro', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#2b0a3d', '#f472b6'],
+        desc: 'Animated sliced retro sun, vapor-pearl Mobius ribbon & pastel VHS scanline nostalgia.',
+        arch: 'brand_ident', hero: 'wave_ribbon', heroMat: 'vapor_pearl', sec: 'arch', secMat: 'neon_cyan', light: 'synth_sun_rig', look: 'pastel_vapor', cam: 'reveal',
+        titleObj: { kicker: 'EST. 1986 // STEREO', headline: 'DREAMWAVE FM', subtitle: 'Retro Future Visual Identity', bgStyle: 'neon_frame', accentColor: '#f472b6' },
+        particles: { color: '#f9a8d4', mode: 'rise', count: 150 } },
+      { id: 'tech_podcast_intro', title: 'Tech Talk Show Intro', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#111524', '#f97316'],
+        desc: 'Modern creator show opener with warm studio capsule mic, neon halo & crisp glass badge.',
+        arch: 'brand_ident', hero: 'capsule', heroMat: 'gunmetal', sec: 'torus', secMat: 'amber_glow', light: 'studio_3pt', look: 'teal_orange', cam: 'hero_zoom',
+        titleObj: { kicker: 'EPISODE 148 · WEEKLY', headline: 'THE BUILD LOG', subtitle: 'Engineering, AI & Creator Tools', bgStyle: 'glass', accentColor: '#f97316' },
+        particles: { color: '#fdba74', mode: 'drift', count: 120 } },
+      { id: 'minimal_obsidian_reveal', title: 'Monochrome Noir Ident', category: 'Intros & Branding', aspect: '16:9', dur: 6, colors: ['#0a0a0c', '#e5e7eb'],
+        desc: 'High-contrast silver-gelatin B&W cinema ident with rotating liquid chrome sphere.',
+        arch: 'brand_ident', hero: 'sphere', heroMat: 'chrome', sec: 'torus', secMat: 'platinum', light: 'oled_stealth', look: 'noir_bw', cam: 'macro_sweep',
+        titleObj: { kicker: 'MONOCHROME FILM', headline: 'NOIR STUDIO', subtitle: 'Silver Gelatin Contrast · 35mm', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f8fafc' },
+        particles: { color: '#f1f5f9', mode: 'drift', count: 90 } },
+      { id: 'event_keynote_opener', title: 'Conference Keynote Opener', category: 'Intros & Branding', aspect: '16:9', dur: 8, colors: ['#0c122e', '#6366f1'],
+        desc: 'Massive arena spotbeam opener with glowing sapphire sphere & dramatic sweeping crane reveal.',
+        arch: 'brand_ident', hero: 'ring_stack', heroMat: 'aurora_chrome', sec: 'arch', secMat: 'neon_cyan', light: 'concert_beams', look: 'anamorphic', cam: 'crane_up',
+        titleObj: { kicker: 'ANNUAL DEVELOPER SUMMIT', headline: 'KEYNOTE 2026', subtitle: 'Live From San Francisco · Stage A', bgStyle: 'gradient_brand', accentColor: '#6366f1' },
+        particles: { color: '#818cf8', mode: 'rise', count: 170 } },
+      { id: 'neon_tokyo_title_slam', title: 'Shibuya Midnight Title', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#0b122b', '#ec4899'],
+        desc: 'Rain-slicked Tokyo night ident with wet mirror reflections, neon pink frame & anamorphic streak.',
+        arch: 'brand_ident', hero: 'arch', heroMat: 'neon_pink', sec: 'octahedron', secMat: 'neon_cyan', light: 'tokyo_rain_rig', look: 'tokyo_midnight', cam: 'low_hero',
+        titleObj: { kicker: 'TOKYO // 02:14 AM', headline: 'NIGHT SHIFT', subtitle: 'Anamorphic Rain · Mirror Street', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#ec4899' },
+        particles: { color: '#38bdf8', mode: 'rain', count: 180 } },
+
+      // --- 4. DATA & EXPLAINERS (10) ---
+      { id: 'quarterly_growth_stairs', title: 'Quarterly Revenue Growth', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0b1c2c', '#38bdf8'],
+        desc: '6-quarter ascending 3D sapphire bar staircase with animated trend arrow & executive title.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'midnight_sapphire', sec: 'arrow', secMat: 'neon_cyan', light: 'studio_3pt', look: 'tech_punch', cam: 'side_track',
+        bars: [0.65, 1.05, 1.48, 1.92, 2.55, 3.25], barColors: ['#0284c7', '#0ea5e9', '#38bdf8', '#22d3ee', '#14b8a6', '#f97316'],
+        titleObj: { kicker: 'FY2026 PERFORMANCE', headline: 'Q1–Q6 GROWTH', subtitle: 'Compound Quarterly Expansion +218%', bgStyle: 'glass', accentColor: '#38bdf8' },
+        particles: { color: '#38bdf8', mode: 'rise', count: 110 } },
+      { id: 'saas_arr_rocket', title: 'SaaS ARR Hockey Stick', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0f172a', '#a855f7'],
+        desc: 'Exponential purple-to-gold ARR breakout chart with glowing milestone spheres & mirror grid.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'amethyst', sec: 'arrow', secMat: 'gold24k', light: 'velvet_violet', look: 'anamorphic', cam: 'reveal',
+        bars: [0.45, 0.62, 0.95, 1.55, 2.45, 3.55], barColors: ['#6366f1', '#7c3aed', '#8b5cf6', '#a855f7', '#d946ef', '#f5b942'],
+        titleObj: { kicker: 'ANNUAL RECURRING REVENUE', headline: '$100M ARR', subtitle: 'Hyper-Growth Breakout Trajectory', bgStyle: 'glass', accentColor: '#a855f7' },
+        particles: { color: '#c084fc', mode: 'rise', count: 130 } },
+      { id: 'ai_benchmark_bars', title: 'AI Model Benchmark Chart', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#081521', '#22d3ee'],
+        desc: 'High-contrast dark-mode ML benchmark comparison with illuminated leader bar & mono telemetry.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'hex_armor', sec: 'diamond', secMat: 'neon_cyan', light: 'blueprint_tech', look: 'hyper_clarity', cam: 'cinematic_arc',
+        bars: [1.35, 1.72, 2.05, 2.42, 3.35], barColors: ['#334155', '#475569', '#0284c7', '#06b6d4', '#22d3ee'],
+        titleObj: { kicker: 'FRONTIER EVAL SUITE', headline: '94.8% SCORE', subtitle: 'Next-Gen Reasoning Benchmark Leader', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#7dd3fc', mode: 'drift', count: 100 } },
+      { id: 'global_market_split', title: 'Editorial Market Breakdown', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#e2e8f0', '#0f766e'],
+        desc: 'Clean daylight business journalism bar chart with ceramic matte pillars & sage accents.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'ceramic', sec: 'arrow', secMat: 'emerald', light: 'commercial', look: 'editorial_clean', cam: 'side_track',
+        bars: [2.85, 2.15, 1.65, 1.25, 0.85], barColors: ['#0f766e', '#14b8a6', '#3b82f6', '#6366f1', '#94a3b8'],
+        titleObj: { kicker: 'GLOBAL MARKET SHARE', headline: 'SECTOR REPORT', subtitle: 'Clean Editorial Infographics in 3D', bgStyle: 'light', textColor: '#0f172a', accentColor: '#0f766e' },
+        particles: { color: '#5eead4', mode: 'drift', count: 70 } },
+      { id: 'funnel_conversion_rings', title: '3D Conversion Funnel Rings', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#121826', '#f97316'],
+        desc: 'Tapering stacked neon conversion rings visualizing awareness-to-retention pipeline.',
+        arch: 'mograph_matrix', hero: 'torus', heroMat: 'amber_glow', sec: 'diamond', secMat: 'gold24k', light: 'studio_3pt', look: 'tech_punch', cam: 'crane_up',
+        cloner: { mode: 'linear', count: 5, spacing: 0.56, radius: 1.5, rotStep: 12, scaleDecay: 0.16, waveAmp: 0.08, waveSpeed: 1.5 },
+        heroScale: [1.35, 1.35, 1.35], titleObj: { kicker: 'GROWTH FUNNEL', headline: 'CONVERSION 3D', subtitle: 'Impressions → Activation → Retention', bgStyle: 'glass', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'rise', count: 120 } },
+      { id: 'portfolio_asset_pillars', title: 'Wealth Portfolio Allocation', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#1a140a', '#eab308'],
+        desc: 'Luxury gold, emerald & obsidian asset-class pillars reflected over a dark mirror stage.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'gold24k', sec: 'crown', secMat: 'gold24k', light: 'luxury_gold', look: 'luxury_24k', cam: 'orbit',
+        bars: [2.95, 2.25, 1.75, 1.30, 0.95], barColors: ['#f5b942', '#10b981', '#38bdf8', '#a855f7', '#94a3b8'],
+        titleObj: { kicker: 'PRIVATE WEALTH BRIEF', headline: 'PORTFOLIO MIX', subtitle: 'Equities · Bonds · Gold · Real Assets', bgStyle: 'glass', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 110 } },
+      { id: 'timeline_2030_vision', title: '2030 Future Timeline', category: 'Data & Explainers', aspect: '16:9', dur: 9, colors: ['#071626', '#06b6d4'],
+        desc: 'Linear stepping milestones stretching into an aurora horizon with soaring flyover camera.',
+        arch: 'mograph_matrix', hero: 'octahedron', heroMat: 'aurora_chrome', sec: 'torus', secMat: 'neon_cyan', light: 'aurora_sky_rig', look: 'anamorphic', cam: 'side_track',
+        cloner: { mode: 'linear', count: 6, spacing: 1.35, radius: 2.0, rotStep: 15, scaleDecay: 0, waveAmp: 0.22, waveSpeed: 1.4 },
+        heroScale: [0.55, 0.85, 0.55], titleObj: { kicker: 'STRATEGIC HORIZON', headline: 'VISION 2030', subtitle: 'Six-Stage Innovation Roadmap', bgStyle: 'glass', accentColor: '#22d3ee' },
+        particles: { color: '#34d399', mode: 'drift', count: 140 } },
+      { id: 'vs_flagship_duel', title: 'Tech Spec VS Faceoff', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0d1324', '#ef4444'],
+        desc: 'Red-vs-Cyan head-to-head comparison stage with opposing hero cubes & illuminated VS arch.',
+        arch: 'dual_showdown', hero: 'box', heroMat: 'candy_red', sec: 'box', secMat: 'midnight_sapphire', light: 'broadcast_desk', look: 'tech_punch', cam: 'reveal',
+        titleObj: { kicker: 'HEAD-TO-HEAD BENCHMARK', headline: 'PRO VS ULTRA', subtitle: 'Speed · Thermals · Value Verdict', bgStyle: 'gradient_brand', accentColor: '#ef4444' },
+        particles: { color: '#f8fafc', mode: 'drift', count: 120 } },
+      { id: 'pyramid_hierarchy_3d', title: '3D Strategy Pyramid', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#181b24', '#14b8a6'],
+        desc: 'Layered crystalline strategy pyramid with orbiting insight rings & clean architectural studio.',
+        arch: 'sculpt_mirror', hero: 'pyramid', heroMat: 'emerald', sec: 'ring_stack', secMat: 'gold24k', light: 'studio_3pt', look: 'editorial_clean', cam: 'orbit',
+        heroScale: [1.45, 1.6, 1.45], motion: { mode: 'spin', speed: 0.38, amp: 0.12, axis: 'y' },
+        titleObj: { kicker: 'FRAMEWORK MODEL', headline: 'VALUE PYRAMID', subtitle: 'Foundation → Scale → Leadership', bgStyle: 'glass', accentColor: '#14b8a6' },
+        particles: { color: '#5eead4', mode: 'rise', count: 100 } },
+      { id: 'kpi_dashboard_stage', title: 'Live KPI Telemetry Stage', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0b1322', '#3b82f6'],
+        desc: 'Curved ultrawide telemetry monitor backed by glowing radial analytics bars & blue rim light.',
+        arch: 'device_hero', hero: 'monitor', heroMat: 'titanium', sec: 'ring_stack', secMat: 'neon_cyan', light: 'mirror_dark', look: 'hyper_clarity', cam: 'hero_zoom',
+        titleObj: { kicker: 'EXECUTIVE METRICS', headline: '99.98% UPTIME', subtitle: 'Real-Time Global Operations Board', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#3b82f6' },
+        screen: { screenTheme: 'analytics', screenTitle: 'LIVE KPI HUB', screenSub: '4.2M Active Sessions', screenAccent: '#3b82f6' }, particles: { color: '#60a5fa', mode: 'drift', count: 110 } },
+
+      // --- 5. MUSIC & AUDIO (10) ---
+      { id: 'synth_bass_reactor', title: 'Sub-Bass Audio Reactor', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#0d0924', '#ec4899'],
+        desc: '360° rainbow equalizer ring encircling a bass-spiking neon plasma sphere with beat punch.',
+        arch: 'audio_stage', hero: 'sphere', heroMat: 'plasma_core', sec: 'arch', secMat: 'neon_pink', light: 'cyber_neon', look: 'cyberpunk', cam: 'orbit',
+        bars: { layout: 'ring', count: 28, radius: 2.8, heightScale: 1.25, rainbow: true }, audio: { bpm: 128, pattern: 'four_on_floor' },
+        titleObj: { kicker: '128 BPM · ELECTRONIC', headline: 'SUB REACTOR', subtitle: 'Toggle Synth or Upload Your Track', bgStyle: 'neon_frame', accentColor: '#ec4899' },
+        particles: { color: '#f472b6', mode: 'vortex', count: 170 } },
+      { id: 'techno_warehouse_strobe', title: 'Berlin Techno Warehouse', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#0c0e12', '#f8fafc'],
+        desc: 'Industrial overhead skylights, laser-white beat grid & high-contrast bleach-bypass grit.',
+        arch: 'audio_stage', hero: 'octahedron', heroMat: 'black_chrome', sec: 'torus', secMat: 'chrome', light: 'warehouse_loft', look: 'bleach_bypass', cam: 'low_hero',
+        bars: { layout: 'grid', count: 24, radius: 2.8, heightScale: 1.2, rainbow: false }, audio: { bpm: 136, pattern: 'trap' },
+        titleObj: { kicker: 'WAREHOUSE LIVE · 136 BPM', headline: 'MONO TECHNO', subtitle: 'Industrial Audio-Reactive Grid', bgStyle: 'none', fontStyle: 'mono', accentColor: '#f8fafc' },
+        particles: { color: '#e2e8f0', mode: 'rise', count: 150 } },
+      { id: 'vinyl_gold_turntable', title: 'Gold Record Vinyl Release', category: 'Music & Audio', aspect: '1:1', dur: 8, colors: ['#1c140a', '#f5b942'],
+        desc: 'Square album promo featuring a spinning 24K gold record platter & warm audio arc.',
+        arch: 'audio_stage', hero: 'cylinder', heroMat: 'gold24k', sec: 'torus', secMat: 'amber_glow', light: 'luxury_gold', look: 'luxury_24k', cam: 'orbit',
+        heroScale: [1.55, 0.12, 1.55], bars: { layout: 'arc', count: 24, radius: 2.7, heightScale: 0.95, rainbow: false }, audio: { bpm: 96, pattern: 'ambient' },
+        titleObj: { kicker: 'DELUXE VINYL EDITION', headline: 'GOLD SESSION', subtitle: 'Out Now On All Platforms', bgStyle: 'glass', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 130 } },
+      { id: 'ambient_aurora_chords', title: 'Ambient Aurora Soundscape', category: 'Music & Audio', aspect: '16:9', dur: 10, colors: ['#062229', '#34d399'],
+        desc: 'Serene northern lights skybox over glacial mirror water with gentle floating crystal chimes.',
+        arch: 'audio_stage', hero: 'diamond', heroMat: 'aurora_chrome', sec: 'ring_stack', secMat: 'glass', light: 'aurora_sky_rig', look: 'dreamy_glow', cam: 'cinematic_arc',
+        bars: { layout: 'arc', count: 22, radius: 2.9, heightScale: 0.85, rainbow: false }, audio: { bpm: 78, pattern: 'ambient' },
+        titleObj: { kicker: 'AMBIENT SLEEP · 78 BPM', headline: 'AURORA DRIFT', subtitle: 'Generative Soundscape Visuals', bgStyle: 'none', accentColor: '#34d399' },
+        particles: { color: '#6ee7b7', mode: 'drift', count: 150 } },
+      { id: 'hiphop_chrome_stage', title: 'Trap Chrome Crown Visualizer', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#1b0a14', '#ef4444'],
+        desc: 'Heavy 808-reactive red laser bars framing a spinning diamond-studded crown on mirror obsidian.',
+        arch: 'audio_stage', hero: 'crown', heroMat: 'chrome', sec: 'arch', secMat: 'laser_crimson', light: 'esports_fire', look: 'oled_punch', cam: 'low_hero',
+        bars: { layout: 'line', count: 24, radius: 3.0, heightScale: 1.35, rainbow: false }, audio: { bpm: 142, pattern: 'trap' },
+        titleObj: { kicker: 'OFFICIAL AUDIO · 142 BPM', headline: 'HEAVY CROWN', subtitle: 'Bass-Reactive Trap Stage', bgStyle: 'neon_frame', accentColor: '#ef4444' },
+        particles: { color: '#fb923c', mode: 'rise', count: 160 } },
+      { id: 'vapor_cassette_wave', title: 'Synthwave Outrun Visualizer', category: 'Music & Audio', aspect: '16:9', dur: 9, colors: ['#240836', '#fbbf24'],
+        desc: 'Sliced retro sunset horizon, rainbow synthwave bar wall & authentic VHS tracking edge.',
+        arch: 'audio_stage', hero: 'wave_ribbon', heroMat: 'vapor_pearl', sec: 'arch', secMat: 'neon_pink', light: 'synth_sun_rig', look: 'synthwave_vhs', cam: 'reveal',
+        bars: { layout: 'line', count: 26, radius: 3.1, heightScale: 1.15, rainbow: true }, audio: { bpm: 112, pattern: 'synthwave' },
+        titleObj: { kicker: 'OUTRUN MIXTAPE · 112 BPM', headline: 'SUNSET DRIVE', subtitle: 'Analog Synthwave Visualizer', bgStyle: 'neon_frame', accentColor: '#fbbf24' },
+        particles: { color: '#f472b6', mode: 'vortex', count: 160 } },
+      { id: 'orchestral_gold_hall', title: 'Symphonic Gold Concert', category: 'Music & Audio', aspect: '16:9', dur: 9, colors: ['#21150a', '#d97706'],
+        desc: 'Warm golden concert hall beams illuminating sculpted bronze wave ribbon & harmonic bar arc.',
+        arch: 'audio_stage', hero: 'wave_ribbon', heroMat: 'bronze', sec: 'ring_stack', secMat: 'gold24k', light: 'concert_beams', look: 'warm_doc', cam: 'crane_up',
+        bars: { layout: 'arc', count: 24, radius: 3.0, heightScale: 0.9, rainbow: false }, audio: { bpm: 88, pattern: 'ambient' },
+        titleObj: { kicker: 'PHILHARMONIC LIVE', headline: 'NOCTURNE OP. 9', subtitle: 'Cinematic Score Presentation', bgStyle: 'none', fontStyle: 'serif', accentColor: '#fbbf24' },
+        particles: { color: '#fde68a', mode: 'drift', count: 130 } },
+      { id: 'dubstep_glitch_arena', title: 'Cyber Bass Drop Arena', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#0a1d10', '#84cc16'],
+        desc: 'Acid-lime glitch visualizer with spiky audio-deforming core & high-energy camera shake.',
+        arch: 'audio_stage', hero: 'icosahedron', heroMat: 'electric_lime', sec: 'arch', secMat: 'uv_pulse', light: 'acid_cyber', look: 'cyber_glitch', cam: 'dolly_zoom',
+        deform: { twist: 0.35, wave: 0.25, taper: 0, audioSpike: 0.65 }, bars: { layout: 'ring', count: 28, radius: 2.75, heightScale: 1.4, rainbow: true }, audio: { bpm: 150, pattern: 'trap' },
+        titleObj: { kicker: '150 BPM · BASS DROP', headline: 'OVERDRIVE', subtitle: 'Audio Spike Shader + Glitch FX', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#84cc16' },
+        particles: { color: '#a3e635', mode: 'vortex', count: 180 } },
+      { id: 'house_laser_tunnel', title: 'Deep House Laser Club', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#08142b', '#22d3ee'],
+        desc: 'Volumetric club spotbeams sweeping across a 360° cyan beat ring & liquid chrome sphere.',
+        arch: 'audio_stage', hero: 'sphere', heroMat: 'oil_slick', sec: 'torus', secMat: 'neon_cyan', light: 'concert_beams', look: 'anamorphic', cam: 'orbit',
+        bars: { layout: 'ring', count: 24, radius: 2.7, heightScale: 1.18, rainbow: false }, audio: { bpm: 124, pattern: 'four_on_floor' },
+        titleObj: { kicker: 'CLUB MIX · 124 BPM', headline: 'MIDNIGHT HOUSE', subtitle: 'Volumetric Beams · Planar Mirror', bgStyle: 'glass', accentColor: '#22d3ee' },
+        particles: { color: '#38bdf8', mode: 'rise', count: 160 } },
+      { id: 'acoustic_warm_session', title: 'Unplugged Indie Cover', category: 'Music & Audio', aspect: '1:1', dur: 8, colors: ['#2b1a12', '#fb923c'],
+        desc: 'Warm terracotta & sunset amber 1:1 album cover with gentle beat arc & Super-8 nostalgia.',
+        arch: 'audio_stage', hero: 'capsule', heroMat: 'copper', sec: 'torus', secMat: 'rosegold', light: 'golden_hour', look: 'super8_retro', cam: 'hero_zoom',
+        bars: { layout: 'arc', count: 20, radius: 2.5, heightScale: 0.8, rainbow: false }, audio: { bpm: 92, pattern: 'pulse' },
+        titleObj: { kicker: 'ACOUSTIC EP · TRACK 01', headline: 'GOLDEN HOUR', subtitle: 'Warm Analog Film Session', bgStyle: 'none', fontStyle: 'serif', accentColor: '#fb923c' },
+        particles: { color: '#fed7aa', mode: 'drift', count: 110 } },
+
+      // --- 6. SCI-FI & WORLDS (12) ---
+      { id: 'black_hole_accretion', title: 'Event Horizon Black Hole', category: 'Sci-Fi & Worlds', aspect: '21:9', dur: 10, colors: ['#05050a', '#f97316'],
+        desc: '21:9 interstellar singularity with blazing amber accretion disc & deep cosmic starfield.',
+        arch: 'cosmic_world', hero: 'sphere', heroMat: 'piano_black', sec: 'torus', secMat: 'solar_flare', light: 'cosmic_starfield', look: 'anamorphic_gold', cam: 'cinematic_arc',
+        titleObj: { kicker: 'SINGULARITY // GARGANTUA', headline: 'EVENT HORIZON', subtitle: 'Relativistic Accretion · 21:9 Cinema', bgStyle: 'none', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'vortex', count: 200 } },
+      { id: 'cyber_city_monoliths', title: 'Neo-Tokyo Skyscraper Spire', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#081229', '#f43f8e'],
+        desc: 'Towering wet-mirror circuit monoliths in pouring neon rain with anamorphic streak glare.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'pcb_cyber', sec: 'octahedron', secMat: 'neon_pink', light: 'tokyo_rain_rig', look: 'tokyo_midnight', cam: 'flyover',
+        titleObj: { kicker: 'SECTOR 09 // 2099', headline: 'NEO METROPOLIS', subtitle: 'Wet Mirror Streets · Cyber Rain', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#f43f8e' },
+        particles: { color: '#38bdf8', mode: 'rain', count: 200 } },
+      { id: 'martian_dune_outpost', title: 'Arrakis Golden Dune World', category: 'Sci-Fi & Worlds', aspect: '21:9', dur: 10, colors: ['#2b1908', '#f59e0b'],
+        desc: 'Sweeping desert wave dunes beneath a colossal amber sun with towering obsidian monolith.',
+        arch: 'terrain_vista', hero: 'pyramid', heroMat: 'obsidian', sec: 'sphere', secMat: 'solar_flare', light: 'desert_dune', look: 'dune_epic', cam: 'flyover',
+        titleObj: { kicker: 'PLANET ARRAKIS', headline: 'GOLDEN DUNES', subtitle: '21:9 Epic Desert Flyover', bgStyle: 'none', fontStyle: 'serif', accentColor: '#fbbf24' },
+        particles: { color: '#fde68a', mode: 'drift', count: 160 } },
+      { id: 'deep_sea_abyss_glow', title: 'Abyssal Bioluminescence', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#031b2c', '#2dd4bf'],
+        desc: 'Animated underwater light caustics, glowing coral helix & drifting deep-ocean biolum spores.',
+        arch: 'sculpt_mirror', hero: 'helix', heroMat: 'biolum_coral', sec: 'diamond', secMat: 'sapphire_ice', light: 'underwater_caustics', look: 'dreamy_glow', cam: 'orbit',
+        titleObj: { kicker: 'DEPTH 3,800 METERS', headline: 'ABYSSAL BLOOM', subtitle: 'Optical Caustics · Bioluminescent PBR', bgStyle: 'none', accentColor: '#2dd4bf' },
+        particles: { color: '#5eead4', mode: 'rise', count: 180 } },
+      { id: 'alien_crystal_cathedral', title: 'Alien Crystal Cathedral', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#120829', '#a855f7'],
+        desc: 'Soaring corridor of crystalline portal arches leading to a levitating aurora diamond relic.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'amethyst', sec: 'diamond', secMat: 'aurora_chrome', light: 'nebula_cosmos', look: 'volumetric_rays', cam: 'flyover',
+        titleObj: { kicker: 'XENO ARCHAEOLOGY', headline: 'CRYSTAL SANCTUM', subtitle: 'Nebula Skybox · Volumetric Rays', bgStyle: 'glass', fontStyle: 'serif', accentColor: '#c084fc' },
+        particles: { color: '#d8b4fe', mode: 'rise', count: 170 } },
+      { id: 'solar_corona_ring', title: 'Solar Dyson Ring Orbit', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 10, colors: ['#290f05', '#fbbf24'],
+        desc: 'Blazing plasma star encircled by a golden metallic Dyson ring & intense solar overdrive rays.',
+        arch: 'cosmic_world', hero: 'sphere', heroMat: 'solar_flare', sec: 'torus', secMat: 'gold24k', light: 'volcanic_forge', look: 'solar_overdrive', cam: 'orbit',
+        titleObj: { kicker: 'TYPE II CIVILIZATION', headline: 'DYSON SPHERE', subtitle: 'Solar Overdrive · Volumetric Corona', bgStyle: 'none', fontStyle: 'mono', accentColor: '#fbbf24' },
+        particles: { color: '#fde047', mode: 'vortex', count: 190 } },
+      { id: 'orbital_space_station', title: 'Deep Space Orbital Ring', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 10, colors: ['#050a1c', '#38bdf8'],
+        desc: 'Rotating brushed-titanium habitat gyro station hovering above an icy exoplanet starfield.',
+        arch: 'cosmic_world', hero: 'ring_stack', heroMat: 'titanium', sec: 'torus', secMat: 'neon_cyan', light: 'cosmic_starfield', look: 'anamorphic', cam: 'cinematic_arc',
+        titleObj: { kicker: 'LOW ORBIT // 420 KM', headline: 'STATION HELIOS', subtitle: 'Procedural Starfield · Anamorphic', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#38bdf8' },
+        particles: { color: '#bae6fd', mode: 'drift', count: 160 } },
+      { id: 'neon_portal_corridor', title: 'Quantum Stargate Corridor', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 8, colors: ['#08142b', '#22d3ee'],
+        desc: 'Glowing mirror-floor stargate portals converging on a spinning quantum-flux octahedron.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'neon_cyan', sec: 'octahedron', secMat: 'quantum_flux', light: 'mirror_dark', look: 'anamorphic', cam: 'flyover',
+        titleObj: { kicker: 'WORMHOLE ACTIVE', headline: 'STARGATE ZERO', subtitle: 'Planar Mirror Tunnel · Cyan Flare', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#7dd3fc', mode: 'vortex', count: 160 } },
+      { id: 'emerald_matrix_vault', title: 'Emerald Cyber Vault', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#041c13', '#10b981'],
+        desc: 'Emerald crystal data core locked inside rotating hex-armor gyro rings & digital green rain.',
+        arch: 'sculpt_mirror', hero: 'octahedron', heroMat: 'emerald', sec: 'ring_stack', secMat: 'pcb_cyber', light: 'matrix_green', look: 'matrix_code', cam: 'orbit',
+        titleObj: { kicker: 'ENCRYPTED VAULT 256', headline: 'MAINFRAME CORE', subtitle: 'Matrix Grade · Digital Rain', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#10b981' },
+        particles: { color: '#34d399', mode: 'rain', count: 180 } },
+      { id: 'frozen_starlight_peaks', title: 'Glacial Aurora Peaks', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 10, colors: ['#0a2538', '#7dd3fc'],
+        desc: 'Icy snow-swept terrain ridge under live northern lights with frosted sapphire crystal spire.',
+        arch: 'terrain_vista', hero: 'diamond', heroMat: 'sapphire_ice', sec: 'sphere', secMat: 'pearl_opal', light: 'aurora_sky_rig', look: 'arctic_cinema', cam: 'flyover',
+        titleObj: { kicker: 'POLAR EXPEDITION', headline: 'AURORA PEAKS', subtitle: 'Animated Aurora Sky · Glacial Terrain', bgStyle: 'none', accentColor: '#7dd3fc' },
+        particles: { color: '#e0f2fe', mode: 'rain', count: 180 } },
+      { id: 'volcanic_obsidian_spire', title: 'Volcanic Magma Forge', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#260a04', '#f97316'],
+        desc: 'Molten volcanic ridge with jagged obsidian monolith, solar embers & intense forge glow.',
+        arch: 'terrain_vista', hero: 'octahedron', heroMat: 'obsidian', sec: 'sphere', secMat: 'solar_flare', light: 'volcanic_forge', look: 'bladerunner_2049', cam: 'low_hero',
+        titleObj: { kicker: 'CALDERA SECTOR', headline: 'MAGMA FORGE', subtitle: 'Volcanic Embers · Heat Haze Grade', bgStyle: 'none', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'rise', count: 190 } },
+      { id: 'interstellar_tesseract', title: '4D Interstellar Tesseract', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#0a0d24', '#818cf8'],
+        desc: '4×4 glowing wireframe blueprint cube lattice drifting inside deep cosmic nebula space.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'wire_blueprint', sec: 'octahedron', secMat: 'aurora_chrome', light: 'nebula_cosmos', look: 'volumetric_rays', cam: 'spiral_ascent',
+        cloner: { mode: 'grid', count: 16, spacing: 1.1, radius: 2.3, rotStep: 18, scaleDecay: 0, waveAmp: 0.35, waveSpeed: 1.5 },
+        heroScale: [0.55, 0.55, 0.55], titleObj: { kicker: 'FIFTH DIMENSION', headline: 'TESSERACT 4D', subtitle: 'Nested Hypercube Lattice · Nebula Sky', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#818cf8' },
+        particles: { color: '#a5b4fc', mode: 'vortex', count: 180 } },
+
+      // --- 7. GAMING & STREAMS (10) ---
+      { id: 'esports_mvp_spotlight', title: 'Esports MVP Spotlight', category: 'Gaming & Streams', aspect: '16:9', dur: 8, colors: ['#260912', '#f59e0b'],
+        desc: 'Arena spotbeams on a blazing 24K gold MVP star pedestal with live mirror reflection.',
+        arch: 'podium_trophy', hero: 'star', heroMat: 'gold24k', sec: 'ring_stack', secMat: 'laser_crimson', light: 'esports_fire', look: 'anamorphic_gold', cam: 'low_hero',
+        titleObj: { kicker: 'GRAND FINALS · GAME 5', headline: 'MATCH MVP', subtitle: '42 Kills · 1.84 Rating · Champion', bgStyle: 'gradient_brand', accentColor: '#f59e0b' },
+        particles: { color: '#fbbf24', mode: 'rise', count: 170 } },
+      { id: 'cyber_stream_offline', title: 'Stream Offline Neon Loop', category: 'Gaming & Streams', aspect: '16:9', dur: 10, colors: ['#120829', '#a855f7'],
+        desc: 'Chill looping offline screen with glowing purple portal arches, mirror floor & schedule card.',
+        arch: 'brand_ident', hero: 'ring_stack', heroMat: 'uv_pulse', sec: 'arch', secMat: 'neon_pink', light: 'velvet_violet', look: 'dreamy_glow', cam: 'orbit',
+        titleObj: { kicker: 'STREAM OFFLINE · SEE YOU SOON', headline: 'NEXT LIVE 7PM', subtitle: 'Follow & Join Discord for Alerts', bgStyle: 'neon_frame', accentColor: '#a855f7' },
+        particles: { color: '#c084fc', mode: 'drift', count: 140 } },
+      { id: 'boss_arena_crimson', title: 'Crimson Boss Raid Arena', category: 'Gaming & Streams', aspect: '16:9', dur: 8, colors: ['#26060b', '#ef4444'],
+        desc: 'Menacing laser-crimson obsidian relic flanked by radial spikes & glowing arena spotbeams.',
+        arch: 'podium_trophy', hero: 'octahedron', heroMat: 'laser_crimson', sec: 'crown', secMat: 'black_chrome', light: 'esports_fire', look: 'oled_punch', cam: 'dolly_zoom',
+        titleObj: { kicker: 'FINAL BOSS ENCOUNTER', headline: 'CRIMSON CITADEL', subtitle: 'Phase Two · Raid Boss Reveal', bgStyle: 'none', fontStyle: 'serif', accentColor: '#ef4444' },
+        particles: { color: '#f87171', mode: 'rise', count: 180 } },
+      { id: 'valorant_tactical_hud', title: 'Tactical FPS Match Intro', category: 'Gaming & Streams', aspect: '16:9', dur: 6, colors: ['#0e1522', '#ff4655'],
+        desc: 'Razor-sharp tactical match bumper with hex-armor prism, cyan-red rim & depth edge outlines.',
+        arch: 'brand_ident', hero: 'diamond', heroMat: 'hex_armor', sec: 'torus', secMat: 'laser_crimson', light: 'broadcast_desk', look: 'neon_cel_edge', cam: 'whip_pan',
+        titleObj: { kicker: 'COMPETITIVE // MAP 01', headline: 'MATCH FOUND', subtitle: 'Agent Lock-In · 60fps Tactical HUD', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#ff4655' },
+        particles: { color: '#ff4655', mode: 'rise', count: 130 } },
+      { id: 'rpg_artifact_pedestal', title: 'Mythic RPG Loot Drop', category: 'Gaming & Streams', aspect: '16:9', dur: 8, colors: ['#1b112e', '#eab308'],
+        desc: 'Legendary golden crystal artifact levitating inside shimmering runes & volumetric god rays.',
+        arch: 'podium_trophy', hero: 'diamond', heroMat: 'gold24k', sec: 'ring_stack', secMat: 'amethyst', light: 'nebula_cosmos', look: 'volumetric_rays', cam: 'crane_up',
+        titleObj: { kicker: 'LEGENDARY DROP · 0.1%', headline: 'ASTRAL RELIC', subtitle: '+999 Arcane Power · Mythic Tier', bgStyle: 'glass', fontStyle: 'serif', accentColor: '#eab308' },
+        particles: { color: '#fde047', mode: 'vortex', count: 170 } },
+      { id: 'racing_neon_telemetry', title: 'Sim-Racing Telemetry Deck', category: 'Gaming & Streams', aspect: '16:9', dur: 8, colors: ['#0c1220', '#ef4444'],
+        desc: 'Curved ultrawide sim-racing cockpit monitor framed by candy-red clearcoat ribbon & flare.',
+        arch: 'device_hero', hero: 'monitor', heroMat: 'candy_red', sec: 'wave_ribbon', secMat: 'carbon', light: 'oled_stealth', look: 'anamorphic', cam: 'low_hero',
+        titleObj: { kicker: 'LAP RECORD · 1:18.402', headline: 'APEX SIM RIG', subtitle: 'Triple-Screen 4K · Live Telemetry', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#ef4444' },
+        screen: { screenTheme: 'analytics', screenTitle: 'P1 POLE POS', screenSub: 'Sector 3 Purple Split', screenAccent: '#ef4444' }, particles: { color: '#f87171', mode: 'drift', count: 130 } },
+      { id: 'twitch_chatting_lounge', title: 'Just Chatting Cozy Stage', category: 'Gaming & Streams', aspect: '16:9', dur: 10, colors: ['#1f1324', '#fb923c'],
+        desc: 'Warm lofi sunset lounge background with gentle floating pearl orbs & soft bokeh depth.',
+        arch: 'sculpt_mirror', hero: 'knot', heroMat: 'vapor_pearl', sec: 'sphere', secMat: 'rosegold', light: 'golden_hour', look: 'shallow_bokeh', cam: 'orbit',
+        titleObj: { kicker: 'LIVE NOW · JUST CHATTING', headline: 'LATE NIGHT LOUNGE', subtitle: 'Grab a Coffee & Say Hi in Chat', bgStyle: 'glass', accentColor: '#fb923c' },
+        particles: { color: '#fed7aa', mode: 'drift', count: 120 } },
+      { id: 'tournament_bracket_stage', title: 'Tournament Leaderboard 3D', category: 'Gaming & Streams', aspect: '16:9', dur: 8, colors: ['#0a182e', '#38bdf8'],
+        desc: 'Illuminated 5-team esports standings pillars under broadcast spotlights & mirror floor.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'titanium', sec: 'crown', secMat: 'gold24k', light: 'concert_beams', look: 'tech_punch', cam: 'reveal',
+        bars: [3.2, 2.6, 2.1, 1.55, 1.1], barColors: ['#f5b942', '#38bdf8', '#a855f7', '#14b8a6', '#64748b'],
+        titleObj: { kicker: 'WORLD CHAMPIONSHIP', headline: 'TOP 5 STANDINGS', subtitle: 'Live Tournament Points Table', bgStyle: 'gradient_brand', accentColor: '#38bdf8' },
+        particles: { color: '#7dd3fc', mode: 'rise', count: 140 } },
+      { id: 'victory_royale_crown', title: 'Victory Royale Winner Screen', category: 'Gaming & Streams', aspect: '16:9', dur: 7, colors: ['#1c1406', '#facc15'],
+        desc: 'Triumphant 24K gold sculpted crown crowned by orbiting stars & celebratory golden rays.',
+        arch: 'podium_trophy', hero: 'crown', heroMat: 'gold24k', sec: 'star', secMat: 'amber_glow', light: 'luxury_gold', look: 'solar_overdrive', cam: 'hero_zoom',
+        titleObj: { kicker: '#1 OUT OF 100 PLAYERS', headline: 'VICTORY ROYALE', subtitle: 'Flawless Squad Win · Crown Earned', bgStyle: 'gradient_brand', accentColor: '#eab308' },
+        particles: { color: '#fde047', mode: 'rise', count: 190 } },
+      { id: 'retro_arcade_cabinet', title: '80s Retro Arcade Bumper', category: 'Gaming & Streams', aspect: '16:9', dur: 8, colors: ['#1f0636', '#22d3ee'],
+        desc: 'CRT scanline arcade stage with glowing neon grid, pixel stars & synthwave sliced sun.',
+        arch: 'brand_ident', hero: 'star', heroMat: 'neon_cyan', sec: 'arch', secMat: 'neon_pink', light: 'synth_sun_rig', look: 'arcade_neon', cam: 'orbit',
+        titleObj: { kicker: 'INSERT COIN · 1UP', headline: 'ARCADE NIGHT', subtitle: 'High Score 999,990 · CRT Shader', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#f472b6', mode: 'vortex', count: 160 } },
+
+      // --- 8. LUXURY & ARCHITECTURE (8 — NEW CATEGORY!) ---
+      { id: 'carrara_sculpture_plinth', title: 'Carrara Gallery Pedestal', category: 'Luxury & Architecture', aspect: '16:9', dur: 9, colors: ['#e5e0d8', '#b49464'],
+        desc: 'Italian Carrara marble arch & plinth displaying a liquid-gold sculpture in museum light.',
+        arch: 'luxury_vitrine', hero: 'knot', heroMat: 'gold24k', sec: 'arch', secMat: 'carrara_marble', light: 'rose_marble_lux', look: 'fuji_eterna', cam: 'cinematic_arc',
+        titleObj: { kicker: 'MILAN EXHIBITION', headline: 'FORMA D’ORO', subtitle: 'Carrara Marble · 24K Sculpted Bronze', bgStyle: 'none', fontStyle: 'serif', textColor: '#1f2937', accentColor: '#b45309' },
+        particles: { color: '#fde68a', mode: 'drift', count: 80 } },
+      { id: 'obsidian_boutique_vitrine', title: 'Obsidian Haute Vitrine', category: 'Luxury & Architecture', aspect: '16:9', dur: 9, colors: ['#111216', '#f5b942'],
+        desc: 'Nero-marquina black-gold marble plinth showcasing a faceted ruby jewel over mirror glass.',
+        arch: 'luxury_vitrine', hero: 'diamond', heroMat: 'ruby_gem', sec: 'arch', secMat: 'nero_marble', light: 'watch_macro_rig', look: 'luxury_24k', cam: 'macro_sweep',
+        titleObj: { kicker: 'HAUTE JOAILLERIE', headline: 'MAISON NOIR', subtitle: 'Nero Marble · Ruby Facets · Mirror', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fda4af', mode: 'drift', count: 95 } },
+      { id: 'champagne_jewelry_ring', title: 'Champagne Couture Ring', category: 'Luxury & Architecture', aspect: '16:9', dur: 8, colors: ['#2b221a', '#e8cba0'],
+        desc: 'Brushed rose-gold heirloom rings with pearl core bathed in warm champagne silk studio light.',
+        arch: 'luxury_vitrine', hero: 'ring_stack', heroMat: 'rosegold', sec: 'sphere', secMat: 'pearl_opal', light: 'champagne_couture', look: 'shallow_bokeh', cam: 'orbit',
+        titleObj: { kicker: 'COLLECTION PRIVÉE', headline: 'LUMIÈRE ROSE', subtitle: '18K Rose Gold · Pearl Clearcoat', bgStyle: 'none', fontStyle: 'serif', accentColor: '#e8cba0' },
+        particles: { color: '#fef3c7', mode: 'drift', count: 90 } },
+      { id: 'brutalist_concrete_arch', title: 'Brutalist Architectural Arch', category: 'Luxury & Architecture', aspect: '21:9', dur: 9, colors: ['#2c302e', '#d97706'],
+        desc: '21:9 sage concrete colonnade bathed in low golden-hour shadows & Fuji Eterna cinema grade.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'sage_concrete', sec: 'sphere', secMat: 'terracotta', light: 'daylight_courtyard', look: 'muted_editorial', cam: 'side_track',
+        titleObj: { kicker: 'ARCHITECTURAL MONOGRAPH', headline: 'SILENT CONCRETE', subtitle: 'Light, Shadow & Monolithic Form', bgStyle: 'none', fontStyle: 'serif', textColor: '#1f2937', accentColor: '#c2410c' },
+        particles: { color: '#fde68a', mode: 'drift', count: 70 } },
+      { id: 'emerald_vault_showcase', title: 'Royal Emerald Crown Vault', category: 'Luxury & Architecture', aspect: '16:9', dur: 8, colors: ['#062118', '#10b981'],
+        desc: 'Faceted emerald crown hovering above nero-marble plinth in dramatic green-gold skylight.',
+        arch: 'luxury_vitrine', hero: 'crown', heroMat: 'emerald', sec: 'arch', secMat: 'gold24k', light: 'luxury_gold', look: 'anamorphic_gold', cam: 'hero_zoom',
+        titleObj: { kicker: 'ROYAL ARCHIVE', headline: 'THE EMERALD', subtitle: 'Faceted Crystal · Mirror Floor', bgStyle: 'none', fontStyle: 'serif', accentColor: '#34d399' },
+        particles: { color: '#6ee7b7', mode: 'drift', count: 110 } },
+      { id: 'haute_horology_tourbillon', title: 'Haute Horology Tourbillon', category: 'Luxury & Architecture', aspect: '16:9', dur: 9, colors: ['#141214', '#cbd5e1'],
+        desc: 'Macro tourbillon gear train in forged Damascus steel & platinum with shallow lens bokeh.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'platinum', sec: 'spring', secMat: 'damascus', light: 'watch_macro_rig', look: 'macro_product', cam: 'macro_sweep',
+        titleObj: { kicker: 'GENÈVE · CALIBRE 01', headline: 'TOURBILLON', subtitle: 'Platinum & Forged Damascus Gears', bgStyle: 'none', fontStyle: 'serif', accentColor: '#e2e8f0' },
+        particles: { color: '#e2e8f0', mode: 'drift', count: 90 } },
+      { id: 'rose_gold_perfume_stage', title: 'Luxury Fragrance Showcase', category: 'Luxury & Architecture', aspect: '16:9', dur: 8, colors: ['#291820', '#f472b6'],
+        desc: 'Sculpted crystal parfum monolith with rose-gold cap, silky mirror stage & dreamy bloom.',
+        arch: 'luxury_vitrine', hero: 'box', heroMat: 'smoked_glass', sec: 'sphere', secMat: 'rosegold', light: 'champagne_couture', look: 'dreamy_glow', cam: 'reveal',
+        heroScale: [0.85, 1.35, 0.55], titleObj: { kicker: 'EAU DE PARFUM · PARIS', headline: 'VELOURS D’OR', subtitle: 'Crystal Flacon · Warm Studio Glow', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f9a8d4' },
+        particles: { color: '#fbcfe8', mode: 'drift', count: 100 } },
+      { id: 'museum_marble_rotunda', title: 'Classical Marble Rotunda', category: 'Luxury & Architecture', aspect: '16:9', dur: 9, colors: ['#1d1c22', '#d6bc98'],
+        desc: 'Radial colonnade of marble pillars surrounding a hovering liquid-chrome Mobius sculpture.',
+        arch: 'mograph_matrix', hero: 'cylinder', heroMat: 'carrara_marble', sec: 'wave_ribbon', secMat: 'chrome', light: 'rose_marble_lux', look: 'fuji_eterna', cam: 'orbit',
+        cloner: { mode: 'radial', count: 8, spacing: 1.0, radius: 2.75, rotStep: 45, scaleDecay: 0, waveAmp: 0.0, waveSpeed: 0.5 },
+        heroScale: [0.34, 1.85, 0.34], titleObj: { kicker: 'CONTEMPORARY PAVILION', headline: 'ROTUNDA 3D', subtitle: 'Radial Marble Colonnade · Mirror', bgStyle: 'none', fontStyle: 'serif', textColor: '#1f2937', accentColor: '#b45309' },
+        particles: { color: '#fef3c7', mode: 'drift', count: 85 } },
+
+      // --- 9. SOCIAL SHORTS & REELS (6 — NEW VERTICAL CATEGORY!) ---
+      { id: 'shorts_viral_hook', title: 'Viral Hook Vertical (9:16)', category: 'Social Shorts & Reels', aspect: '9:16', dur: 6, colors: ['#120826', '#f97316'],
+        desc: 'Attention-grabbing 9:16 vertical opener with kinetic whip-pan, glowing rings & bold hook.',
+        arch: 'brand_ident', hero: 'ring_stack', heroMat: 'sunset_flip', sec: 'torus', secMat: 'amber_glow', light: 'cyber_neon', look: 'tech_punch', cam: 'vertical_tilt',
+        titleObj: { kicker: 'WAIT UNTIL THE END', headline: '3D IN BROWSER', subtitle: 'No Plugins · Free WebGL2 Studio', bgStyle: 'gradient_brand', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'rise', count: 150 } },
+      { id: 'shorts_product_drop', title: 'Sneaker / Gadget Drop (9:16)', category: 'Social Shorts & Reels', aspect: '9:16', dur: 7, colors: ['#0a101f', '#38bdf8'],
+        desc: 'Vertical 9:16 smartphone showcase floating above mirror floor with cyan anamorphic glow.',
+        arch: 'device_hero', hero: 'phone', heroMat: 'aurora_chrome', sec: 'torus', secMat: 'neon_cyan', light: 'mirror_dark', look: 'anamorphic', cam: 'vertical_tilt',
+        titleObj: { kicker: 'LIMITED DROP · LIVE', headline: 'OUT NOW', subtitle: 'Tap Link in Bio · 4K Vertical', bgStyle: 'pill_badge', accentColor: '#38bdf8' },
+        screen: { screenTheme: 'social', screenTitle: 'DROP LIVE', screenSub: '12.4K Watching Now', screenAccent: '#38bdf8' }, particles: { color: '#7dd3fc', mode: 'vortex', count: 140 } },
+      { id: 'shorts_finance_chart', title: 'Finance Reels Growth (9:16)', category: 'Social Shorts & Reels', aspect: '9:16', dur: 7, colors: ['#052118', '#10b981'],
+        desc: 'Vertical 9:16 emerald & gold rising bar chart engineered for finance TikTok & Reels.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'emerald', sec: 'arrow', secMat: 'gold24k', light: 'matrix_green', look: 'luxury_24k', cam: 'vertical_tilt',
+        bars: [0.7, 1.15, 1.75, 2.55, 3.45], barColors: ['#059669', '#10b981', '#34d399', '#6ee7b7', '#f5b942'],
+        titleObj: { kicker: 'COMPOUNDING EXPLAINED', headline: '+412% GAIN', subtitle: '5-Year Growth Visualized in 3D', bgStyle: 'glass', accentColor: '#10b981' },
+        particles: { color: '#34d399', mode: 'rise', count: 130 } },
+      { id: 'shorts_music_visualizer', title: 'TikTok Beat Visualizer (9:16)', category: 'Social Shorts & Reels', aspect: '9:16', dur: 8, colors: ['#1f072e', '#ec4899'],
+        desc: 'Vertical 9:16 audio-reactive ring visualizer with pulsing iridescent orb & synth beat.',
+        arch: 'audio_stage', hero: 'sphere', heroMat: 'oil_slick', sec: 'torus', secMat: 'neon_pink', light: 'tokyo_rain_rig', look: 'cyberpunk', cam: 'vertical_tilt',
+        bars: { layout: 'ring', count: 24, radius: 2.35, heightScale: 1.25, rainbow: true }, audio: { bpm: 128, pattern: 'four_on_floor' },
+        titleObj: { kicker: 'NEW SINGLE PREVIEW', headline: 'NEON PULSE', subtitle: 'Save Sound · Full Track Out Friday', bgStyle: 'neon_frame', accentColor: '#ec4899' },
+        particles: { color: '#f472b6', mode: 'vortex', count: 150 } },
+      { id: 'reels_luxury_fashion', title: 'Instagram Portrait Lux (4:5)', category: 'Social Shorts & Reels', aspect: '4:5', dur: 7, colors: ['#241c14', '#e8cba0'],
+        desc: '4:5 Instagram feed portrait showcasing rose-gold Mobius sculpture in champagne couture light.',
+        arch: 'luxury_vitrine', hero: 'wave_ribbon', heroMat: 'rosegold', sec: 'arch', secMat: 'carrara_marble', light: 'champagne_couture', look: 'kodak_portra', cam: 'hero_zoom',
+        titleObj: { kicker: 'AUTUMN / WINTER 2026', headline: 'ATELIER NOIR', subtitle: '4:5 Editorial Feed Portrait', bgStyle: 'none', fontStyle: 'serif', accentColor: '#e8cba0' },
+        particles: { color: '#fde68a', mode: 'drift', count: 95 } },
+      { id: 'shorts_ai_news_flash', title: 'Breaking AI Shorts (9:16)', category: 'Social Shorts & Reels', aspect: '9:16', dur: 6, colors: ['#0a1733', '#ef4444'],
+        desc: 'Punchy 9:16 vertical news flash featuring glowing PCB core & bold breaking banner.',
+        arch: 'brand_ident', hero: 'octahedron', heroMat: 'pcb_cyber', sec: 'ring_stack', secMat: 'laser_crimson', light: 'broadcast_desk', look: 'tech_punch', cam: 'vertical_tilt',
+        titleObj: { kicker: 'BREAKING TECH NEWS', headline: 'AI BREAKTHROUGH', subtitle: 'Everything You Need to Know in 60s', bgStyle: 'gradient_brand', accentColor: '#ef4444' },
+        particles: { color: '#38bdf8', mode: 'rise', count: 130 } },
+
+      // --- 10. CHROMA OVERLAYS (4 — GREEN & BLUE CHROMA KEY!) ---
+      { id: 'chroma_blue_lower_third', title: 'Chroma Blue Lower-Third', category: 'Chroma Overlays', aspect: '16:9', dur: 6, colors: ['#0047bb', '#0f172a'],
+        desc: 'Pure Chroma Key Blue lower-third card + 3D cyan pointer — ideal when filming green objects.',
+        arch: 'chroma_pack', hero: 'arrow', heroMat: 'neon_cyan', light: 'chroma_blue_key', look: 'neutral', cam: 'static_chroma',
+        titleObj: { kicker: 'SPEAKER TITLE · LIVE', headline: 'ALEX RIVERA', subtitle: 'Creative Director · Stage3D', bgStyle: 'lower_third', accentColor: '#38bdf8' } },
+      { id: 'chroma_breaking_alert', title: 'Chroma Breaking News Bar', category: 'Chroma Overlays', aspect: '16:9', dur: 6, colors: ['#00b140', '#ef4444'],
+        desc: 'Animated crimson breaking-news lower-third + spinning 3D globe ring on pure Chroma Green.',
+        arch: 'chroma_pack', hero: 'ring_stack', heroMat: 'candy_red', light: 'chroma_key', look: 'neutral', cam: 'static_chroma',
+        titleObj: { kicker: 'BREAKING UPDATE', headline: 'MAJOR RELEASE', subtitle: 'Drop directly over footage in Premiere / Resolve', bgStyle: 'lower_third', accentColor: '#ef4444' } },
+      { id: 'chroma_like_bell_pack', title: 'Chroma Like & Bell CTA', category: 'Chroma Overlays', aspect: '16:9', dur: 5, colors: ['#00b140', '#f59e0b'],
+        desc: 'Bouncy pop-in notification CTA pill with 24K gold spinning crown icon on pure Chroma Green.',
+        arch: 'chroma_pack', hero: 'crown', heroMat: 'gold24k', light: 'chroma_key', look: 'neutral', cam: 'static_chroma',
+        titleObj: { kicker: 'DON’T MISS A VIDEO', headline: 'LIKE & RING BELL', subtitle: 'Turn On All Notifications', bgStyle: 'pill_badge', accentColor: '#f59e0b' } },
+      { id: 'chroma_chapter_badge', title: 'Chroma Blue Chapter Pill', category: 'Chroma Overlays', aspect: '16:9', dur: 5, colors: ['#0047bb', '#a855f7'],
+        desc: 'Clean glass chapter transition pill + floating iridescent diamond on pure Chroma Key Blue.',
+        arch: 'chroma_pack', hero: 'diamond', heroMat: 'aurora_chrome', light: 'chroma_blue_key', look: 'neutral', cam: 'static_chroma',
+        titleObj: { kicker: 'PART 02 · DEEP DIVE', headline: 'HOW IT WORKS', subtitle: 'Drag & Key Over Any Timeline', bgStyle: 'glass', accentColor: '#a855f7' } }
+    ];
+
+    // Second Wave: 100 More Cutting-Edge 3D Scene Templates (Total: 240 Templates across 12 Categories)
+    const EXTENDED_TEMPLATE_SPECS_V2 = [
+      // --- 11. CINEMA & TRAILERS (12 — NEW CATEGORY!) ---
+      { id: 'epic_scifi_trailer', title: 'Sci-Fi Blockbuster Trailer', category: 'Cinema & Trailers', aspect: '21:9', dur: 7, colors: ['#081022', '#38bdf8'],
+        desc: '21:9 widescreen anamorphic teaser with colossal hovering gyro monolith & blue lens flares.',
+        arch: 'cinema_trailer', hero: 'ring_stack', heroMat: 'titanium', sec: 'octahedron', secMat: 'neon_cyan', light: 'cosmic_starfield', look: 'anamorphic', cam: 'dolly_zoom',
+        titleObj: { kicker: 'IN IMAX THIS SUMMER', headline: 'BEYOND ORBIT', subtitle: 'A Film by Stage3D Pictures', bgStyle: 'none', accentColor: '#38bdf8' },
+        particles: { color: '#7dd3fc', mode: 'drift', count: 160 } },
+      { id: 'noir_detective_title', title: 'Neo-Noir Detective Credits', category: 'Cinema & Trailers', aspect: '21:9', dur: 8, colors: ['#0a0b0e', '#cbd5e1'],
+        desc: 'High-contrast B&W silver-gelatin opening sequence with rain streaks & shadowed prism.',
+        arch: 'cinema_trailer', hero: 'pyramid', heroMat: 'black_chrome', sec: 'arch', secMat: 'obsidian', light: 'moody_noir', look: 'noir_bw', cam: 'low_hero',
+        titleObj: { kicker: 'A NEO-NOIR MYSTERY', headline: 'GLASS SHADOW', subtitle: 'Directed in Real-Time 3D', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f8fafc' },
+        particles: { color: '#e2e8f0', mode: 'rain', count: 170 } },
+      { id: 'horror_eclipse_opener', title: 'Blood Eclipse Thriller', category: 'Cinema & Trailers', aspect: '21:9', dur: 7, colors: ['#1f0408', '#ef4444'],
+        desc: 'Ominous crimson solar eclipse ring hovering over pitch-black mirror water with rising ash.',
+        arch: 'cinema_trailer', hero: 'sphere', heroMat: 'piano_black', sec: 'torus', secMat: 'laser_crimson', light: 'esports_fire', look: 'bleach_bypass', cam: 'hero_zoom',
+        titleObj: { kicker: 'COMING OCTOBER 31', headline: 'RED ECLIPSE', subtitle: 'Do Not Look Away', bgStyle: 'none', fontStyle: 'serif', accentColor: '#ef4444' },
+        particles: { color: '#f87171', mode: 'rise', count: 180 } },
+      { id: 'action_blockbuster_slam', title: 'Action Franchise Title Slam', category: 'Cinema & Trailers', aspect: '21:9', dur: 6, colors: ['#1c0f08', '#f97316'],
+        desc: 'Explosive teal-and-orange blockbuster slam with forged Damascus emblem & golden anamorphic flare.',
+        arch: 'cinema_trailer', hero: 'star', heroMat: 'damascus', sec: 'arch', secMat: 'amber_glow', light: 'bladerunner_amber', look: 'teal_orange', cam: 'whip_pan',
+        titleObj: { kicker: 'WORLDWIDE PREMIERE', headline: 'VANGUARD', subtitle: 'Chapter IV · Ignition', bgStyle: 'none', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'rise', count: 190 } },
+      { id: 'fantasy_realm_crown', title: 'Epic Fantasy Kingdom Title', category: 'Cinema & Trailers', aspect: '21:9', dur: 8, colors: ['#191124', '#eab308'],
+        desc: 'Crowned 24K golden crest bathed in volumetric god rays & mystical amethyst nebula clouds.',
+        arch: 'cinema_trailer', hero: 'crown', heroMat: 'gold24k', sec: 'ring_stack', secMat: 'amethyst', light: 'nebula_cosmos', look: 'volumetric_rays', cam: 'crane_up',
+        titleObj: { kicker: 'CHRONICLES OF THE REALM', headline: 'CROWN OF ASH', subtitle: 'Season One · Official Teaser', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'rise', count: 170 } },
+      { id: 'heist_vault_credits', title: 'Luxury Heist Vault Credits', category: 'Cinema & Trailers', aspect: '21:9', dur: 8, colors: ['#141210', '#d97706'],
+        desc: 'Spinning precision safe gears in brushed bronze & gold with sleek macro bokeh depth.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'gold24k', sec: 'gear', secMat: 'gunmetal', light: 'watch_macro_rig', look: 'anamorphic_gold', cam: 'macro_sweep',
+        titleObj: { kicker: 'THE FINAL SCORE', headline: 'VAULT ZERO', subtitle: 'Sixty Seconds To Vanish', bgStyle: 'none', fontStyle: 'serif', accentColor: '#fbbf24' },
+        particles: { color: '#fcd34d', mode: 'drift', count: 110 } },
+      { id: 'space_odyssey_monolith', title: '2001 Space Monolith Teaser', category: 'Cinema & Trailers', aspect: '21:9', dur: 9, colors: ['#060812', '#f8fafc'],
+        desc: 'Iconic pitch-black mirror monolith silhouetted against an ascending celestial orb & starfield.',
+        arch: 'cinema_trailer', hero: 'box', heroMat: 'piano_black', sec: 'sphere', secMat: 'platinum', light: 'cosmic_starfield', look: 'oled_punch', cam: 'crane_up',
+        heroScale: [0.65, 2.05, 0.24], titleObj: { kicker: '70MM WIDESCREEN', headline: 'THE MONOLITH', subtitle: 'Beyond The Infinite', bgStyle: 'none', accentColor: '#e2e8f0' },
+        particles: { color: '#e2e8f0', mode: 'drift', count: 140 } },
+      { id: 'cyber_thriller_teaser', title: 'Cyber Espionage Teaser', category: 'Cinema & Trailers', aspect: '21:9', dur: 7, colors: ['#061614', '#22c55e'],
+        desc: 'Encrypted circuit cube spinning behind glitch RGB tears & emerald terminal telemetry.',
+        arch: 'cinema_trailer', hero: 'box', heroMat: 'pcb_cyber', sec: 'ring_stack', secMat: 'wire_blueprint', light: 'matrix_green', look: 'cyber_glitch', cam: 'dolly_zoom',
+        titleObj: { kicker: 'CLASSIFIED // EYES ONLY', headline: 'ZERO DAY', subtitle: 'Trust No Signal', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22c55e' },
+        particles: { color: '#4ade80', mode: 'rain', count: 160 } },
+      { id: 'documentary_ocean_title', title: 'Blue Planet Ocean Opener', category: 'Cinema & Trailers', aspect: '21:9', dur: 9, colors: ['#032436', '#2dd4bf'],
+        desc: 'Animated underwater optical caustics illuminating a drifting crystal orb & serene blue title.',
+        arch: 'cinema_trailer', hero: 'sphere', heroMat: 'sapphire_ice', sec: 'wave_ribbon', secMat: 'glass', light: 'underwater_caustics', look: 'arctic_cinema', cam: 'cinematic_arc',
+        titleObj: { kicker: 'NATURAL HISTORY 4K', headline: 'DEEP BLUE', subtitle: 'Journey Below The Abyss', bgStyle: 'none', fontStyle: 'serif', accentColor: '#2dd4bf' },
+        particles: { color: '#5eead4', mode: 'rise', count: 150 } },
+      { id: 'western_desert_title', title: 'Desert Frontier Cinema Title', category: 'Cinema & Trailers', aspect: '21:9', dur: 8, colors: ['#2b1708', '#fb923c'],
+        desc: 'Sun-scorched Dune wave ridge under amber sky with warm Kodak film grain & serif credits.',
+        arch: 'terrain_vista', hero: 'arch', heroMat: 'terracotta', sec: 'sphere', secMat: 'solar_flare', light: 'desert_dune', look: 'dune_epic', cam: 'flyover',
+        titleObj: { kicker: 'A FRONTIER SAGA', headline: 'RED CANYON', subtitle: 'Filmed in Ultra Panavision', bgStyle: 'none', fontStyle: 'serif', accentColor: '#fb923c' },
+        particles: { color: '#fed7aa', mode: 'drift', count: 140 } },
+      { id: 'anime_mecha_opening', title: 'Anime Mecha Title Cut', category: 'Cinema & Trailers', aspect: '16:9', dur: 6, colors: ['#0a1026', '#22d3ee'],
+        desc: 'Stylized Sobel neon cel-edge mecha prism with bold whip-pan & high-energy laser rings.',
+        arch: 'cinema_trailer', hero: 'octahedron', heroMat: 'hex_armor', sec: 'ring_stack', secMat: 'neon_pink', light: 'cyber_neon', look: 'neon_cel_edge', cam: 'whip_pan',
+        titleObj: { kicker: 'EPISODE 01 // AWAKENING', headline: 'VALKYRIE 09', subtitle: 'Cel-Edge Real-Time Shader', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#ec4899', mode: 'vortex', count: 170 } },
+      { id: 'awards_gala_nominee', title: 'Film Awards Nominee Card', category: 'Cinema & Trailers', aspect: '16:9', dur: 8, colors: ['#1c1509', '#f5b942'],
+        desc: 'Black-tie cinema awards stage with 24K sculpted star statue, mirror floor & golden beams.',
+        arch: 'podium_trophy', hero: 'star', heroMat: 'gold24k', sec: 'torus', secMat: 'rosegold', light: 'luxury_gold', look: 'luxury_24k', cam: 'hero_zoom',
+        titleObj: { kicker: 'BEST VISUAL EFFECTS', headline: 'OFFICIAL NOMINEE', subtitle: '98th Annual Cinema Awards', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 140 } },
+
+      // --- 12. AUTOMOTIVE & SPORTS (10 — NEW CATEGORY!) ---
+      { id: 'hypercar_wind_tunnel', title: 'Hypercar Aero Wind Tunnel', category: 'Automotive & Sports', aspect: '16:9', dur: 8, colors: ['#0c101a', '#ef4444'],
+        desc: 'Candy-red automotive clearcoat wave ribbon slicing through glowing aerodynamic stream trails.',
+        arch: 'sculpt_mirror', hero: 'wave_ribbon', heroMat: 'candy_red', sec: 'arch', secMat: 'carbon', light: 'warehouse_loft', look: 'anamorphic', cam: 'low_hero',
+        heroScale: [1.4, 1.25, 1.4], titleObj: { kicker: 'AERO LAB // 340 KM/H', headline: 'STRADALE V12', subtitle: 'Carbon Fiber · Dual-Lobe Clearcoat', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#ef4444' },
+        particles: { color: '#38bdf8', mode: 'vortex', count: 170 } },
+      { id: 'f1_podium_telemetry', title: 'Grand Prix Telemetry Stage', category: 'Automotive & Sports', aspect: '16:9', dur: 8, colors: ['#0a1222', '#f97316'],
+        desc: 'Live race telemetry monitor flanked by forged carbon rings & sweeping pit-lane spotlights.',
+        arch: 'device_hero', hero: 'monitor', heroMat: 'carbon', sec: 'torus', secMat: 'amber_glow', light: 'broadcast_desk', look: 'tech_punch', cam: 'cinematic_arc',
+        titleObj: { kicker: 'GRAND PRIX QUALIFYING', headline: 'POLE POSITION', subtitle: 'Sector 1–3 Live Speed Telemetry', bgStyle: 'gradient_brand', fontStyle: 'mono', accentColor: '#f97316' },
+        screen: { screenTheme: 'analytics', screenTitle: '1:16.204 P1', screenSub: 'DRS Active · 338 KM/H', screenAccent: '#f97316' }, particles: { color: '#fb923c', mode: 'drift', count: 120 } },
+      { id: 'ev_battery_architecture', title: 'EV Solid-State Battery Pack', category: 'Automotive & Sports', aspect: '16:9', dur: 8, colors: ['#061c24', '#14b8a6'],
+        desc: '4×4 glowing cyan solid-state battery cell matrix pulsing cleanly in a high-tech mirror lab.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'pcb_cyber', sec: 'ring_stack', secMat: 'neon_cyan', light: 'mirror_dark', look: 'hyper_clarity', cam: 'side_track',
+        cloner: { mode: 'grid', count: 16, spacing: 1.08, radius: 2.2, rotStep: 0, scaleDecay: 0, waveAmp: 0.16, waveSpeed: 1.6 },
+        heroScale: [0.68, 0.34, 0.68], titleObj: { kicker: '800V ARCHITECTURE', headline: 'SOLID STATE EV', subtitle: '1,000 KM Range · 10-Min Charge', bgStyle: 'glass', accentColor: '#14b8a6' },
+        particles: { color: '#2dd4bf', mode: 'rise', count: 140 } },
+      { id: 'superbike_carbon_stage', title: 'Carbon Superbike Reveal', category: 'Automotive & Sports', aspect: '16:9', dur: 8, colors: ['#141418', '#eab308'],
+        desc: 'Forged carbon & gold-anodized precision gears turning over stealth mirror asphalt.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'carbon', sec: 'gear', secMat: 'gold24k', light: 'oled_stealth', look: 'oled_punch', cam: 'low_hero',
+        titleObj: { kicker: 'TRACK EDITION · 220 HP', headline: 'APEX RR 1000', subtitle: 'Carbon Weave · Öhlins Gold Spec', bgStyle: 'none', fontStyle: 'mono', accentColor: '#eab308' },
+        particles: { color: '#fde047', mode: 'rise', count: 130 } },
+      { id: 'motorsport_lap_sector', title: 'Lap Sector Comparison 3D', category: 'Automotive & Sports', aspect: '16:9', dur: 8, colors: ['#0c1626', '#a855f7'],
+        desc: '5-lap speed sector pillars culminating in a purple fastest-lap bar under arena lighting.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'titanium', sec: 'arrow', secMat: 'uv_pulse', light: 'mirror_dark', look: 'tech_punch', cam: 'side_track',
+        bars: [1.5, 1.9, 2.2, 2.6, 3.3], barColors: ['#475569', '#0ea5e9', '#10b981', '#22c55e', '#a855f7'],
+        titleObj: { kicker: 'FASTEST LAP · PURPLE', headline: 'SECTOR TIMES', subtitle: 'Telemetry Breakdown · Track Record', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#a855f7' },
+        particles: { color: '#c084fc', mode: 'rise', count: 120 } },
+      { id: 'boxing_fight_night', title: 'Championship Fight Night', category: 'Automotive & Sports', aspect: '16:9', dur: 7, colors: ['#24070c', '#ef4444'],
+        desc: 'Red-vs-Blue heavyweight main-event showdown stage with arena spotlights & mirror floor.',
+        arch: 'dual_showdown', hero: 'octahedron', heroMat: 'candy_red', sec: 'octahedron', secMat: 'midnight_sapphire', light: 'concert_beams', look: 'anamorphic', cam: 'whip_pan',
+        titleObj: { kicker: 'MAIN EVENT · PPV LIVE', headline: 'FIGHT NIGHT', subtitle: 'Undisputed Title Bout · 12 Rounds', bgStyle: 'gradient_brand', accentColor: '#ef4444' },
+        particles: { color: '#fb923c', mode: 'rise', count: 180 } },
+      { id: 'stadium_jumboscreen', title: 'Stadium Jumbotron Intro', category: 'Automotive & Sports', aspect: '16:9', dur: 7, colors: ['#091a36', '#38bdf8'],
+        desc: 'High-energy stadium display opener with sweeping volumetric spotbeams & chrome star.',
+        arch: 'stage_showcase', hero: 'star', heroMat: 'chrome', sec: 'torus', secMat: 'neon_cyan', light: 'concert_beams', look: 'tech_punch', cam: 'crane_up',
+        titleObj: { kicker: 'GAME DAY · KICKOFF', headline: 'MAKE SOME NOISE', subtitle: 'Live Arena Jumbotron Graphics', bgStyle: 'gradient_brand', accentColor: '#38bdf8' },
+        particles: { color: '#7dd3fc', mode: 'rise', count: 170 } },
+      { id: 'basketball_mvp_card', title: 'Pro Hoops All-Star Card', category: 'Automotive & Sports', aspect: '4:5', dur: 7, colors: ['#1f0e08', '#f97316'],
+        desc: '4:5 social sports card featuring a glowing copper sphere, championship ring & orange rim.',
+        arch: 'podium_trophy', hero: 'sphere', heroMat: 'copper', sec: 'torus', secMat: 'gold24k', light: 'esports_fire', look: 'anamorphic_gold', cam: 'hero_zoom',
+        titleObj: { kicker: 'ALL-STAR SELECTION', headline: 'TRIPLE DOUBLE', subtitle: '34 PTS · 12 REB · 11 AST', bgStyle: 'gradient_brand', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'rise', count: 150 } },
+      { id: 'golf_masters_gold', title: 'Championship Heritage Club', category: 'Automotive & Sports', aspect: '16:9', dur: 8, colors: ['#072617', '#eab308'],
+        desc: 'Prestigious emerald & 24K gold tournament stage with sculpted trophy plinth & classic serif.',
+        arch: 'luxury_vitrine', hero: 'crown', heroMat: 'gold24k', sec: 'sphere', secMat: 'ceramic', light: 'luxury_gold', look: 'fuji_eterna', cam: 'cinematic_arc',
+        titleObj: { kicker: 'INVITATIONAL TOURNAMENT', headline: 'THE CLASSIC', subtitle: 'Final Round · Championship Sunday', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde68a', mode: 'drift', count: 100 } },
+      { id: 'winter_olympics_ice', title: 'Alpine Winter Games Ice', category: 'Automotive & Sports', aspect: '16:9', dur: 8, colors: ['#0f2d47', '#7dd3fc'],
+        desc: 'Frosted sapphire crystal & interlocking chrome rings over an arctic snow-swept ridge.',
+        arch: 'sculpt_mirror', hero: 'ring_stack', heroMat: 'sapphire_ice', sec: 'diamond', secMat: 'chrome', light: 'arctic_ice', look: 'arctic_cinema', cam: 'orbit',
+        titleObj: { kicker: 'ALPINE WINTER GAMES', headline: 'ICE & GOLD', subtitle: 'Glacial PBR · Falling Snowflakes', bgStyle: 'glass', accentColor: '#7dd3fc' },
+        particles: { color: '#e0f2fe', mode: 'rain', count: 180 } },
+
+      // --- 1. TECH & PRODUCT (+12) ---
+      { id: 'ar_glasses_optical', title: 'AR Optical Waveguide Lab', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#091426', '#38bdf8'],
+        desc: 'Refractive crystal waveguide prism flanked by iridescent titanium rings & micro-clarity.',
+        arch: 'stage_showcase', hero: 'diamond', heroMat: 'glass', sec: 'ring_stack', secMat: 'aurora_chrome', light: 'mirror_dark', look: 'hyper_clarity', cam: 'macro_sweep',
+        titleObj: { kicker: 'OPTICAL WAVEGUIDE', headline: 'AR LENS ONE', subtitle: '5000 Nits · 38g Featherweight', bgStyle: 'glass', accentColor: '#38bdf8' },
+        particles: { color: '#bae6fd', mode: 'drift', count: 110 } },
+      { id: 'drone_gyro_showcase', title: 'Cine-Drone Gimbal Reveal', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#10141e', '#f97316'],
+        desc: '3-axis stabilized carbon gyro ring stack with glowing horizon indicator & studio lighting.',
+        arch: 'sculpt_mirror', hero: 'ring_stack', heroMat: 'carbon', sec: 'sphere', secMat: 'amber_glow', light: 'studio_3pt', look: 'tech_punch', cam: 'orbit',
+        titleObj: { kicker: '8K RAW AERIAL', headline: 'GIMBAL PRO X', subtitle: '3-Axis Carbon Stabilization', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'drift', count: 110 } },
+      { id: 'smart_speaker_sonic', title: 'Hi-Fi Acoustic Cylinder', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#19181c', '#14b8a6'],
+        desc: 'Minimalist acoustic cylinder surrounded by gentle audio-reactive sonic rings in warm light.',
+        arch: 'audio_stage', hero: 'cylinder', heroMat: 'sage_concrete', sec: 'torus', secMat: 'neon_cyan', light: 'ring_portrait', look: 'editorial_clean', cam: 'hero_zoom',
+        heroScale: [0.95, 1.35, 0.95], bars: { layout: 'ring', count: 20, radius: 2.35, heightScale: 0.72, rainbow: false }, audio: { bpm: 100, pattern: 'ambient' },
+        titleObj: { kicker: '360° SPATIAL SOUND', headline: 'SONOSCAPE', subtitle: 'Room-Filling Acoustic Precision', bgStyle: 'glass', accentColor: '#14b8a6' },
+        particles: { color: '#5eead4', mode: 'drift', count: 100 } },
+      { id: 'mechanical_keyboard_rgb', title: 'Custom Mech Keycap Matrix', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#140a26', '#ec4899'],
+        desc: '4×4 glowing beveled mechanical keycap array rippling with RGB underglow over mirror desk.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'piano_black', sec: 'torus', secMat: 'neon_pink', light: 'cyber_neon', look: 'oled_punch', cam: 'side_track',
+        cloner: { mode: 'grid', count: 16, spacing: 0.95, radius: 2.0, rotStep: 0, scaleDecay: 0, waveAmp: 0.24, waveSpeed: 2.4 },
+        heroScale: [0.66, 0.36, 0.66], titleObj: { kicker: 'HOT-SWAP CNC ALUMINUM', headline: 'KEYLAB 65%', subtitle: 'Gasket Mount · Per-Key RGB Wave', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#ec4899' },
+        particles: { color: '#f472b6', mode: 'rise', count: 130 } },
+      { id: 'camera_lens_macro', title: 'Cinema Prime Lens Macro', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#0e1118', '#38bdf8'],
+        desc: 'Multi-element optical cylinder with sapphire iridescent lens coating & shallow bokeh DoF.',
+        arch: 'sculpt_mirror', hero: 'cylinder', heroMat: 'black_chrome', sec: 'torus', secMat: 'oil_slick', light: 'watch_macro_rig', look: 'shallow_bokeh', cam: 'macro_sweep',
+        heroScale: [1.18, 1.35, 1.18], titleObj: { kicker: 'T1.4 ANAMORPHIC PRIME', headline: 'CINE OPTICS 50', subtitle: 'Multi-Coated Iridescent Glass', bgStyle: 'none', fontStyle: 'mono', accentColor: '#38bdf8' },
+        particles: { color: '#93c5fd', mode: 'drift', count: 95 } },
+      { id: 'server_edge_node', title: 'Edge Compute Cube Node', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#081522', '#22d3ee'],
+        desc: 'Hex-armor edge AI cube hovered over live blueprint floor with spinning holographic rings.',
+        arch: 'stage_showcase', hero: 'box', heroMat: 'hex_armor', sec: 'ring_stack', secMat: 'neon_cyan', light: 'blueprint_tech', look: 'tech_punch', cam: 'orbit',
+        titleObj: { kicker: 'ZERO-LATENCY EDGE', headline: 'EDGE NODE X1', subtitle: 'Hex-Armor Chassis · 400Gbps Link', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#38bdf8', mode: 'rise', count: 130 } },
+      { id: 'fintech_metal_card', title: 'Metal FinTech Card Reveal', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#141210', '#f5b942'],
+        desc: 'Laser-etched brushed titanium & 24K gold payment card floating over mirror obsidian plinth.',
+        arch: 'sculpt_mirror', hero: 'box', heroMat: 'gold24k', sec: 'torus', secMat: 'rosegold', light: 'luxury_gold', look: 'luxury_24k', cam: 'reveal',
+        heroScale: [1.75, 1.08, 0.08], motion: { mode: 'float', speed: 1.25, amp: 0.14 },
+        titleObj: { kicker: 'PRIVATE RESERVE METAL', headline: 'OBSIDIAN CARD', subtitle: '22g Solid Brass · Zero FX Fees', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 120 } },
+      { id: 'cloud_security_shield', title: 'Zero-Trust Security Shield', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#071826', '#10b981'],
+        desc: 'Emerald crystal shield octahedron locked inside counter-rotating cyan security rings.',
+        arch: 'stage_showcase', hero: 'octahedron', heroMat: 'emerald', sec: 'ring_stack', secMat: 'neon_cyan', light: 'mirror_dark', look: 'hyper_clarity', cam: 'cinematic_arc',
+        titleObj: { kicker: 'AES-256 QUANTUM SAFE', headline: 'ZERO TRUST', subtitle: 'End-to-End Hardware Encryption', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#10b981' },
+        particles: { color: '#34d399', mode: 'rise', count: 130 } },
+      { id: 'robotics_actuator_arm', title: 'Precision Robotics Actuator', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#10151f', '#f97316'],
+        desc: 'Interlocking titanium gears & helical coil spring showcasing next-gen humanoid robotics.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'titanium', sec: 'spring', secMat: 'amber_glow', light: 'warehouse_loft', look: 'tech_punch', cam: 'side_track',
+        titleObj: { kicker: 'TORQUE DENSITY 4.0', headline: 'SERVO ACTUATOR', subtitle: 'Zero-Backlash Harmonic Drive', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#f97316' },
+        particles: { color: '#fdba74', mode: 'drift', count: 110 } },
+      { id: 'microchip_wafer_gold', title: '300mm Gold Silicon Wafer', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#19140a', '#eab308'],
+        desc: 'Mirror-polished golden PCB semiconductor wafer rotating smoothly under cleanroom lights.',
+        arch: 'sculpt_mirror', hero: 'cylinder', heroMat: 'pcb_gold', sec: 'ring_stack', secMat: 'gold24k', light: 'watch_macro_rig', look: 'anamorphic_gold', cam: 'macro_sweep',
+        heroScale: [1.65, 0.08, 1.65], motion: { mode: 'spin', speed: 0.4, amp: 0.1, axis: 'y' },
+        titleObj: { kicker: 'EUV LITHOGRAPHY · 1.8NM', headline: 'SILICON WAFER', subtitle: '100 Billion Transistors Per Die', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#eab308' },
+        particles: { color: '#fde047', mode: 'drift', count: 120 } },
+      { id: 'electric_scooter_urban', title: 'Urban Mobility App Launch', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#0d1c1e', '#14b8a6'],
+        desc: 'Daylight-crisp mobile app showcase paired with anodized teal cylinder & clean glass card.',
+        arch: 'device_hero', hero: 'phone', heroMat: 'beetle_emerald', sec: 'cylinder', secMat: 'titanium', light: 'commercial', look: 'editorial_clean', cam: 'reveal',
+        titleObj: { kicker: 'ELECTRIC MOBILITY', headline: 'GLIDE CITY', subtitle: 'Tap To Unlock · Zero Emissions', bgStyle: 'light', textColor: '#0f172a', accentColor: '#0d9488' },
+        screen: { screenTheme: 'light', screenTitle: 'GLIDE EV', screenSub: '98% Battery · 42 KM', screenAccent: '#0d9488' }, particles: { color: '#5eead4', mode: 'drift', count: 80 } },
+      { id: 'smart_home_hub_glass', title: 'Smart Home Glass Console', category: 'Tech & Product', aspect: '16:9', dur: 8, colors: ['#e5e7eb', '#3b82f6'],
+        desc: 'Minimalist white-studio tablet home controller with floating glass orb & high-key clarity.',
+        arch: 'device_hero', hero: 'tablet', heroMat: 'ceramic', sec: 'sphere', secMat: 'glass', light: 'apple_keynote', look: 'keynote_highkey', cam: 'hero_zoom',
+        titleObj: { kicker: 'MATTER 2.0 CONNECTED', headline: 'HOME OS HUB', subtitle: 'Climate · Lighting · Security', bgStyle: 'light', textColor: '#0f172a', accentColor: '#3b82f6' },
+        screen: { screenTheme: 'light', screenTitle: 'HOME 72°F', screenSub: 'All Scenes Automated', screenAccent: '#3b82f6' }, particles: { color: '#93c5fd', mode: 'drift', count: 80 } },
+
+      // --- 2. MOGRAPH & VFX (+12) ---
+      { id: 'ferrofluid_spike_orb', title: 'Ferrofluid Magnetic Orb', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#0a0c14', '#38bdf8'],
+        desc: 'Glossy black-chrome ferrofluid sphere spiking dynamically with real-time GPU displacement.',
+        arch: 'sculpt_mirror', hero: 'icosahedron', heroMat: 'black_chrome', sec: 'torus', secMat: 'oil_slick', light: 'oled_stealth', look: 'hyper_clarity', cam: 'macro_sweep',
+        deform: { twist: 0.4, wave: 0.45, taper: 0, audioSpike: 0.6 }, motion: { mode: 'spin', speed: 0.55, amp: 0.2, axis: 'xyz' },
+        titleObj: { kicker: 'MAGNETIC FLUID SHADER', headline: 'FERROFLUID', subtitle: 'Audio + Wave GPU Vertex Deform', bgStyle: 'none', accentColor: '#38bdf8' },
+        particles: { color: '#7dd3fc', mode: 'vortex', count: 140 } },
+      { id: 'infinity_prism_cascade', title: 'Infinity Prism Cascade', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#0d0b24', '#a855f7'],
+        desc: '12-tier descending aurora-chrome diamond cascade shimmering over a live mirror floor.',
+        arch: 'mograph_matrix', hero: 'diamond', heroMat: 'aurora_chrome', sec: 'ring_stack', secMat: 'vapor_pearl', light: 'velvet_violet', look: 'anamorphic', cam: 'spiral_ascent',
+        cloner: { mode: 'spiral', count: 12, spacing: 0.24, radius: 1.85, rotStep: 30, scaleDecay: 0.04, waveAmp: 0.26, waveSpeed: 1.9 },
+        heroScale: [0.5, 0.64, 0.5], titleObj: { kicker: 'SPECTRAL CASCADE', headline: 'PRISM FALL', subtitle: 'Spiral Cloner · Thin-Film Optics', bgStyle: 'none', accentColor: '#c084fc' },
+        particles: { color: '#e879f9', mode: 'drift', count: 160 } },
+      { id: 'dna_rainbow_biohelix', title: 'Biotech Iridescent Helix', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#071c26', '#2dd4bf'],
+        desc: 'Pearl-opal & bioluminescent coral DNA double helix rotating gently inside glowing spore mist.',
+        arch: 'sculpt_mirror', hero: 'helix', heroMat: 'pearl_opal', sec: 'helix', secMat: 'biolum_coral', light: 'underwater_caustics', look: 'dreamy_glow', cam: 'orbit',
+        motion: { mode: 'spin', speed: 0.6, amp: 0.15, axis: 'y' },
+        titleObj: { kicker: 'GENOMICS VISUALIZATION', headline: 'BIO HELIX 3D', subtitle: 'Dual Helical Strands · Caustics', bgStyle: 'glass', accentColor: '#2dd4bf' },
+        particles: { color: '#5eead4', mode: 'rise', count: 160 } },
+      { id: 'kinetic_pendulum_wave', title: 'Newton Pendulum Wave', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#12141c', '#f5b942'],
+        desc: '10-sphere linear MoGraph wave oscillating in hypnotic phase harmony over mirror glass.',
+        arch: 'mograph_matrix', hero: 'sphere', heroMat: 'gold24k', sec: 'arch', secMat: 'black_chrome', light: 'watch_macro_rig', look: 'luxury_24k', cam: 'side_track',
+        cloner: { mode: 'linear', count: 10, spacing: 0.68, radius: 2.0, rotStep: 0, scaleDecay: 0, waveAmp: 0.52, waveSpeed: 2.6 },
+        heroScale: [0.34, 0.34, 0.34], titleObj: { kicker: 'HARMONIC MOTION', headline: 'PHASE WAVE', subtitle: 'Linear Wave Cloner · 24K Gold', bgStyle: 'none', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 110 } },
+      { id: 'chrome_bubble_cluster', title: 'Liquid Chrome Bubble Cluster', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#161822', '#e2e8f0'],
+        desc: 'Cluster of 14 iridescent liquid-chrome spheres floating in a beauty ring-light studio.',
+        arch: 'mograph_matrix', hero: 'sphere', heroMat: 'oil_slick', sec: 'wave_ribbon', secMat: 'chrome', light: 'ring_portrait', look: 'shallow_bokeh', cam: 'orbit',
+        cloner: { mode: 'spiral', count: 14, spacing: 0.14, radius: 1.55, rotStep: 26, scaleDecay: 0.04, waveAmp: 0.3, waveSpeed: 1.7 },
+        heroScale: [0.46, 0.46, 0.46], titleObj: { kicker: 'METABALL AESTHETIC', headline: 'LIQUID MERCURY', subtitle: 'Oil-Slick Clearcoat · Beauty IBL', bgStyle: 'none', accentColor: '#e2e8f0' },
+        particles: { color: '#cbd5e1', mode: 'drift', count: 120 } },
+      { id: 'neon_wire_topology', title: 'Wireframe Topology Sculpt', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#061326', '#22d3ee'],
+        desc: 'Twisted wireframe torus knot rendered with CAD glow & depth-buffer edge outline shader.',
+        arch: 'sculpt_mirror', hero: 'knot', heroMat: 'wire_blueprint', sec: 'ring_stack', secMat: 'neon_cyan', light: 'blueprint_tech', look: 'blueprint_outline', cam: 'orbit',
+        deform: { twist: 0.5, wave: 0.2, taper: 0, audioSpike: 0 }, motion: { mode: 'spin', speed: 0.5, amp: 0.15, axis: 'xyz' },
+        titleObj: { kicker: 'MESH TOPOLOGY', headline: 'WIRE SCULPT', subtitle: 'Glowing UV Wire + Depth Outline', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#38bdf8', mode: 'drift', count: 120 } },
+      { id: 'op_art_spiral_rings', title: 'Hypnotic Op-Art Rings', category: 'MoGraph & VFX', aspect: '1:1', dur: 8, colors: ['#09090b', '#f8fafc'],
+        desc: '1:1 mesmerizing monochrome spiral of alternating platinum rings with stark B&W film contrast.',
+        arch: 'mograph_matrix', hero: 'torus', heroMat: 'platinum', sec: 'sphere', secMat: 'piano_black', light: 'oled_stealth', look: 'noir_bw', cam: 'hero_zoom',
+        cloner: { mode: 'linear', count: 8, spacing: 0.42, radius: 1.5, rotStep: 22, scaleDecay: 0.09, waveAmp: 0.12, waveSpeed: 2.0 },
+        heroScale: [1.35, 1.35, 1.35], titleObj: { kicker: 'OPTICAL ILLUSION · 1:1', headline: 'OP-ART LOOP', subtitle: 'Monochrome Kinetic Spiral', bgStyle: 'none', accentColor: '#f8fafc' },
+        particles: { color: '#e2e8f0', mode: 'vortex', count: 110 } },
+      { id: 'molten_copper_ribbon', title: 'Molten Copper Ribbon Art', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#241108', '#fb923c'],
+        desc: 'Warm hammered copper Mobius sculpture flexing gracefully in golden sunset studio light.',
+        arch: 'sculpt_mirror', hero: 'wave_ribbon', heroMat: 'copper', sec: 'sphere', secMat: 'solar_flare', light: 'golden_hour', look: 'warm_doc', cam: 'cinematic_arc',
+        heroScale: [1.32, 1.32, 1.32], motion: { mode: 'spin', speed: 0.48, amp: 0.18, axis: 'y' },
+        titleObj: { kicker: 'METALLIC SCULPTURE', headline: 'MOLTEN COPPER', subtitle: 'Sunset IBL · Mirror Reflection', bgStyle: 'none', fontStyle: 'serif', accentColor: '#fb923c' },
+        particles: { color: '#fed7aa', mode: 'drift', count: 120 } },
+      { id: 'crystal_lotus_bloom', title: 'Iridescent Crystal Lotus', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#1c0b24', '#f472b6'],
+        desc: '12-petal radial crystal prism flower blooming with pastel vapor glow & dreamy bokeh.',
+        arch: 'mograph_matrix', hero: 'pyramid', heroMat: 'vapor_pearl', sec: 'sphere', secMat: 'pearl_opal', light: 'velvet_violet', look: 'pastel_vapor', cam: 'crane_up',
+        cloner: { mode: 'radial', count: 12, spacing: 1.0, radius: 1.85, rotStep: 30, scaleDecay: 0, waveAmp: 0.28, waveSpeed: 1.6 },
+        heroScale: [0.44, 0.92, 0.44], titleObj: { kicker: 'GENERATIVE FLORA', headline: 'CRYSTAL LOTUS', subtitle: '12-Fold Radial MoGraph Bloom', bgStyle: 'none', accentColor: '#f472b6' },
+        particles: { color: '#fbcfe8', mode: 'rise', count: 150 } },
+      { id: 'quantum_lattice_cube', title: 'Thermal Vision Cube Grid', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#1b0636', '#f43f5e'],
+        desc: '4×4 undulating plasma cube grid processed through the infrared thermal-vision LUT.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'plasma_core', sec: 'torus', secMat: 'solar_flare', light: 'volcanic_forge', look: 'thermal_ir', cam: 'orbit',
+        cloner: { mode: 'grid', count: 16, spacing: 1.05, radius: 2.2, rotStep: 15, scaleDecay: 0, waveAmp: 0.36, waveSpeed: 2.1 },
+        heroScale: [0.54, 0.54, 0.54], titleObj: { kicker: 'INFRARED SPECTRUM', headline: 'THERMAL GRID', subtitle: 'Thermal IR LUT · Plasma Cubes', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#fbbf24' },
+        particles: { color: '#fb7185', mode: 'rise', count: 160 } },
+      { id: 'plasma_helix_vortex', title: 'Plasma Coil Vortex', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#120826', '#22d3ee'],
+        desc: 'Electrified plasma coil spring spinning inside neon cyan gyro rings with anamorphic glow.',
+        arch: 'sculpt_mirror', hero: 'spring', heroMat: 'plasma_core', sec: 'ring_stack', secMat: 'neon_cyan', light: 'cyber_neon', look: 'anamorphic', cam: 'dolly_zoom',
+        deform: { twist: 0.6, wave: 0.25, taper: 0, audioSpike: 0.25 }, motion: { mode: 'spin', speed: 0.8, amp: 0.2, axis: 'y' },
+        titleObj: { kicker: 'HIGH VOLTAGE VFX', headline: 'TESLA COIL', subtitle: 'Plasma Shader · Deformed Spring', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#38bdf8', mode: 'vortex', count: 180 } },
+      { id: 'emerald_gear_orbit', title: 'Emerald Kinetic Gears', category: 'MoGraph & VFX', aspect: '16:9', dur: 8, colors: ['#061c14', '#10b981'],
+        desc: 'Precision scarab-emerald & gold gears rotating in crisp mirror symmetry with god rays.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'beetle_emerald', sec: 'gear', secMat: 'gold24k', light: 'aurora_sky_rig', look: 'volumetric_rays', cam: 'orbit',
+        titleObj: { kicker: 'KINETIC SCULPTURE', headline: 'EMERALD DRIVE', subtitle: 'Scarab Iridescence · Precision Gears', bgStyle: 'glass', accentColor: '#10b981' },
+        particles: { color: '#34d399', mode: 'drift', count: 130 } },
+
+      // --- 3. INTROS & BRANDING (+10) ---
+      { id: 'startup_pitch_opener', title: 'YC Startup Pitch Opener', category: 'Intros & Branding', aspect: '16:9', dur: 6, colors: ['#f1f5f9', '#f97316'],
+        desc: 'Clean, confident high-key startup pitch intro with chrome prism & crisp orange accent.',
+        arch: 'brand_ident', hero: 'diamond', heroMat: 'chrome', sec: 'torus', secMat: 'amber_glow', light: 'apple_keynote', look: 'keynote_highkey', cam: 'hero_zoom',
+        titleObj: { kicker: 'SERIES A DECK · 2026', headline: 'NEXUS AI', subtitle: 'Building The Next Decade Of Work', bgStyle: 'light', textColor: '#0f172a', accentColor: '#f97316' },
+        particles: { color: '#fdba74', mode: 'drift', count: 80 } },
+      { id: 'agency_showreel_2026', title: 'Creative Agency Showreel', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#0c1020', '#ec4899'],
+        desc: 'Bold kinetic studio showreel opener with oil-slick ribbon, mirror stage & whip-pan energy.',
+        arch: 'brand_ident', hero: 'wave_ribbon', heroMat: 'oil_slick', sec: 'ring_stack', secMat: 'neon_pink', light: 'mirror_dark', look: 'anamorphic', cam: 'whip_pan',
+        titleObj: { kicker: '2026 STUDIO SHOWREEL', headline: 'HYPERCRAFT', subtitle: '3D · Motion · Brand Direction', bgStyle: 'none', accentColor: '#ec4899' },
+        particles: { color: '#f472b6', mode: 'vortex', count: 160 } },
+      { id: 'vlog_sunrise_intro', title: 'Creator Vlog Sunrise Intro', category: 'Intros & Branding', aspect: '16:9', dur: 6, colors: ['#2b1814', '#fb923c'],
+        desc: 'Warm golden-hour creator vlog opener with soft pearl sphere & nostalgic Kodak Portra look.',
+        arch: 'brand_ident', hero: 'sphere', heroMat: 'pearl_opal', sec: 'torus', secMat: 'rosegold', light: 'golden_hour', look: 'kodak_portra', cam: 'reveal',
+        titleObj: { kicker: 'WEEKLY VLOG · EP 84', headline: 'MORNING LIGHT', subtitle: 'Life, Travel & Creative Stories', bgStyle: 'glass', accentColor: '#fb923c' },
+        particles: { color: '#fde68a', mode: 'drift', count: 110 } },
+      { id: 'minimal_architect_logo', title: 'Minimalist Architect Logo', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#e7e5e4', '#292524'],
+        desc: 'Refined daylight gallery ident with Carrara marble monolith & muted architectural palette.',
+        arch: 'brand_ident', hero: 'arch', heroMat: 'carrara_marble', sec: 'sphere', secMat: 'bronze', light: 'daylight_courtyard', look: 'muted_editorial', cam: 'side_track',
+        titleObj: { kicker: 'ARCHITECTURE & SPACE', headline: 'STUDIO NORD', subtitle: 'Copenhagen · Tokyo · Zurich', bgStyle: 'light', fontStyle: 'serif', textColor: '#1c1917', accentColor: '#78716c' },
+        particles: { color: '#d6d3d1', mode: 'drift', count: 70 } },
+      { id: 'cyber_security_ident', title: 'Cyber Defense Brand Ident', category: 'Intros & Branding', aspect: '16:9', dur: 6, colors: ['#051424', '#06b6d4'],
+        desc: 'Armored hexagonal emblem with blueprint edge outlines & authoritative mono typography.',
+        arch: 'brand_ident', hero: 'octahedron', heroMat: 'hex_armor', sec: 'ring_stack', secMat: 'wire_blueprint', light: 'blueprint_tech', look: 'blueprint_outline', cam: 'hero_zoom',
+        titleObj: { kicker: 'THREAT INTELLIGENCE', headline: 'AEGIS CYBER', subtitle: 'Autonomous Cloud Protection', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#06b6d4' },
+        particles: { color: '#38bdf8', mode: 'rise', count: 130 } },
+      { id: 'crypto_protocol_brand', title: 'Web3 Protocol Launch Ident', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#0d0924', '#8b5cf6'],
+        desc: 'Levitation-grade amethyst & aurora-chrome prism ident with luminous volumetric rays.',
+        arch: 'brand_ident', hero: 'diamond', heroMat: 'aurora_chrome', sec: 'torus', secMat: 'uv_pulse', light: 'nebula_cosmos', look: 'volumetric_rays', cam: 'orbit',
+        titleObj: { kicker: 'MAINNET V3 LIVE', headline: 'AETHER CHAIN', subtitle: '100,000 TPS · Zero Knowledge', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#a855f7' },
+        particles: { color: '#c084fc', mode: 'vortex', count: 160 } },
+      { id: 'fashion_runway_title', title: 'Paris Fashion Runway Intro', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#241a18', '#e8cba0'],
+        desc: 'Haute-couture champagne silk stage with sculpted rose-gold ribbon & glossy editorial bokeh.',
+        arch: 'brand_ident', hero: 'wave_ribbon', heroMat: 'rosegold', sec: 'arch', secMat: 'nero_marble', light: 'champagne_couture', look: 'shallow_bokeh', cam: 'cinematic_arc',
+        titleObj: { kicker: 'PARIS FASHION WEEK', headline: 'MAISON ÉCLAT', subtitle: 'Haute Couture Collection 2026', bgStyle: 'none', fontStyle: 'serif', accentColor: '#e8cba0' },
+        particles: { color: '#fef3c7', mode: 'drift', count: 100 } },
+      { id: 'culinary_michelin_card', title: 'Fine Dining Michelin Intro', category: 'Intros & Branding', aspect: '16:9', dur: 8, colors: ['#1c130c', '#d97706'],
+        desc: 'Warm candlelit bronze & marble culinary documentary opener with Fuji cinema tones.',
+        arch: 'luxury_vitrine', hero: 'sphere', heroMat: 'bronze', sec: 'torus', secMat: 'gold24k', light: 'golden_hour', look: 'fuji_eterna', cam: 'macro_sweep',
+        titleObj: { kicker: 'CHEF’S TABLE SERIES', headline: 'ATELIER FEU', subtitle: 'Craft, Fire & Culinary Artistry', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f59e0b' },
+        particles: { color: '#fde68a', mode: 'rise', count: 110 } },
+      { id: 'travel_cinema_opener', title: 'Travel Film Destination Card', category: 'Intros & Branding', aspect: '21:9', dur: 8, colors: ['#0a2538', '#38bdf8'],
+        desc: '21:9 CineStill 800T travel film opener sweeping over twilight aurora horizon & crystal peak.',
+        arch: 'terrain_vista', hero: 'pyramid', heroMat: 'sapphire_ice', sec: 'sphere', secMat: 'amber_glow', light: 'aurora_sky_rig', look: 'cinestill_800t', cam: 'flyover',
+        titleObj: { kicker: 'ICELAND // 64.96° N', headline: 'NORTHWARD', subtitle: '4K Anamorphic Travel Film', bgStyle: 'none', fontStyle: 'serif', accentColor: '#38bdf8' },
+        particles: { color: '#bae6fd', mode: 'drift', count: 150 } },
+      { id: 'masterclass_course_intro', title: 'Online Masterclass Bumper', category: 'Intros & Branding', aspect: '16:9', dur: 7, colors: ['#111420', '#f5b942'],
+        desc: 'Authoritative dark-studio educational opener with warm key lighting & crisp glass badge.',
+        arch: 'brand_ident', hero: 'ring_stack', heroMat: 'titanium', sec: 'torus', secMat: 'gold24k', light: 'studio_3pt', look: 'warm_doc', cam: 'hero_zoom',
+        titleObj: { kicker: 'LESSON 01 · MASTERCLASS', headline: 'VISUAL STORYTELLING', subtitle: 'Lighting, Composition & 3D Motion', bgStyle: 'glass', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde68a', mode: 'drift', count: 100 } },
+
+      // --- 4. DATA & EXPLAINERS (+10) ---
+      { id: 'ai_adoption_curve', title: 'Global AI Adoption Surge', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0b1328', '#6366f1'],
+        desc: '6-year exponential indigo-to-cyan adoption bar curve with glowing milestone arrow.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'midnight_sapphire', sec: 'arrow', secMat: 'neon_cyan', light: 'mirror_dark', look: 'anamorphic', cam: 'reveal',
+        bars: [0.42, 0.78, 1.32, 2.05, 2.85, 3.6], barColors: ['#312e81', '#4f46e5', '#6366f1', '#3b82f6', '#06b6d4', '#22d3ee'],
+        titleObj: { kicker: 'ENTERPRISE ADOPTION', headline: '10X AI SURGE', subtitle: '2021–2026 Global Acceleration', bgStyle: 'glass', accentColor: '#6366f1' },
+        particles: { color: '#818cf8', mode: 'rise', count: 120 } },
+      { id: 'climate_energy_shift', title: 'Clean Energy Transition', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#07261f', '#10b981'],
+        desc: 'Renewable solar & wind growth pillars set in a sunlit emerald-teal editorial stage.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'emerald', sec: 'arrow', secMat: 'solar_flare', light: 'commercial', look: 'editorial_clean', cam: 'side_track',
+        bars: [0.95, 1.45, 1.95, 2.55, 3.25], barColors: ['#047857', '#059669', '#10b981', '#34d399', '#fbbf24'],
+        titleObj: { kicker: 'GLOBAL RENEWABLES', headline: 'CLEAN POWER', subtitle: 'Solar & Wind Capacity Milestones', bgStyle: 'light', textColor: '#0f172a', accentColor: '#059669' },
+        particles: { color: '#6ee7b7', mode: 'rise', count: 90 } },
+      { id: 'startup_valuation_tiers', title: 'Unicorn Valuation Tiers', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#141026', '#f5b942'],
+        desc: 'Seed-to-Decacorn ascending marble & gold valuation pillars with luxury spotlighting.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'nero_marble', sec: 'crown', secMat: 'gold24k', light: 'luxury_gold', look: 'luxury_24k', cam: 'crane_up',
+        bars: [0.65, 1.25, 1.95, 2.75, 3.5], barColors: ['#64748b', '#38bdf8', '#a855f7', '#ec4899', '#f5b942'],
+        titleObj: { kicker: 'VENTURE STAGES', headline: '$10B DECACORN', subtitle: 'Seed → Series A → B → C → IPO', bgStyle: 'glass', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'rise', count: 120 } },
+      { id: 'global_gdp_pillars', title: 'Macro Economy Bar Chart', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0f1829', '#3b82f6'],
+        desc: 'Broadcast-ready 6-region economic comparison pillars on sleek studio blue cyclorama.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'titanium', sec: 'ring_stack', secMat: 'chrome', light: 'broadcast_desk', look: 'tech_punch', cam: 'side_track',
+        bars: [3.3, 2.8, 2.15, 1.7, 1.35, 1.0], barColors: ['#2563eb', '#3b82f6', '#0ea5e9', '#14b8a6', '#6366f1', '#94a3b8'],
+        titleObj: { kicker: 'ECONOMIC OUTLOOK', headline: 'GLOBAL GDP 3D', subtitle: 'Regional Output Comparison', bgStyle: 'glass', accentColor: '#3b82f6' },
+        particles: { color: '#93c5fd', mode: 'drift', count: 100 } },
+      { id: 'user_retention_cohort', title: 'Creator Retention Curve', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#1a1122', '#ec4899'],
+        desc: '7-segment viewer retention bar breakdown highlighting hook drop-off and payoff peak.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'vapor_pearl', sec: 'star', secMat: 'neon_pink', light: 'velvet_violet', look: 'tech_punch', cam: 'reveal',
+        bars: [3.2, 2.55, 2.35, 2.25, 2.45, 2.85, 3.1], barColors: ['#ec4899', '#d946ef', '#a855f7', '#8b5cf6', '#6366f1', '#38bdf8', '#22d3ee'],
+        titleObj: { kicker: 'YOUTUBE ANALYTICS', headline: '78% RETENTION', subtitle: 'Hook · Pacing · Climax Breakdown', bgStyle: 'glass', accentColor: '#ec4899' },
+        particles: { color: '#f472b6', mode: 'drift', count: 110 } },
+      { id: 'social_followers_surge', title: '1M Subscribers Milestone', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#240a10', '#ef4444'],
+        desc: 'Celebratory creator milestone bars rising to 1M with golden play-button trophy star.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'candy_red', sec: 'star', secMat: 'gold24k', light: 'esports_fire', look: 'anamorphic_gold', cam: 'crane_up',
+        bars: [0.6, 1.1, 1.7, 2.4, 3.45], barColors: ['#991b1b', '#dc2626', '#ef4444', '#f97316', '#f5b942'],
+        titleObj: { kicker: 'CREATOR MILESTONE', headline: '1,000,000 SUBS', subtitle: 'Thank You For Watching Every Video', bgStyle: 'gradient_brand', accentColor: '#ef4444' },
+        particles: { color: '#fde047', mode: 'rise', count: 170 } },
+      { id: 'housing_market_index', title: 'Real Estate Index Explainer', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#e5e0d8', '#c2410c'],
+        desc: 'Warm architectural terracotta & Carrara marble index chart built for real estate explainers.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'terracotta', sec: 'arrow', secMat: 'bronze', light: 'daylight_courtyard', look: 'kodak_portra', cam: 'side_track',
+        bars: [1.4, 1.75, 2.3, 2.1, 2.65, 3.05], barColors: ['#78716c', '#a8a29e', '#d97706', '#b45309', '#c2410c', '#9a3412'],
+        titleObj: { kicker: 'HOUSING MARKET BRIEF', headline: 'HOME PRICE INDEX', subtitle: '6-Year Metropolitan Trend Analysis', bgStyle: 'light', fontStyle: 'serif', textColor: '#1c1917', accentColor: '#c2410c' },
+        particles: { color: '#fde68a', mode: 'drift', count: 75 } },
+      { id: 'cyber_threat_radar', title: 'Threat Radar Telemetry', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#061622', '#22d3ee'],
+        desc: 'Radial blueprint security ring matrix with orbiting threat nodes & CAD depth outlines.',
+        arch: 'mograph_matrix', hero: 'octahedron', heroMat: 'wire_blueprint', sec: 'ring_stack', secMat: 'neon_cyan', light: 'blueprint_tech', look: 'blueprint_outline', cam: 'orbit',
+        cloner: { mode: 'radial', count: 10, spacing: 1.0, radius: 2.35, rotStep: 36, scaleDecay: 0, waveAmp: 0.2, waveSpeed: 2.2 },
+        heroScale: [0.38, 0.56, 0.38], titleObj: { kicker: 'SOC LIVE RADAR', headline: 'THREAT MATRIX', subtitle: 'Real-Time Network Node Inspection', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#38bdf8', mode: 'drift', count: 130 } },
+      { id: 'supply_chain_nodes', title: 'Global Logistics Network', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0d1828', '#f97316'],
+        desc: 'Interconnected linear supply-chain cube nodes gliding smoothly across an isometric track.',
+        arch: 'mograph_matrix', hero: 'box', heroMat: 'titanium', sec: 'torus', secMat: 'amber_glow', light: 'studio_3pt', look: 'editorial_clean', cam: 'side_track',
+        cloner: { mode: 'linear', count: 7, spacing: 1.15, radius: 2.0, rotStep: 12, scaleDecay: 0, waveAmp: 0.25, waveSpeed: 1.6 },
+        heroScale: [0.62, 0.62, 0.62], titleObj: { kicker: 'GLOBAL LOGISTICS', headline: 'SUPPLY CHAIN 3D', subtitle: 'Factory → Port → Fulfillment → Door', bgStyle: 'glass', accentColor: '#f97316' },
+        particles: { color: '#fdba74', mode: 'drift', count: 100 } },
+      { id: 'budget_breakdown_3d', title: 'Personal Finance Budget 3D', category: 'Data & Explainers', aspect: '16:9', dur: 8, colors: ['#0e1726', '#14b8a6'],
+        desc: 'Crisp 50/30/20 personal finance pillar comparison with friendly modern glass callout.',
+        arch: 'data_bars', hero: 'bar', heroMat: 'ceramic', sec: 'diamond', secMat: 'emerald', light: 'studio_3pt', look: 'tech_punch', cam: 'reveal',
+        bars: [3.0, 1.9, 1.35], barColors: ['#38bdf8', '#a855f7', '#10b981'],
+        titleObj: { kicker: '50 / 30 / 20 RULE', headline: 'SMART BUDGET', subtitle: 'Needs · Wants · Automated Savings', bgStyle: 'glass', accentColor: '#10b981' },
+        particles: { color: '#5eead4', mode: 'rise', count: 100 } },
+
+      // --- 5. MUSIC & AUDIO (+8) ---
+      { id: 'drum_and_bass_reactor', title: '174 BPM Drum & Bass Stage', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#081426', '#22d3ee'],
+        desc: 'High-tempo 174 BPM cyan audio grid driving a pulsing quantum-flux octahedron reactor.',
+        arch: 'audio_stage', hero: 'octahedron', heroMat: 'quantum_flux', sec: 'ring_stack', secMat: 'neon_cyan', light: 'cyber_neon', look: 'anamorphic', cam: 'dolly_zoom',
+        bars: { layout: 'grid', count: 24, radius: 2.8, heightScale: 1.35, rainbow: false }, audio: { bpm: 174, pattern: 'trap' },
+        titleObj: { kicker: 'LIQUID DNB · 174 BPM', headline: 'VELOCITY', subtitle: 'High-Energy Audio Reactive Stage', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#38bdf8', mode: 'vortex', count: 180 } },
+      { id: 'chillhop_rain_window', title: 'Chillhop Rainy Night Beats', category: 'Music & Audio', aspect: '16:9', dur: 10, colors: ['#0b132b', '#818cf8'],
+        desc: 'Cozy midnight rainfall particles, soft indigo beat arc & soothing CineStill film glow.',
+        arch: 'audio_stage', hero: 'sphere', heroMat: 'vapor_pearl', sec: 'arch', secMat: 'midnight_sapphire', light: 'tokyo_rain_rig', look: 'cinestill_800t', cam: 'orbit',
+        bars: { layout: 'arc', count: 22, radius: 2.8, heightScale: 0.88, rainbow: false }, audio: { bpm: 84, pattern: 'ambient' },
+        titleObj: { kicker: 'STUDY BEATS · 84 BPM', headline: 'MIDNIGHT RAIN', subtitle: '24/7 Chillhop Lo-Fi Radio', bgStyle: 'glass', accentColor: '#818cf8' },
+        particles: { color: '#93c5fd', mode: 'rain', count: 170 } },
+      { id: 'classical_marble_stage', title: 'Chamber Music Marble Hall', category: 'Music & Audio', aspect: '16:9', dur: 9, colors: ['#e5e0d8', '#b45309'],
+        desc: 'Refined daylight Carrara marble sculpture accompanied by delicate golden harmonic bars.',
+        arch: 'audio_stage', hero: 'knot', heroMat: 'carrara_marble', sec: 'ring_stack', secMat: 'gold24k', light: 'rose_marble_lux', look: 'fuji_eterna', cam: 'cinematic_arc',
+        bars: { layout: 'arc', count: 20, radius: 2.9, heightScale: 0.78, rainbow: false }, audio: { bpm: 76, pattern: 'ambient' },
+        titleObj: { kicker: 'CHAMBER RECORDING', headline: 'ADAGIO IN G', subtitle: 'Classical Piano & Strings', bgStyle: 'none', fontStyle: 'serif', textColor: '#1f2937', accentColor: '#b45309' },
+        particles: { color: '#fde68a', mode: 'drift', count: 85 } },
+      { id: 'edm_mainstage_lasers', title: 'EDM Festival Mainstage', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#180830', '#f43f8e'],
+        desc: 'Colossal festival laser beams, rainbow 360° equalizer & bass-reactive beat camera punch.',
+        arch: 'audio_stage', hero: 'diamond', heroMat: 'aurora_chrome', sec: 'arch', secMat: 'neon_pink', light: 'concert_beams', look: 'cyberpunk', cam: 'low_hero',
+        bars: { layout: 'ring', count: 32, radius: 2.95, heightScale: 1.4, rainbow: true }, audio: { bpm: 130, pattern: 'four_on_floor' },
+        titleObj: { kicker: 'MAINSTAGE LIVE · 130 BPM', headline: 'ELECTRIC SKY', subtitle: 'Festival Visuals · 60fps Export', bgStyle: 'neon_frame', accentColor: '#f43f8e' },
+        particles: { color: '#f472b6', mode: 'rise', count: 190 } },
+      { id: 'synthpop_neon_heart', title: 'Synthpop Pastel Stage', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#280e38', '#f472b6'],
+        desc: 'Dreamy pastel vaporwave equalizer wall behind a spinning pink-pearl Mobius ribbon.',
+        arch: 'audio_stage', hero: 'wave_ribbon', heroMat: 'vapor_pearl', sec: 'torus', secMat: 'neon_pink', light: 'synth_sun_rig', look: 'pastel_vapor', cam: 'reveal',
+        bars: { layout: 'line', count: 24, radius: 3.0, heightScale: 1.1, rainbow: true }, audio: { bpm: 116, pattern: 'synthwave' },
+        titleObj: { kicker: 'SYNTHPOP SINGLE · 116 BPM', headline: 'STARLIGHT', subtitle: 'Dreamy Pastel Audio Visualizer', bgStyle: 'glass', accentColor: '#f472b6' },
+        particles: { color: '#fbcfe8', mode: 'drift', count: 150 } },
+      { id: 'metal_forge_amp', title: 'Heavy Metal Forge Stage', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#260a06', '#f97316'],
+        desc: 'Blazing magma forge embers, forged Damascus star & aggressive crimson bass bars.',
+        arch: 'audio_stage', hero: 'star', heroMat: 'damascus', sec: 'arch', secMat: 'laser_crimson', light: 'volcanic_forge', look: 'oled_punch', cam: 'dolly_zoom',
+        bars: { layout: 'line', count: 24, radius: 3.0, heightScale: 1.4, rainbow: false }, audio: { bpm: 148, pattern: 'trap' },
+        titleObj: { kicker: 'HEAVY RIFF · 148 BPM', headline: 'IRON FORGE', subtitle: 'Molten Embers · Bass Reactor', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f97316' },
+        particles: { color: '#fb923c', mode: 'rise', count: 190 } },
+      { id: 'afrobeat_solar_pulse', title: 'Afrobeat Solar Groove', category: 'Music & Audio', aspect: '16:9', dur: 8, colors: ['#261606', '#fbbf24'],
+        desc: 'Radiant golden sunset equalizer ring pulsing to warm 108 BPM percussive grooves.',
+        arch: 'audio_stage', hero: 'crown', heroMat: 'solar_flare', sec: 'torus', secMat: 'gold24k', light: 'golden_hour', look: 'solar_overdrive', cam: 'orbit',
+        bars: { layout: 'ring', count: 24, radius: 2.75, heightScale: 1.18, rainbow: false }, audio: { bpm: 108, pattern: 'pulse' },
+        titleObj: { kicker: 'SUMMER GROOVE · 108 BPM', headline: 'SOLAR RHYTHM', subtitle: 'Warm Gold Audio-Reactive Ring', bgStyle: 'glass', accentColor: '#fbbf24' },
+        particles: { color: '#fde047', mode: 'vortex', count: 160 } },
+      { id: 'ambient_cosmos_drift', title: 'Deep Space Ambient Drift', category: 'Music & Audio', aspect: '16:9', dur: 10, colors: ['#05081a', '#818cf8'],
+        desc: 'Weightless cosmic starfield visualizer with slow-breathing amethyst orb & subtle arc.',
+        arch: 'audio_stage', hero: 'sphere', heroMat: 'amethyst', sec: 'ring_stack', secMat: 'aurora_chrome', light: 'cosmic_starfield', look: 'dreamy_glow', cam: 'cinematic_arc',
+        bars: { layout: 'arc', count: 24, radius: 3.1, heightScale: 0.82, rainbow: false }, audio: { bpm: 72, pattern: 'ambient' },
+        titleObj: { kicker: 'DEEP FOCUS · 72 BPM', headline: 'COSMIC DRIFT', subtitle: 'Starfield Ambient Soundscape', bgStyle: 'none', accentColor: '#818cf8' },
+        particles: { color: '#a5b4fc', mode: 'drift', count: 170 } },
+
+      // --- 6. SCI-FI & WORLDS (+10) ---
+      { id: 'cyber_subway_tunnel', title: 'Cyberpunk Hyperloop Tunnel', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 8, colors: ['#120829', '#22d3ee'],
+        desc: 'Endless corridor of neon cyan transit arches rushing toward a glowing plasma beacon.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'neon_cyan', sec: 'sphere', secMat: 'neon_pink', light: 'tokyo_rain_rig', look: 'cyberpunk', cam: 'flyover',
+        titleObj: { kicker: 'MAGLEV LINE 07', headline: 'HYPERLOOP', subtitle: '900 KM/H Subterranean Transit', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#38bdf8', mode: 'vortex', count: 180 } },
+      { id: 'jupiter_gas_rings', title: 'Ringed Gas Giant Orbit', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 10, colors: ['#1f130c', '#fb923c'],
+        desc: 'Warm banded copper-terracotta gas giant encircled by golden planetary rings & moons.',
+        arch: 'cosmic_world', hero: 'sphere', heroMat: 'copper', sec: 'torus', secMat: 'rosegold', light: 'cosmic_starfield', look: 'anamorphic_gold', cam: 'orbit',
+        titleObj: { kicker: 'KEPLER-442 SYSTEM', headline: 'GAS GIANT', subtitle: 'Orbital Mechanics · Deep Starfield', bgStyle: 'none', accentColor: '#fb923c' },
+        particles: { color: '#fed7aa', mode: 'drift', count: 160 } },
+      { id: 'crystal_cavern_glow', title: 'Amethyst Crystal Cavern', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#15082e', '#c084fc'],
+        desc: 'Subterranean cluster of faceted amethyst spires glowing over liquid mirror pools.',
+        arch: 'mograph_matrix', hero: 'diamond', heroMat: 'amethyst', sec: 'octahedron', secMat: 'aurora_chrome', light: 'velvet_violet', look: 'dreamy_glow', cam: 'low_hero',
+        cloner: { mode: 'radial', count: 9, spacing: 1.0, radius: 2.25, rotStep: 40, scaleDecay: 0, waveAmp: 0.16, waveSpeed: 1.2 },
+        heroScale: [0.62, 1.35, 0.62], titleObj: { kicker: 'GEODE SANCTUARY', headline: 'AMETHYST CAVE', subtitle: 'Voronoi Crystal · Planar Mirror', bgStyle: 'none', fontStyle: 'serif', accentColor: '#c084fc' },
+        particles: { color: '#e879f9', mode: 'rise', count: 170 } },
+      { id: 'mars_terraforming_dome', title: 'Mars Bio-Dome Colony', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#291108', '#34d399'],
+        desc: 'Glass geodesic colony dome glowing emerald atop a sunlit Martian mountain wave ridge.',
+        arch: 'terrain_vista', hero: 'sphere', heroMat: 'glass', sec: 'sphere', secMat: 'solar_flare', light: 'desert_dune', look: 'teal_orange', cam: 'flyover',
+        titleObj: { kicker: 'SOL 1,420 · ARCADIA', headline: 'MARS COLONY', subtitle: 'Terraforming Bio-Dome Project', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#34d399' },
+        particles: { color: '#fdba74', mode: 'drift', count: 150 } },
+      { id: 'hologram_star_map', title: 'Galactic Hologram Star Map', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#061326', '#38bdf8'],
+        desc: 'Spinning holographic planetary map with wireframe rings & glowing orbiting star beacons.',
+        arch: 'cosmic_world', hero: 'icosahedron', heroMat: 'hologram', sec: 'torus', secMat: 'wire_blueprint', light: 'blueprint_tech', look: 'blueprint_outline', cam: 'orbit',
+        titleObj: { kicker: 'NAVIGATION DECK // 3D', headline: 'STAR CHART', subtitle: '400 Billion Systems Mapped', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#38bdf8' },
+        particles: { color: '#7dd3fc', mode: 'vortex', count: 180 } },
+      { id: 'quantum_realm_tunnel', title: 'Subatomic Quantum Realm', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 8, colors: ['#12062b', '#22d3ee'],
+        desc: 'Iridescent quantum torus tunnel pulsing with plasma energy & surreal bokeh depth.',
+        arch: 'portal_corridor', hero: 'torus', heroMat: 'aurora_chrome', sec: 'icosahedron', secMat: 'quantum_flux', light: 'nebula_cosmos', look: 'shallow_bokeh', cam: 'flyover',
+        titleObj: { kicker: 'PLANCK SCALE // 10⁻³⁵M', headline: 'QUANTUM REALM', subtitle: 'Subatomic Tunnel · Nebula Sky', bgStyle: 'none', fontStyle: 'mono', accentColor: '#22d3ee' },
+        particles: { color: '#c084fc', mode: 'vortex', count: 190 } },
+      { id: 'sunken_atlantis_arch', title: 'Sunken Atlantis Temple', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#042130', '#2dd4bf'],
+        desc: 'Submerged ancient marble portal corridor lit by animated ocean caustics & emerald relic.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'carrara_marble', sec: 'diamond', secMat: 'emerald', light: 'underwater_caustics', look: 'arctic_cinema', cam: 'flyover',
+        titleObj: { kicker: 'LOST CIVILIZATION', headline: 'ATLANTIS', subtitle: 'Animated Underwater Caustics', bgStyle: 'none', fontStyle: 'serif', accentColor: '#2dd4bf' },
+        particles: { color: '#5eead4', mode: 'rise', count: 170 } },
+      { id: 'neon_rain_rooftop', title: 'Blade Runner Rooftop Spire', category: 'Sci-Fi & Worlds', aspect: '21:9', dur: 9, colors: ['#1d1108', '#f59e0b'],
+        desc: '21:9 rain-drenched dystopian amber monolith with towering glowing beacon & film haze.',
+        arch: 'sculpt_mirror', hero: 'pyramid', heroMat: 'hex_armor', sec: 'ring_stack', secMat: 'amber_glow', light: 'bladerunner_amber', look: 'bladerunner_2049', cam: 'low_hero',
+        heroScale: [1.15, 1.9, 1.15], titleObj: { kicker: 'LOS ANGELES // 2049', headline: 'OFF-WORLD', subtitle: 'Amber Atmospheric Rain · 21:9', bgStyle: 'none', accentColor: '#f59e0b' },
+        particles: { color: '#fbbf24', mode: 'rain', count: 190 } },
+      { id: 'frozen_europa_moon', title: 'Europa Icy Exoplanet', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 10, colors: ['#081d30', '#bae6fd'],
+        desc: 'Crystalline sapphire-ice moon orbiting inside glacial rings against a crisp starfield.',
+        arch: 'cosmic_world', hero: 'sphere', heroMat: 'sapphire_ice', sec: 'torus', secMat: 'platinum', light: 'cosmic_starfield', look: 'arctic_cinema', cam: 'cinematic_arc',
+        titleObj: { kicker: 'JOVIAN MOON // EUROPA', headline: 'ICE OCEAN', subtitle: 'Subsurface Sea · Starfield Sky', bgStyle: 'glass', fontStyle: 'mono', accentColor: '#7dd3fc' },
+        particles: { color: '#e0f2fe', mode: 'drift', count: 160 } },
+      { id: 'nebula_pulsar_beacon', title: 'Violet Nebula Pulsar Star', category: 'Sci-Fi & Worlds', aspect: '16:9', dur: 9, colors: ['#140829', '#e879f9'],
+        desc: 'Rapidly spinning neutron star with luminous volumetric rays inside a cosmic violet nebula.',
+        arch: 'cosmic_world', hero: 'octahedron', heroMat: 'plasma_core', sec: 'torus', secMat: 'uv_pulse', light: 'nebula_cosmos', look: 'volumetric_rays', cam: 'orbit',
+        titleObj: { kicker: 'PSR B1919+21 // PULSAR', headline: 'NEUTRON BEAM', subtitle: 'Cosmic Nebula · Volumetric Rays', bgStyle: 'none', fontStyle: 'mono', accentColor: '#e879f9' },
+        particles: { color: '#f0abfc', mode: 'vortex', count: 190 } },
+
+      // --- 7. GAMING & STREAMS (+8) ---
+      { id: 'speedrun_world_record', title: 'Speedrun World Record PB', category: 'Gaming & Streams', aspect: '16:9', dur: 7, colors: ['#071e1a', '#22c55e'],
+        desc: 'Gold-split world-record celebration stage with spinning emerald prism & laser flares.',
+        arch: 'podium_trophy', hero: 'diamond', heroMat: 'electric_lime', sec: 'star', secMat: 'gold24k', light: 'matrix_green', look: 'tech_punch', cam: 'whip_pan',
+        titleObj: { kicker: 'ANY% WORLD RECORD · -14.2s', headline: 'NEW WR 18:42', subtitle: 'Gold Split · Verified Run', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#22c55e' },
+        particles: { color: '#4ade80', mode: 'rise', count: 170 } },
+      { id: 'rpg_quest_complete', title: 'RPG Quest Complete Banner', category: 'Gaming & Streams', aspect: '16:9', dur: 7, colors: ['#1f140a', '#eab308'],
+        desc: 'Heroic golden emblem with rotating runic rings & radiant fantasy god-ray triumph.',
+        arch: 'podium_trophy', hero: 'star', heroMat: 'gold24k', sec: 'ring_stack', secMat: 'bronze', light: 'luxury_gold', look: 'volumetric_rays', cam: 'hero_zoom',
+        titleObj: { kicker: '+50,000 XP EARNED', headline: 'QUEST COMPLETE', subtitle: 'New Legendary Chapter Unlocked', bgStyle: 'glass', fontStyle: 'serif', accentColor: '#eab308' },
+        particles: { color: '#fde047', mode: 'rise', count: 160 } },
+      { id: 'battle_pass_tier100', title: 'Battle Pass Tier 100 Unlock', category: 'Gaming & Streams', aspect: '16:9', dur: 7, colors: ['#140929', '#a855f7'],
+        desc: 'Mythic oil-slick iridescent crown rotating on a mirror showcase pedestal for loot reveals.',
+        arch: 'podium_trophy', hero: 'crown', heroMat: 'oil_slick', sec: 'diamond', secMat: 'uv_pulse', light: 'velvet_violet', look: 'anamorphic', cam: 'orbit',
+        titleObj: { kicker: 'SEASON 09 · MAX TIER', headline: 'TIER 100 UNLOCK', subtitle: 'Mythic Iridescent Skin Equipped', bgStyle: 'gradient_brand', accentColor: '#a855f7' },
+        particles: { color: '#c084fc', mode: 'vortex', count: 180 } },
+      { id: 'streamer_raid_alert', title: 'Incoming Stream Raid Alert', category: 'Gaming & Streams', aspect: '16:9', dur: 6, colors: ['#240718', '#ec4899'],
+        desc: 'High-voltage neon alert stage with glitch RGB bursts, spinning star & bold welcome banner.',
+        arch: 'brand_ident', hero: 'star', heroMat: 'neon_pink', sec: 'torus', secMat: 'neon_cyan', light: 'acid_cyber', look: 'cyber_glitch', cam: 'whip_pan',
+        titleObj: { kicker: 'INCOMING RAID · WELCOME!', headline: 'PARTY OF 500+', subtitle: 'Drop Your Hype Emotes In Chat', bgStyle: 'neon_frame', accentColor: '#ec4899' },
+        particles: { color: '#38bdf8', mode: 'vortex', count: 180 } },
+      { id: 'lan_arena_walkout', title: 'LAN Esports Arena Walkout', category: 'Gaming & Streams', aspect: '16:9', dur: 8, colors: ['#0a1228', '#38bdf8'],
+        desc: 'Dramatic corridor of illuminated arena arches with sweeping concert spotbeams & mirror floor.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'neon_cyan', sec: 'crown', secMat: 'gold24k', light: 'concert_beams', look: 'anamorphic', cam: 'flyover',
+        titleObj: { kicker: 'GRAND FINALS WALKOUT', headline: 'TEAM ALPHA', subtitle: 'Live Arena Stage · Seoul 2026', bgStyle: 'gradient_brand', accentColor: '#38bdf8' },
+        particles: { color: '#7dd3fc', mode: 'rise', count: 180 } },
+      { id: 'retro_pixel_vapor', title: 'Retro Synth Gaming Loop', category: 'Gaming & Streams', aspect: '16:9', dur: 9, colors: ['#260a38', '#f472b6'],
+        desc: '80s synthwave sliced sun sky with VHS scanlines & floating iridescent crystal controller.',
+        arch: 'sculpt_mirror', hero: 'octahedron', heroMat: 'vapor_pearl', sec: 'arch', secMat: 'neon_pink', light: 'synth_sun_rig', look: 'vhs_tape', cam: 'orbit',
+        titleObj: { kicker: 'RETRO GAMING NIGHT', headline: 'PRESS START', subtitle: '16-Bit Nostalgia · VHS Shader', bgStyle: 'neon_frame', fontStyle: 'mono', accentColor: '#f472b6' },
+        particles: { color: '#f9a8d4', mode: 'rise', count: 150 } },
+      { id: 'cyber_clan_emblem', title: 'Esports Clan 3D Emblem', category: 'Gaming & Streams', aspect: '1:1', dur: 7, colors: ['#18080c', '#ef4444'],
+        desc: '1:1 square team avatar & banner featuring a carbon-and-crimson spinning crest on dark mirror.',
+        arch: 'brand_ident', hero: 'octahedron', heroMat: 'carbon', sec: 'ring_stack', secMat: 'laser_crimson', light: 'esports_fire', look: 'oled_punch', cam: 'orbit',
+        titleObj: { kicker: 'PRO ROSTER · 2026', headline: 'RED VORTEX', subtitle: 'Square 1:1 Esports Emblem', bgStyle: 'none', accentColor: '#ef4444' },
+        particles: { color: '#f87171', mode: 'vortex', count: 140 } },
+      { id: 'cozy_lofi_starting', title: 'Cozy Sunset Stream Starting', category: 'Gaming & Streams', aspect: '16:9', dur: 10, colors: ['#29151e', '#fb923c'],
+        desc: 'Relaxing peach-sunset starting screen with floating pearl ribbon & gentle golden dust.',
+        arch: 'sculpt_mirror', hero: 'wave_ribbon', heroMat: 'pearl_opal', sec: 'sphere', secMat: 'rosegold', light: 'golden_hour', look: 'dreamy_glow', cam: 'cinematic_arc',
+        titleObj: { kicker: 'STARTING IN 5 MINUTES', headline: 'COZY STREAM', subtitle: 'Make Some Tea · Chat Is Open', bgStyle: 'glass', accentColor: '#fb923c' },
+        particles: { color: '#fed7aa', mode: 'drift', count: 130 } },
+
+      // --- 8. LUXURY & ARCHITECTURE (+4) ---
+      { id: 'swiss_emerald_bezel', title: 'Emerald Horology Bezel', category: 'Luxury & Architecture', aspect: '16:9', dur: 8, colors: ['#061d14', '#10b981'],
+        desc: 'Deep emerald sunburst bezel & 24K gold mechanical gear train under macro studio lighting.',
+        arch: 'clockwork_rig', hero: 'gear', heroMat: 'gold24k', sec: 'ring_stack', secMat: 'emerald', light: 'watch_macro_rig', look: 'macro_product', cam: 'macro_sweep',
+        titleObj: { kicker: 'SWISS MADE · CHRONOMETER', headline: 'EMERALD CALIBRE', subtitle: '18K Yellow Gold · Sapphire Crystal', bgStyle: 'none', fontStyle: 'serif', accentColor: '#34d399' },
+        particles: { color: '#6ee7b7', mode: 'drift', count: 95 } },
+      { id: 'tokyo_zen_pavilion', title: 'Tokyo Zen Stone Pavilion', category: 'Luxury & Architecture', aspect: '16:9', dur: 9, colors: ['#222422', '#d6bc98'],
+        desc: 'Serene sage-concrete & terracotta zen sanctuary bathed in peaceful courtyard daylight.',
+        arch: 'luxury_vitrine', hero: 'sphere', heroMat: 'terracotta', sec: 'arch', secMat: 'sage_concrete', light: 'daylight_courtyard', look: 'fuji_eterna', cam: 'side_track',
+        titleObj: { kicker: 'KYOTO PAVILION', headline: 'WABI-SABI', subtitle: 'Stone, Light & Stillness', bgStyle: 'none', fontStyle: 'serif', textColor: '#1c1917', accentColor: '#b45309' },
+        particles: { color: '#fde68a', mode: 'drift', count: 75 } },
+      { id: 'art_deco_gold_arch', title: 'Art Deco Gatsby Archway', category: 'Luxury & Architecture', aspect: '16:9', dur: 8, colors: ['#1a1408', '#f5b942'],
+        desc: 'Opulent 1920s Art Deco golden archway corridor over mirror black-marble floor.',
+        arch: 'portal_corridor', hero: 'arch', heroMat: 'gold24k', sec: 'diamond', secMat: 'pearl_opal', light: 'luxury_gold', look: 'luxury_24k', cam: 'flyover',
+        titleObj: { kicker: 'GRAND BALLROOM · 1926', headline: 'GILDED DECO', subtitle: '24K Gold Arches · Mirror Obsidian', bgStyle: 'none', fontStyle: 'serif', accentColor: '#f5b942' },
+        particles: { color: '#fde047', mode: 'drift', count: 130 } },
+      { id: 'obsidian_gallery_monolith', title: 'Modernist Gallery Monolith', category: 'Luxury & Architecture', aspect: '16:9', dur: 9, colors: ['#121318', '#e2e8f0'],
+        desc: 'Minimalist museum hall displaying a twisted black-marble sculpture with skylight reflections.',
+        arch: 'luxury_vitrine', hero: 'box', heroMat: 'nero_marble', sec: 'ring_stack', secMat: 'platinum', light: 'warehouse_loft', look: 'editorial_clean', cam: 'cinematic_arc',
+        heroScale: [0.9, 1.65, 0.9], titleObj: { kicker: 'CONTEMPORARY MUSEUM', headline: 'MONOLITH IV', subtitle: 'Nero Marquina · Platinum Halo', bgStyle: 'none', fontStyle: 'serif', accentColor: '#e2e8f0' },
+        particles: { color: '#e2e8f0', mode: 'drift', count: 80 } },
+
+      // --- 9. SOCIAL SHORTS & REELS (+2) ---
+      { id: 'shorts_before_after_fx', title: 'Before / After VFX Short (9:16)', category: 'Social Shorts & Reels', aspect: '9:16', dur: 7, colors: ['#0c1224', '#22d3ee'],
+        desc: 'Vertical 9:16 iridescent sculpture designed to pair with Split FX wipe for VFX Reels.',
+        arch: 'sculpt_mirror', hero: 'wave_ribbon', heroMat: 'aurora_chrome', sec: 'diamond', secMat: 'oil_slick', light: 'mirror_dark', look: 'anamorphic', cam: 'vertical_tilt',
+        titleObj: { kicker: 'PRESS B FOR SPLIT WIPE', headline: 'RAW VS FINAL', subtitle: 'Real-Time WebGL2 Post-FX Pipeline', bgStyle: 'pill_badge', accentColor: '#22d3ee' },
+        particles: { color: '#7dd3fc', mode: 'vortex', count: 140 } },
+      { id: 'shorts_top5_countdown', title: 'Top 5 Countdown Short (9:16)', category: 'Social Shorts & Reels', aspect: '9:16', dur: 7, colors: ['#1c0d26', '#f59e0b'],
+        desc: 'Bold 9:16 vertical countdown podium with spinning 24K star & punchy hook badge.',
+        arch: 'podium_trophy', hero: 'star', heroMat: 'gold24k', sec: 'torus', secMat: 'neon_pink', light: 'cyber_neon', look: 'tech_punch', cam: 'vertical_tilt',
+        titleObj: { kicker: 'COUNTDOWN · NUMBER ONE', headline: 'TOP 5 TOOLS', subtitle: 'Save This List For Later', bgStyle: 'gradient_brand', accentColor: '#f59e0b' },
+        particles: { color: '#fde047', mode: 'rise', count: 150 } },
+
+      // --- 10. CHROMA OVERLAYS (+2) ---
+      { id: 'chroma_social_handles', title: 'Chroma Social Follow Bar', category: 'Chroma Overlays', aspect: '16:9', dur: 6, colors: ['#00b140', '#ec4899'],
+        desc: 'Clean Chroma Green social handle lower-third with spinning neon prism icon.',
+        arch: 'chroma_pack', hero: 'diamond', heroMat: 'neon_pink', light: 'chroma_key', look: 'neutral', cam: 'static_chroma',
+        titleObj: { kicker: 'FOLLOW ON ALL PLATFORMS', headline: '@STAGE3DSTUDIO', subtitle: 'YouTube · Instagram · X · TikTok', bgStyle: 'lower_third', accentColor: '#ec4899' } },
+      { id: 'chroma_live_badge', title: 'Chroma Blue LIVE Badge', category: 'Chroma Overlays', aspect: '16:9', dur: 5, colors: ['#0047bb', '#ef4444'],
+        desc: 'Broadcast-ready pulsing red LIVE pill badge + spinning sphere on pure Chroma Key Blue.',
+        arch: 'chroma_pack', hero: 'sphere', heroMat: 'candy_red', light: 'chroma_blue_key', look: 'neutral', cam: 'static_chroma',
+        titleObj: { kicker: 'BROADCAST FEED · 4K60', headline: '● LIVE NOW', subtitle: 'Key Out Blue Background Instantly', bgStyle: 'pill_badge', accentColor: '#ef4444' } }
+    ];
+
+    const EXTENDED_TEMPLATE_MAP = new Map();
+    for (const spec of [...EXTENDED_TEMPLATE_SPECS, ...EXTENDED_TEMPLATE_SPECS_V2]) {
+      EXTENDED_TEMPLATE_MAP.set(spec.id, spec);
+      TEMPLATE_CATALOG.push({
+        id: spec.id,
+        title: spec.title,
+        category: spec.category,
+        aspect: spec.aspect,
+        dur: spec.dur,
+        colors: spec.colors,
+        desc: spec.desc
+      });
+    }
+
+    function matPresetCfg(id, ov = {}) {
+      const m = MATERIAL_PRESETS.find(x => x.id === id);
+      if (!m) return { ...ov };
+      return {
+        color: m.color, metallic: m.metallic, roughness: m.roughness,
+        clearcoat: m.clearcoat ?? 0, clearcoatRough: m.clearcoatRough ?? 0.1,
+        iridescence: m.iridescence ?? 0, fresnelGlow: m.fresnelGlow ?? 0,
+        fresnelColor: m.fresnelColor || '#38bdf8', wireOverlay: m.wireOverlay ?? 0,
+        emissive: m.emissive || '#000000', emissiveStrength: m.emissiveStrength ?? 0,
+        opacity: m.opacity ?? 1, pattern: m.pattern ?? 0,
+        ...ov
+      };
+    }
+
+    function composeExtendedTemplate(spec) {
+      const dur = spec.dur || 8;
+      const isVert = spec.aspect === '9:16' || spec.aspect === '4:5';
+      const isChroma = spec.arch === 'chroma_pack';
+      const lp = LIGHTING_PRESETS.find(x => x.id === spec.light);
+      const lk = LOOK_PRESETS.find(x => x.id === spec.look);
+
+      const lighting = defaultLighting({
+        ...(lp ? lp.cfg : {}),
+        ...(spec.lightOv || {})
+      });
+      const post = isChroma
+        ? defaultPost({ bloom: 0.0, anamorphic: 0.0, godRays: 0.0, dofStrength: 0.0, vignette: 0.0, grain: 0.0, chromatic: 0.0, exposure: 1.0, contrast: 1.0, saturation: 1.0, grade: 0 })
+        : defaultPost({
+            ...(lk ? lk.cfg : {}),
+            ...(spec.aspect === '21:9' ? { letterbox: 0.0 } : {}),
+            grain: Math.min(0.035, (lk?.cfg?.grain ?? 0.025)),
+            ...(spec.lookOv || {})
+          });
+      const audio = defaultAudio(spec.audio || { bpm: 118, pattern: 'pulse' });
+
+      const tY = spec.arch === 'sculpt_mirror' ? 0.02 : (spec.arch === 'data_bars' ? 0.65 : 0.25);
+      const baseDist = (spec.arch === 'mograph_matrix' ? 6.8 : spec.arch === 'audio_stage' ? 7.2 : spec.arch === 'portal_corridor' ? 6.6 : spec.arch === 'terrain_vista' ? 7.8 : spec.arch === 'cosmic_world' ? 7.0 : 5.9) * (isVert ? 1.24 : 1.0);
+      const t0 = [0, tY, 0];
+      const mid = dur * 0.5;
+      const camRigs = {
+        orbit: {
+          autoOrbit: 10, shake: 0.03,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -26, pitch: 14, dist: baseDist * 1.06, target: t0, fov: 38, roll: 0, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 18, pitch: 10, dist: baseDist * 0.92, target: t0, fov: 36, roll: 0.8, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 62, pitch: 15, dist: baseDist, target: t0, fov: 38, roll: 0, ease: 'smooth' }
+          ]
+        },
+        reveal: {
+          autoOrbit: 0, shake: 0.03,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -38, pitch: 20, dist: baseDist * 1.18, target: [0, tY - 0.1, 0], fov: 42, roll: -1.2, ease: 'expoOut' },
+            { id: 'ck2', t: dur * 0.48, yaw: 10, pitch: 11, dist: baseDist * 0.92, target: t0, fov: 37, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 36, pitch: 14, dist: baseDist * 0.98, target: t0, fov: 36, roll: 0.6, ease: 'smooth' }
+          ]
+        },
+        hero_zoom: {
+          autoOrbit: 0, shake: 0.025,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -16, pitch: 14, dist: baseDist * 1.22, target: t0, fov: 40, roll: 0, ease: 'expoOut' },
+            { id: 'ck2', t: mid, yaw: 4, pitch: 11, dist: baseDist * 0.88, target: t0, fov: 35, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 20, pitch: 12, dist: baseDist * 0.82, target: t0, fov: 34, roll: 0, ease: 'smooth' }
+          ]
+        },
+        whip_pan: {
+          autoOrbit: 0, shake: 0.05,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -78, pitch: 6, dist: baseDist * 1.2, target: t0, fov: 48, roll: -5, ease: 'expoOut' },
+            { id: 'ck2', t: Math.min(1.3, dur * 0.24), yaw: -4, pitch: 10, dist: baseDist * 0.94, target: t0, fov: 38, roll: 0.8, ease: 'expoOut' },
+            { id: 'ck3', t: dur, yaw: 20, pitch: 12, dist: baseDist * 0.88, target: t0, fov: 36, roll: 0, ease: 'smooth' }
+          ]
+        },
+        crane_up: {
+          autoOrbit: 0, shake: 0.03,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -22, pitch: -4, dist: baseDist * 1.05, target: [0, tY - 0.3, 0], fov: 42, roll: 0, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 6, pitch: 14, dist: baseDist * 0.96, target: [0, tY + 0.15, 0], fov: 38, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 28, pitch: 26, dist: baseDist * 1.08, target: [0, tY + 0.3, 0], fov: 36, roll: 0, ease: 'smooth' }
+          ]
+        },
+        low_hero: {
+          autoOrbit: 0, shake: 0.035,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -32, pitch: -2, dist: baseDist * 1.08, target: [0, tY + 0.15, 0], fov: 44, roll: -1.5, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 8, pitch: 6, dist: baseDist * 0.92, target: [0, tY + 0.2, 0], fov: 40, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 34, pitch: 10, dist: baseDist * 0.98, target: [0, tY + 0.2, 0], fov: 38, roll: 1.0, ease: 'smooth' }
+          ]
+        },
+        flyover: {
+          autoOrbit: 0, shake: 0.04,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -10, pitch: 12, dist: baseDist * 1.32, target: [0, tY + 0.2, 1.5], fov: 46, roll: -1.5, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 4, pitch: 8, dist: baseDist * 0.95, target: [0, tY + 0.15, -1.2], fov: 42, roll: 1.2, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 12, pitch: 10, dist: baseDist * 0.85, target: [0, tY + 0.2, -3.2], fov: 40, roll: 0, ease: 'smooth' }
+          ]
+        },
+        dolly_zoom: {
+          autoOrbit: 0, shake: 0.045,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -14, pitch: 10, dist: baseDist * 1.35, target: t0, fov: 28, roll: -1, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 4, pitch: 10, dist: baseDist * 0.82, target: t0, fov: 50, roll: 1, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 20, pitch: 12, dist: baseDist * 1.05, target: t0, fov: 38, roll: 0, ease: 'smooth' }
+          ]
+        },
+        macro_sweep: {
+          autoOrbit: 0, shake: 0.02,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -24, pitch: 10, dist: baseDist * 0.86, target: [-0.2, tY, 0], fov: 32, roll: 0, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 4, pitch: 14, dist: baseDist * 0.78, target: [0, tY + 0.06, 0], fov: 30, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 28, pitch: 12, dist: baseDist * 0.84, target: [0.2, tY, 0], fov: 31, roll: 0, ease: 'smooth' }
+          ]
+        },
+        vertical_tilt: {
+          autoOrbit: 0, shake: 0.04,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -18, pitch: -4, dist: baseDist * 1.12, target: [0, tY - 0.1, 0], fov: 44, roll: -2, ease: 'expoOut' },
+            { id: 'ck2', t: mid, yaw: 6, pitch: 10, dist: baseDist * 0.96, target: [0, tY + 0.15, 0], fov: 40, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 24, pitch: 14, dist: baseDist * 1.0, target: [0, tY + 0.2, 0], fov: 39, roll: 1.5, ease: 'smooth' }
+          ]
+        },
+        spiral_ascent: {
+          autoOrbit: 14, shake: 0.03,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -35, pitch: 6, dist: baseDist * 1.12, target: [0, tY - 0.1, 0], fov: 40, roll: -1.5, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 20, pitch: 18, dist: baseDist * 0.96, target: [0, tY + 0.15, 0], fov: 38, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 75, pitch: 26, dist: baseDist * 1.04, target: [0, tY + 0.25, 0], fov: 36, roll: 1.5, ease: 'smooth' }
+          ]
+        },
+        side_track: {
+          autoOrbit: 0, shake: 0.025,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -18, pitch: 14, dist: baseDist * 1.05, target: [-1.1, tY, 0], fov: 38, roll: 0, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 0, pitch: 12, dist: baseDist * 0.96, target: [0, tY + 0.08, 0], fov: 37, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 18, pitch: 14, dist: baseDist * 1.04, target: [1.1, tY, 0], fov: 38, roll: 0, ease: 'smooth' }
+          ]
+        },
+        cinematic_arc: {
+          autoOrbit: 0, shake: 0.03,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: -40, pitch: 16, dist: baseDist * 1.12, target: t0, fov: 40, roll: -1, ease: 'smooth' },
+            { id: 'ck2', t: mid, yaw: 0, pitch: 11, dist: baseDist * 0.92, target: t0, fov: 36, roll: 0, ease: 'smooth' },
+            { id: 'ck3', t: dur, yaw: 42, pitch: 15, dist: baseDist * 1.05, target: t0, fov: 38, roll: 1, ease: 'smooth' }
+          ]
+        },
+        static_chroma: {
+          autoOrbit: 0, shake: 0.0,
+          kfs: [
+            { id: 'ck1', t: 0, yaw: 0, pitch: 3, dist: 5.5, target: [0, 0.1, 0], fov: 36, roll: 0, ease: 'linear' }
+          ]
+        }
+      };
+      const cr = camRigs[spec.cam] || camRigs.reveal;
+      const firstKf = cr.kfs[0];
+      const camera = {
+        yaw: firstKf.yaw, pitch: firstKf.pitch, dist: firstKf.dist, target: [...firstKf.target],
+        fov: firstKf.fov, roll: firstKf.roll || 0, shake: cr.shake,
+        autoOrbit: cr.autoOrbit || 0,
+        beatPunch: spec.arch === 'audio_stage' ? 0.12 : 0,
+        keyframes: cr.kfs
+      };
+
+      const heroMat = matPresetCfg(spec.heroMat);
+      const secMat = matPresetCfg(spec.secMat || 'chrome');
+      const accentCol = spec.titleObj?.accentColor || spec.colors[1] || '#38bdf8';
+      const titleParams = {
+        kicker: spec.titleObj?.kicker || 'STAGE3D STUDIO',
+        headline: spec.titleObj?.headline || spec.title.toUpperCase(),
+        subtitle: spec.titleObj?.subtitle || 'Real-Time WebGL2 3D Production',
+        bgStyle: spec.titleObj?.bgStyle || 'glass',
+        fontStyle: spec.titleObj?.fontStyle || 'sans',
+        textColor: spec.titleObj?.textColor || '#f8fafc',
+        accentColor: accentCol,
+        width: isVert ? 2.55 : 3.3,
+        height: isVert ? 1.15 : 1.32
+      };
+
+      const objs = [];
+      const heroScale = spec.heroScale || [1, 1, 1];
+      const heroMotion = spec.motion || { mode: 'float', speed: 1.2, amp: 0.14 };
+      const heroDeform = spec.deform || {};
+
+      if (spec.arch === 'device_hero') {
+        const isMon = spec.hero === 'monitor';
+        const isLap = spec.hero === 'laptop';
+        objs.push(createDefaultObject(spec.hero, {
+          name: `Hero ${spec.hero.toUpperCase()}`,
+          pos: [isVert ? 0 : (isMon ? 0 : 0.72), isLap ? -0.25 : 0.24, 0.08],
+          rot: isMon ? [0, -8, 0] : [-4, -20, 3],
+          scale: isMon ? [1.05, 1.05, 1.05] : heroScale,
+          material: heroMat,
+          motion: heroMotion,
+          params: spec.screen || {}
+        }));
+        objs.push(createDefaultObject('title_card', {
+          name: 'Headline Callout',
+          pos: isVert ? [0, 1.75, -0.15] : (isMon ? [0, 1.62, -0.25] : [-1.45, 0.52, 0.25]),
+          rot: isVert || isMon ? [0, 0, 0] : [0, 14, 0],
+          motion: { mode: 'pop_in', speed: 1.25, amp: 0.12, delay: 0.25 },
+          params: titleParams
+        }));
+        if (spec.sec && spec.sec !== 'arch') {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Stage Accent Prop',
+            pos: isVert ? [0, -0.96, 0] : [isMon ? 0 : 0.72, -0.92, isMon ? -0.8 : -0.75],
+            rot: spec.sec === 'torus' ? [82, -10, 0] : [0, 24, 0],
+            scale: spec.sec === 'torus' ? [1.45, 1.45, 1.45] : [0.75, 0.75, 0.75],
+            material: secMat,
+            motion: { mode: 'spin', speed: 0.5, amp: 0.15, axis: 'y' }
+          }));
+        } else {
+          objs.push(createDefaultObject('arch', {
+            name: 'Framing Portal Arch', pos: [0, -0.45, -1.6], scale: [1.55, 1.45, 0.85], material: secMat
+          }));
+        }
+        objs.push(createDefaultObject('torus', {
+          name: 'Mirror Stage Ring', pos: [isVert || isMon ? 0 : 0.72, -0.96, 0], rot: [90, 0, 0], scale: [2.0, 2.0, 0.22],
+          material: { color: accentCol, metallic: 0.85, roughness: 0.15, emissive: accentCol, emissiveStrength: 0.85 }
+        }));
+      } else if (spec.arch === 'dual_showdown') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Left Contender', pos: [-1.45, 0.18, 0.2], rot: [-4, 24, 2], scale: heroScale,
+          material: heroMat, motion: { mode: 'float', speed: 1.3, amp: 0.12, phase: 0 }, params: spec.screen || {}
+        }));
+        objs.push(createDefaultObject(spec.sec || spec.hero, {
+          name: 'Right Contender', pos: [1.45, 0.18, 0.2], rot: [-4, -24, -2], scale: heroScale,
+          material: secMat, motion: { mode: 'float', speed: 1.3, amp: 0.12, phase: 180 }, params: spec.screen || {}
+        }));
+        objs.push(createDefaultObject('arch', {
+          name: 'Centerpiece Arch', pos: [0, -0.42, -1.35], scale: [1.55, 1.4, 0.8],
+          material: { color: accentCol, metallic: 0.75, roughness: 0.18, emissive: accentCol, emissiveStrength: 1.1 }
+        }));
+        objs.push(createDefaultObject('title_card', {
+          name: 'Comparison Banner', pos: [0, 1.72, -0.25],
+          motion: { mode: 'pop_in', speed: 1.3, amp: 0.12, delay: 0.2 }, params: titleParams
+        }));
+      } else if (spec.arch === 'mograph_matrix') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'MoGraph Cloner Array', pos: [0, 0.25, 0], scale: heroScale,
+          material: heroMat, cloner: spec.cloner || { mode: 'grid', count: 16, spacing: 1.1, radius: 2.2, rotStep: 12, scaleDecay: 0, waveAmp: 0.28, waveSpeed: 1.8 },
+          deform: heroDeform, motion: spec.motion || { mode: 'none', speed: 1.0, amp: 0.15 }
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Kinetic Accent Halo', pos: [0, 0.25, -0.9], rot: [12, 0, 0], scale: [1.85, 1.85, 1.85],
+            material: secMat, motion: { mode: 'spin', speed: 0.4, amp: 0.15, axis: 'z' }
+          }));
+        }
+        objs.push(createDefaultObject('title_card', {
+          name: 'MoGraph Title', pos: [0, 2.02, -0.35],
+          motion: { mode: 'pop_in', speed: 1.2, amp: 0.1, delay: 0.25 }, params: titleParams
+        }));
+      } else if (spec.arch === 'sculpt_mirror') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Hero Sculpture', pos: [0, 0.16, 0], scale: heroScale,
+          material: heroMat, deform: heroDeform, motion: heroMotion
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Companion Core', pos: [0, 0.16, 0], scale: spec.sec === 'ring_stack' ? [1.28, 1.28, 1.28] : [0.44, 0.44, 0.44],
+            material: secMat, motion: { mode: 'spin', speed: -0.65, amp: 0.15, axis: 'xyz' }
+          }));
+        }
+        objs.push(createDefaultObject('torus', {
+          name: 'Mirror Stage Halo', pos: [0, -0.96, 0], rot: [90, 0, 0], scale: [2.2, 2.2, 0.22],
+          material: { color: accentCol, metallic: 0.88, roughness: 0.12, emissive: accentCol, emissiveStrength: 0.9 }
+        }));
+        objs.push(createDefaultObject('title_card', {
+          name: 'Sculpture Title', pos: [0, 1.62, -0.4], params: titleParams
+        }));
+      } else if (spec.arch === 'portal_corridor') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Corridor Portal Array', pos: [0, spec.hero === 'arch' ? -0.35 : 0.25, -0.5],
+          rot: spec.hero === 'torus' ? [0, 0, 0] : [0, 0, 0],
+          scale: spec.hero === 'arch' ? [1.48, 1.42, 0.82] : [1.75, 1.75, 1.75],
+          material: heroMat,
+          cloner: { mode: 'linear', count: 5, spacing: 2.0, radius: 2.0, rotStep: spec.hero === 'torus' ? 18 : 0, scaleDecay: 0.04, waveAmp: 0.12, waveSpeed: 1.5 }
+        }));
+        objs.push(createDefaultObject(spec.sec || 'diamond', {
+          name: 'Corridor Beacon Core', pos: [0, 0.35, -2.4], scale: [1.05, 1.05, 1.05],
+          material: secMat, motion: { mode: 'tumble', speed: 0.8, amp: 0.2 }
+        }));
+        objs.push(createDefaultObject('title_card', {
+          name: 'Corridor Title', pos: [0, 1.75, -0.8], params: titleParams
+        }));
+      } else if (spec.arch === 'clockwork_rig') {
+        objs.push(createDefaultObject('gear', {
+          name: 'Master Main Gear', pos: [0, 0.28, 0], scale: [1.35, 1.35, 1.35],
+          material: heroMat, motion: { mode: 'spin', speed: 0.55, amp: 0.2, axis: 'z' }
+        }));
+        objs.push(createDefaultObject('gear', {
+          name: 'Escapement Gear L', pos: [-1.42, -0.22, 0.22], scale: [0.85, 0.85, 0.85],
+          material: secMat, motion: { mode: 'spin', speed: -0.9, amp: 0.2, axis: 'z' }
+        }));
+        objs.push(createDefaultObject('gear', {
+          name: 'Balance Gear R', pos: [1.45, 0.58, -0.18], scale: [0.76, 0.76, 0.76],
+          material: secMat, motion: { mode: 'spin', speed: -1.05, amp: 0.2, axis: 'z' }
+        }));
+        objs.push(createDefaultObject(spec.sec === 'spring' ? 'spring' : 'ring_stack', {
+          name: 'Tourbillon Balance', pos: [0, 0.28, -0.85], scale: [0.95, 0.95, 0.95],
+          material: heroMat, motion: { mode: 'spin', speed: 0.4, amp: 0.15, axis: 'y' }
+        }));
+        objs.push(createDefaultObject('title_card', {
+          name: 'Horology Title', pos: [0, 1.78, -0.35], params: titleParams
+        }));
+      } else if (spec.arch === 'data_bars') {
+        const hs = spec.bars || [0.9, 1.4, 1.9, 2.5, 3.1];
+        const cols = spec.barColors || ['#38bdf8', '#22d3ee', '#14b8a6', '#a855f7', '#f97316'];
+        const stepX = isVert ? 0.68 : 0.95;
+        const startX = -((hs.length - 1) * stepX) * 0.5;
+        hs.forEach((h, idx) => {
+          const c = cols[idx % cols.length];
+          const isTop = idx === hs.length - 1;
+          objs.push(createDefaultObject('bar', {
+            name: `Data Pillar ${idx + 1}`,
+            pos: [startX + idx * stepX, -1.0 + h * 0.5, 0],
+            scale: [isVert ? 0.46 : 0.62, h, isVert ? 0.46 : 0.62],
+            material: { ...heroMat, color: c, emissive: c, emissiveStrength: isTop ? 0.65 : 0.22 },
+            motion: { mode: 'pop_in', speed: 1.35, amp: 0.1, delay: idx * 0.18 }
+          }));
+        });
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Trend Indicator', pos: [startX + (hs.length - 1) * stepX, -0.35 + hs[hs.length - 1], 0.25],
+            rot: spec.sec === 'arrow' ? [0, 0, 42] : [0, 0, 0], scale: [0.72, 0.72, 0.72],
+            material: secMat, motion: { mode: 'float', speed: 1.8, amp: 0.14 }
+          }));
+        }
+        objs.push(createDefaultObject('title_card', {
+          name: 'Data Headline', pos: [isVert ? 0 : -1.1, isVert ? 2.65 : 2.35, -0.25],
+          motion: { mode: 'pop_in', speed: 1.3, amp: 0.1, delay: 0.15 }, params: titleParams
+        }));
+      } else if (spec.arch === 'podium_trophy') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Championship Trophy', pos: [0, 0.52, 0], scale: [1.18, 1.18, 1.18],
+          material: heroMat, motion: { mode: 'spin', speed: 0.6, amp: 0.15, axis: 'y' }
+        }));
+        objs.push(createDefaultObject('cylinder', {
+          name: 'Center Winner Plinth', pos: [0, -0.62, 0], scale: [1.55, 0.62, 1.55],
+          material: matPresetCfg('nero_marble')
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Orbiting Crown Accents', pos: [0, 0.55, 0], scale: [0.42, 0.42, 0.42],
+            material: secMat,
+            cloner: { mode: 'radial', count: 6, spacing: 1.0, radius: 1.95, rotStep: 60, scaleDecay: 0, waveAmp: 0.22, waveSpeed: 2.0 }
+          }));
+        }
+        objs.push(createDefaultObject('title_card', {
+          name: 'Victory Headline', pos: [0, 1.98, -0.35],
+          motion: { mode: 'pop_in', speed: 1.35, amp: 0.12, delay: 0.2 }, params: titleParams
+        }));
+      } else if (spec.arch === 'audio_stage') {
+        const b = spec.bars || { layout: 'ring', count: 24, radius: 2.7, heightScale: 1.15, rainbow: false };
+        objs.push(createDefaultObject('audio_bars', {
+          name: 'Audio Equalizer Array', pos: [0, -0.92, 0],
+          material: { color: accentCol, emissive: accentCol, emissiveStrength: 1.15, metallic: 0.45, roughness: 0.22 },
+          params: b
+        }));
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Beat Core Reactor', pos: [0, 0.28, 0], scale: heroScale,
+          material: heroMat, deform: heroDeform, motion: { mode: 'beat', speed: 1.2, amp: 0.26 }
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Stage Frame', pos: [0, spec.sec === 'arch' ? -0.4 : 0.28, spec.sec === 'arch' ? -1.9 : 0],
+            scale: spec.sec === 'arch' ? [1.7, 1.55, 0.85] : [1.65, 1.65, 1.65],
+            material: secMat, motion: { mode: 'spin', speed: 0.45, amp: 0.15, axis: 'y' }
+          }));
+        }
+        objs.push(createDefaultObject('title_card', {
+          name: 'Track Title Card', pos: [0, isVert ? 2.15 : 1.95, -0.2],
+          motion: { mode: 'float', speed: 1.1, amp: 0.08 }, params: titleParams
+        }));
+      } else if (spec.arch === 'cosmic_world') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Primary Celestial Body', pos: [0, 0.22, 0], scale: [1.35, 1.35, 1.35],
+          material: heroMat, motion: { mode: 'spin', speed: 0.28, amp: 0.1, axis: 'y' }
+        }));
+        objs.push(createDefaultObject(spec.sec || 'torus', {
+          name: 'Primary Orbital Ring', pos: [0, 0.22, 0], rot: [72, 16, 0], scale: [2.35, 2.35, 0.45],
+          material: secMat, motion: { mode: 'spin', speed: 0.35, amp: 0.1, axis: 'z' }
+        }));
+        objs.push(createDefaultObject('sphere', {
+          name: 'Orbital Satellite Moons', pos: [0, 0.22, 0], scale: [0.22, 0.22, 0.22],
+          material: matPresetCfg('pearl_opal'),
+          cloner: { mode: 'radial', count: 5, spacing: 1.0, radius: 2.95, rotStep: 72, scaleDecay: 0.08, waveAmp: 0.26, waveSpeed: 1.2 }
+        }));
+        objs.push(createDefaultObject('title_card', {
+          name: 'Cosmic Title', pos: [0, 2.02, -0.45], params: titleParams
+        }));
+      } else if (spec.arch === 'terrain_vista') {
+        objs.push(createDefaultObject('terrain', {
+          name: 'Animated Horizon Terrain', pos: [0, -0.58, -2.2], scale: [1.22, 1.15, 1.4],
+          material: { color: spec.colors[0], metallic: 0.32, roughness: 0.48, pattern: 1 },
+          params: { waveAmp: 0.18, waveSpeed: 1.05 }
+        }));
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Landmark Monolith', pos: [0, 0.35, -2.5], scale: [1.15, 1.85, 1.15],
+          material: heroMat, motion: { mode: 'float', speed: 0.9, amp: 0.12 }
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Horizon Celestial Orb', pos: [0, 2.25, -8.8], scale: [2.25, 2.25, 2.25],
+            material: secMat, motion: { mode: 'pulse', speed: 0.7, amp: 0.06 }
+          }));
+        }
+        objs.push(createDefaultObject('title_card', {
+          name: 'Vista Title', pos: [0, 1.55, -1.6], params: titleParams
+        }));
+      } else if (spec.arch === 'brand_ident') {
+        objs.push(createDefaultObject('title_card', {
+          name: 'Hero Brand Title', pos: [0, 0.38, 0.45], scale: [1.08, 1.08, 1],
+          motion: { mode: 'pop_in', speed: 1.3, amp: 0.12, delay: 0.15 }, params: titleParams
+        }));
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Hero Emblem Backing', pos: [0, 0.35, -0.75], scale: [1.45, 1.45, 1.45],
+          material: heroMat, motion: { mode: 'spin', speed: 0.55, amp: 0.18, axis: 'y' }
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Kinetic Accent Ring', pos: [0, spec.sec === 'arch' ? -0.45 : 0.35, -1.45],
+            rot: spec.sec === 'torus' ? [12, 18, 0] : [0, 0, 0],
+            scale: spec.sec === 'arch' ? [1.65, 1.5, 0.85] : [1.95, 1.95, 1.95],
+            material: secMat, motion: { mode: 'spin', speed: -0.42, amp: 0.15, axis: 'z' }
+          }));
+        }
+      } else if (spec.arch === 'luxury_vitrine') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Atelier Hero Piece', pos: [0, 0.42, 0.08], scale: heroScale,
+          material: heroMat, motion: { mode: 'spin', speed: 0.42, amp: 0.12, axis: 'y' }
+        }));
+        objs.push(createDefaultObject('cylinder', {
+          name: 'Museum Marble Plinth', pos: [0, -0.74, 0.08], scale: [1.45, 0.46, 1.45],
+          material: matPresetCfg(spec.light === 'rose_marble_lux' ? 'carrara_marble' : 'nero_marble')
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Architectural Backdrop', pos: [0, spec.sec === 'arch' ? -0.35 : 0.42, spec.sec === 'arch' ? -1.45 : 0.08],
+            scale: spec.sec === 'arch' ? [1.55, 1.55, 0.72] : [0.46, 0.46, 0.46],
+            material: secMat, motion: spec.sec === 'arch' ? { mode: 'none', speed: 1, amp: 0 } : { mode: 'float', speed: 1.2, amp: 0.12 }
+          }));
+        }
+        objs.push(createDefaultObject('title_card', {
+          name: 'Atelier Title', pos: [0, 1.88, -0.35], params: titleParams
+        }));
+      } else if (spec.arch === 'chroma_pack') {
+        const isLower = titleParams.bgStyle === 'lower_third';
+        objs.push(createDefaultObject('title_card', {
+          name: 'Chroma Overlay Card', pos: [isLower ? -0.35 : 0.25, isLower ? -0.58 : 0.15, 0],
+          motion: { mode: isLower ? 'slide_in' : 'pop_in', speed: 1.45, amp: 0.32, delay: 0.15, axis: 'x' },
+          params: { ...titleParams, width: isLower ? 3.8 : 3.2, height: isLower ? 1.25 : 1.35 }
+        }));
+        objs.push(createDefaultObject(spec.hero || 'star', {
+          name: '3D Overlay Icon', pos: [isLower ? 1.85 : -1.65, isLower ? -0.55 : 0.18, 0.15],
+          scale: [0.68, 0.68, 0.68], material: heroMat,
+          motion: { mode: 'spin', speed: 0.9, amp: 0.15, axis: 'y' }
+        }));
+      } else if (spec.arch === 'cinema_trailer') {
+        objs.push(createDefaultObject('title_card', {
+          name: 'Trailer Title Card', pos: [0, 0.35, 0.55], scale: [1.14, 1.14, 1],
+          motion: { mode: 'pop_in', speed: 1.15, amp: 0.1, delay: 0.15 },
+          params: { ...titleParams, width: 3.7, height: 1.42 }
+        }));
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Hero Trailer Monolith', pos: [0, 0.25, -0.95], scale: heroScale.map(v => v * 1.38),
+          material: heroMat, deform: heroDeform, motion: { mode: 'spin', speed: 0.36, amp: 0.14, axis: 'y' }
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Trailer Framing Halo', pos: [0, spec.sec === 'arch' ? -0.42 : 0.25, -1.75],
+            rot: spec.sec === 'torus' ? [16, 0, 0] : [0, 0, 0],
+            scale: spec.sec === 'arch' ? [1.85, 1.65, 0.9] : [2.15, 2.15, 2.15],
+            material: secMat, motion: { mode: 'spin', speed: -0.28, amp: 0.12, axis: 'z' }
+          }));
+        }
+        objs.push(createDefaultObject('torus', {
+          name: 'Cinema Stage Horizon Ring', pos: [0, -0.96, -0.6], rot: [90, 0, 0], scale: [2.6, 2.6, 0.22],
+          material: { color: accentCol, metallic: 0.9, roughness: 0.12, emissive: accentCol, emissiveStrength: 0.95 }
+        }));
+      } else if (spec.arch === 'stage_showcase') {
+        objs.push(createDefaultObject(spec.hero, {
+          name: 'Centerpiece Hero', pos: [0, 0.38, 0], scale: heroScale.map(v => v * 1.12),
+          material: heroMat, deform: heroDeform, motion: { mode: 'float', speed: 1.25, amp: 0.14 }
+        }));
+        objs.push(createDefaultObject('cylinder', {
+          name: 'Center Hero Pedestal', pos: [0, -0.78, 0], scale: [1.55, 0.38, 1.55],
+          material: matPresetCfg('black_chrome')
+        }));
+        if (spec.sec) {
+          objs.push(createDefaultObject(spec.sec, {
+            name: 'Twin Orbiting Stage Props', pos: [0, 0.38, 0], scale: [0.58, 0.58, 0.58],
+            material: secMat,
+            cloner: { mode: 'radial', count: 4, spacing: 1.0, radius: 2.15, rotStep: 90, scaleDecay: 0, waveAmp: 0.2, waveSpeed: 1.6 }
+          }));
+        }
+        objs.push(createDefaultObject('title_card', {
+          name: 'Stage Showcase Title', pos: [0, 1.88, -0.35],
+          motion: { mode: 'pop_in', speed: 1.25, amp: 0.12, delay: 0.2 }, params: titleParams
+        }));
+      }
+
+      if (!isChroma) {
+        const pCfg = spec.particles || { color: accentCol, mode: 'drift', count: 130 };
+        objs.push(createDefaultObject('particles', {
+          name: 'Atmosphere Particles', pos: [0, 0.85, 0],
+          material: { emissive: pCfg.color || accentCol, emissiveStrength: 1.35 },
+          params: { count: pCfg.count || 130, spread: 9.0, size: 10, mode: pCfg.mode || 'drift' }
+        }));
+      }
+
+      return {
+        meta: { title: spec.title, aspect: spec.aspect || '16:9', duration: dur, fps: 30, loop: true },
+        camera,
+        lighting,
+        post,
+        audio,
+        objects: objs
+      };
+    }
+
     function defaultLighting(ov = {}) {
       return {
         backdrop: 'obsidian', skyStyle: 0, envStyle: 0,
@@ -4522,6 +6177,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
     function buildTemplate(key) {
       nextObjSeq = 1;
+
+      if (EXTENDED_TEMPLATE_MAP.has(key)) {
+        return composeExtendedTemplate(EXTENDED_TEMPLATE_MAP.get(key));
+      }
 
       if (key === 'ultrawide_desk') {
         return {
@@ -7343,6 +9002,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
     // Populate categorized quick template selector + searchable Template Gallery Modal
     let tplActiveCategory = 'All';
+    let tplActiveAspect = 'All';
     function populateTemplateSelect() {
       const sel = document.getElementById('template-select');
       if (!sel) return;
@@ -7366,10 +9026,23 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
     function renderTemplateGallery() {
       const chipsWrap = document.getElementById('tpl-category-chips');
+      const aspectWrap = document.getElementById('tpl-aspect-chips');
       const grid = document.getElementById('tpl-grid-body');
       const searchEl = document.getElementById('tpl-search');
       const countEl = document.getElementById('tpl-results-count');
       if (!chipsWrap || !grid) return;
+
+      if (aspectWrap) {
+        const aspects = ['All', '16:9', '9:16', '21:9', '1:1', '4:5'];
+        aspectWrap.innerHTML = '';
+        for (const asp of aspects) {
+          const b = document.createElement('button');
+          b.className = `preset-cat-pill ${tplActiveAspect === asp ? 'active' : ''}`;
+          b.textContent = asp === 'All' ? 'All Ratios' : asp;
+          b.addEventListener('click', () => { tplActiveAspect = asp; renderTemplateGallery(); });
+          aspectWrap.appendChild(b);
+        }
+      }
 
       const cats = ['All', ...new Set(TEMPLATE_CATALOG.map(t => t.category))];
       chipsWrap.innerHTML = '';
@@ -7385,12 +9058,17 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const q = (searchEl?.value || '').trim().toLowerCase();
       const filtered = TEMPLATE_CATALOG.filter(t => {
         if (tplActiveCategory !== 'All' && t.category !== tplActiveCategory) return false;
+        if (tplActiveAspect !== 'All' && t.aspect !== tplActiveAspect) return false;
         if (!q) return true;
         return (`${t.title} ${t.category} ${t.desc} ${t.aspect}`).toLowerCase().includes(q);
       });
       if (countEl) countEl.textContent = `${filtered.length} scene${filtered.length === 1 ? '' : 's'}`;
 
       grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] p-4">No scenes match the current filter. Try clearing the search or switching ratio.</div>`;
+        return;
+      }
       for (const t of filtered) {
         const card = document.createElement('button');
         card.className = `tpl-card ${t.id === activeTemplateId ? 'active' : ''}`;
@@ -8593,6 +10271,14 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     };
     document.getElementById('btn-open-templates').addEventListener('click', openTemplateGallery);
     document.getElementById('btn-close-templates').addEventListener('click', closeTemplateGallery);
+    document.getElementById('btn-random-template').addEventListener('click', () => {
+      const pool = TEMPLATE_CATALOG.filter(t => t.id !== activeTemplateId);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || TEMPLATE_CATALOG[0];
+      if (pick) {
+        loadTemplateById(pick.id);
+        closeTemplateGallery();
+      }
+    });
     document.getElementById('template-modal').addEventListener('click', (e) => {
       if (e.target.id === 'template-modal') closeTemplateGallery();
     });
