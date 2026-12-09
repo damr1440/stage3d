@@ -685,6 +685,79 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
   outline: 2px dashed var(--primary);
   outline-offset: -6px;
 }
+.cam-radar-canvas {
+  width: 100%;
+  height: 126px;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--primary) 10%, var(--content)), var(--content) 74%);
+  cursor: crosshair;
+  display: block;
+}
+.gs-preview-wrap {
+  position: relative;
+  border-radius: 0.55rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: repeating-conic-gradient(#1f2430 0% 25%, #151822 0% 50%) 50% / 16px 16px;
+}
+.gs-preview-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  cursor: crosshair;
+}
+.auto-key-active {
+  background: color-mix(in srgb, #ef4444 20%, var(--card)) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+@keyframes recPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+.rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ef4444;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.rec-dot.live {
+  animation: recPulse 1s ease-in-out infinite;
+}
+.live-rec-active {
+  background: #dc2626 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+.kf-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  background: var(--content);
+  font-size: 11px;
+}
+.kf-chip:hover { border-color: var(--primary); }
+.gs-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+@media (min-width: 820px) {
+  .gs-modal-grid { grid-template-columns: 1.12fr 1fr; }
+}
+.bg-\[var\(--success\)\]\/15 { background-color: color-mix(in srgb, var(--success) 15%, transparent); }
+.border-\[var\(--success\)\]\/60 { border-color: color-mix(in srgb, var(--success) 60%, transparent); }
+.border-\[var\(--success\)\]\/70 { border-color: color-mix(in srgb, var(--success) 70%, transparent); }
+.hover\:border-\[var\(--success\)\]:hover { border-color: var(--success); }
+.hover\:border-\[var\(--error\)\]:hover { border-color: var(--error); }
+.max-h-\[88vh\] { max-height: 88vh; }
 
   </style>
 </head>
@@ -704,7 +777,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         <h1 class="text-sm font-semibold tracking-tight text-[var(--foreground)] leading-none">Stage3D</h1>
       </div>
 
-      <!-- Template Picker & Preset Vault Triggers -->
+      <!-- Template Picker, Preset Vault & Green Screen Studio Triggers -->
       <div class="flex items-center gap-1">
         <button id="btn-open-templates" title="Browse All 240 Scene Templates (T)" class="px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] text-xs font-semibold flex items-center gap-1 transition-colors">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -715,6 +788,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span>Presets</span>
           <span id="preset-count-badge" class="tpl-meta-pill">174</span>
+        </button>
+        <button id="btn-open-greenscreen" title="Real-Time Green Screen Capture Rig & Footage Background Remover (V)" class="px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--success)]/70 hover:border-[var(--success)] text-[var(--foreground)] text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap">
+          <span id="gs-status-dot" class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
+          <span>Green Screen</span>
         </button>
         <select id="template-select" aria-label="Quick Scene Template" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-1.5 py-1 text-xs font-medium focus:outline-none focus:border-[var(--primary)] cursor-pointer w-36"></select>
       </div>
@@ -752,22 +829,21 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
       </button>
 
-      <button id="btn-save-json" title="Export Scene JSON" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] text-xs font-medium hidden sm:flex items-center gap-1 transition-colors">
-        Save
+      <button id="btn-save-json" title="Export Scene JSON" class="p-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] text-xs font-medium hidden sm:flex items-center transition-colors">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       </button>
-      <button id="btn-load-json" title="Import Scene JSON" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] text-xs font-medium hidden sm:flex items-center gap-1 transition-colors">
-        Load
+      <button id="btn-load-json" title="Import Scene JSON" class="p-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] text-xs font-medium hidden sm:flex items-center transition-colors">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       </button>
       <input id="input-load-json" type="file" accept=".json,application/json" class="hidden" />
 
-      <button id="btn-snapshot" title="Export High-Res PNG Thumbnail" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] text-xs font-medium flex items-center gap-1 transition-colors">
+      <button id="btn-snapshot" title="Export High-Res PNG Thumbnail" class="p-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] text-xs font-medium flex items-center gap-1 transition-colors">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-        <span class="hidden md:inline">PNG</span>
       </button>
 
-      <button id="btn-open-render" class="px-2.5 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-opacity whitespace-nowrap">
+      <button id="btn-open-render" title="Render & Export Video" class="px-2.5 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-opacity whitespace-nowrap">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-        <span>Render Video</span>
+        <span>Export</span>
       </button>
     </div>
   </header>
@@ -794,12 +870,17 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
       <!-- Add Object Drawer -->
       <div id="add-object-drawer" class="hidden p-2 border-b border-[var(--border)] bg-[var(--content)] max-h-72 overflow-y-auto">
-        <div class="flex items-center justify-between mb-1.5 px-1">
-          <span class="text-xs font-medium text-[var(--muted-foreground)]">Add to Stage (29 Shapes)</span>
-          <button id="btn-import-obj" title="Import Custom Wavefront .OBJ 3D Model" class="px-1.5 py-0.5 rounded bg-[var(--primary)]/15 border border-[var(--primary)] text-[var(--foreground)] text-[10px] font-semibold hover:bg-[var(--primary)] hover:text-white transition-colors">+ .OBJ</button>
-          <input id="input-import-obj" type="file" accept=".obj,text/plain" class="hidden" />
+        <div class="flex items-center justify-between gap-1 mb-1.5 px-0.5 flex-wrap">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Add to Stage (30 Types)</span>
+          <div class="flex items-center gap-1">
+            <button id="btn-add-footage" title="Insert Video or Image Footage with Background Removal" class="px-1.5 py-0.5 rounded bg-[var(--success)]/15 border border-[var(--success)] text-[var(--foreground)] text-[10px] font-semibold hover:bg-[var(--primary)] hover:text-white transition-colors">+ Footage</button>
+            <input id="input-add-footage" type="file" accept="video/*,image/*" class="hidden" />
+            <button id="btn-import-obj" title="Import Custom Wavefront .OBJ 3D Model" class="px-1.5 py-0.5 rounded bg-[var(--primary)]/15 border border-[var(--primary)] text-[var(--foreground)] text-[10px] font-semibold hover:bg-[var(--primary)] hover:text-white transition-colors">+ .OBJ</button>
+            <input id="input-import-obj" type="file" accept=".obj,text/plain" class="hidden" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-1">
+          <button data-add="video_subject" class="add-item-btn text-left px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--success)]/60 hover:border-[var(--primary)] text-xs font-semibold">Green Screen / Video</button>
           <button data-add="title_card" class="add-item-btn text-left px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium">3D Title Card</button>
           <button data-add="phone" class="add-item-btn text-left px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium">Smartphone</button>
           <button data-add="laptop" class="add-item-btn text-left px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium">Laptop Screen</button>
@@ -883,6 +964,16 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             <button data-gizmo="rotate" class="gizmo-btn hud-seg-btn">Rot</button>
             <button data-gizmo="scale" class="gizmo-btn hud-seg-btn">Scale</button>
           </div>
+          <!-- Auto-Key Recording Mode (A) -->
+          <button id="btn-autokey" title="Auto-Key (A): Automatically records object & camera keyframes whenever you move them" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
+            <span class="rec-dot"></span>
+            <span>Auto-Key</span>
+          </button>
+          <!-- Live Virtual Production Recorder -->
+          <button id="btn-live-rec" title="Record Live Real-Time 3D Take (with Green Screen & 3D Camera Controls)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-semibold shadow-sm transition-colors hidden md:flex items-center gap-1">
+            <span id="hud-rec-dot" class="rec-dot"></span>
+            <span id="hud-rec-label">Live Rec</span>
+          </button>
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -958,7 +1049,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         <span>Drag: Orbit / Gizmo</span>
         <span>Shift+Drag: Pan</span>
         <span>Scroll: Zoom</span>
-        <span>Click: Select · Drop .OBJ</span>
+        <span>Click: Select · Drop .OBJ / Video / Image</span>
       </div>
     </main>
 
@@ -1198,6 +1289,117 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     </div>
   </div>
 
+  <!-- REAL-TIME GREEN SCREEN CAPTURE RIG & FOOTAGE STUDIO MODAL -->
+  <div id="greenscreen-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[88vh] bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Virtual Studio — Green Screen Capture Rig &amp; Footage Keyer</h2>
+            <p class="text-[11px] text-[var(--muted-foreground)]">Remove backgrounds in real time from live webcams or uploaded videos/images, place subjects inside any 3D stage, and record live with 3D camera controls.</p>
+          </div>
+        </div>
+        <button id="btn-close-greenscreen" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 gs-modal-grid">
+        <!-- LEFT: Live Feed Preview + Eyedropper + Source Controls -->
+        <div class="space-y-3">
+          <div class="gs-preview-wrap">
+            <canvas id="gs-preview-canvas" width="640" height="360" class="gs-preview-canvas" title="Click anywhere on background to eyedropper-sample key color"></canvas>
+            <div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/60 text-[10px] font-mono text-white pointer-events-none" id="gs-feed-badge">No Feed Active · Click Webcam, Upload, or Demo</div>
+            <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 text-[10px] text-white pointer-events-none">Click background to Eyedropper Sample</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-gs-webcam" class="px-2.5 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Start Live Camera</button>
+            <button id="btn-gs-demo" class="px-2.5 py-2 rounded-md border border-[var(--success)] bg-[var(--success)]/15 hover:bg-[var(--secondary)] text-[var(--foreground)] text-xs font-semibold">Demo Green Screen</button>
+            <button id="btn-gs-upload" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">Upload Video / Image</button>
+            <button id="btn-gs-stop" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--error)] text-[var(--muted-foreground)] hover:text-[var(--error)] text-xs font-medium">Stop Live Camera</button>
+            <input id="input-gs-upload" type="file" accept="video/*,image/*" class="hidden" />
+          </div>
+
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Camera Capture Settings</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">Camera Device</span>
+              <select id="gs-device-select" class="flex-1 bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs text-[var(--foreground)]">
+                <option value="">Default Camera</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">Capture Resolution</span>
+              <select id="gs-res-select" class="bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs text-[var(--foreground)]">
+                <option value="720">1280×720 HD (Low Latency)</option>
+                <option value="1080" selected>1920×1080 Full HD</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <label class="flex items-center gap-1.5 text-xs text-[var(--foreground)] cursor-pointer">
+                <input id="gs-mic-check" type="checkbox" class="accent-[var(--primary)]" />
+                <span>Include Mic Audio</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-xs text-[var(--foreground)] cursor-pointer">
+                <input id="gs-matte-check" type="checkbox" class="accent-[var(--primary)]" />
+                <span>Inspect Alpha Matte</span>
+              </label>
+              <button id="btn-gs-autosample" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[11px] font-medium">Auto-Sample BG</button>
+            </div>
+          </div>
+
+          <!-- Live Virtual Production Take Recorder -->
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Real-Time Virtual Production Recording</span>
+              <span id="gs-rec-timer" class="font-mono tabular-nums text-xs text-[var(--muted-foreground)]">00:00</span>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)]">Records the live 3D viewport with real-time background removal while you control the 3D camera, presets, and timeline.</p>
+            <div class="flex items-center gap-2">
+              <button id="btn-gs-record" class="flex-1 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-semibold flex items-center justify-center gap-1.5">
+                <span id="gs-rec-dot" class="rec-dot"></span>
+                <span id="gs-rec-label">Record Live 3D Take</span>
+              </button>
+              <a id="gs-rec-download" class="hidden px-3 py-1.5 rounded-md bg-[var(--success)] text-white text-xs font-semibold" download="stage3d-virtual-take.webm">Download Take</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: GPU Background Keying, Light Wrap, Crop & 3D Virtual Staging -->
+        <div class="space-y-3">
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">GPU Chroma Key &amp; Background Removal</span>
+              <div class="flex items-center gap-1">
+                <button data-gs-preset="green" class="gs-key-preset mini-action-btn">Green</button>
+                <button data-gs-preset="blue" class="gs-key-preset mini-action-btn">Blue</button>
+                <button data-gs-preset="black" class="gs-key-preset mini-action-btn">Dark</button>
+                <button data-gs-preset="white" class="gs-key-preset mini-action-btn">White</button>
+              </div>
+            </div>
+            <div id="gs-keyer-controls" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">1-Click 3D Virtual Production Staging</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-gs-stage="news_anchor" class="gs-stage-btn mini-action-btn text-left">News Anchor Desk</button>
+              <button data-gs-stage="keynote" class="gs-stage-btn mini-action-btn text-left">Keynote Presenter</button>
+              <button data-gs-stage="podcast" class="gs-stage-btn mini-action-btn text-left">Podcast Talking Head</button>
+              <button data-gs-stage="cyber_walkin" class="gs-stage-btn mini-action-btn text-left">Cyberpunk Stage</button>
+              <button data-gs-stage="music_perf" class="gs-stage-btn mini-action-btn text-left">Music Video Stage</button>
+              <button data-gs-stage="holo_call" class="gs-stage-btn mini-action-btn text-left">3D Hologram Call</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button id="btn-gs-insert" class="flex-1 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Enter 3D Stage &amp; Control Camera</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs font-medium text-[var(--foreground)] pointer-events-none"></div>
 
@@ -1245,6 +1447,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const g = ((n >> 8) & 255) / 255;
       const b = (n & 255) / 255;
       return [Math.pow(r, 2.2), Math.pow(g, 2.2), Math.pow(b, 2.2)];
+    };
+    const hexToSrgb = (hex) => {
+      const h = (hex || '#00b140').replace('#', '');
+      const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0');
+      const parsed = parseInt(full, 16);
+      const n = Number.isNaN(parsed) ? 0x00b140 : parsed;
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
     };
 
     const EASINGS = {
@@ -3023,6 +3232,151 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
     `;
 
+    // Real-Time GPU Chroma Key, Spill Suppression, Garbage Matte & 3D Light-Wrap Shader
+    const FS_CHROMA = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      in vec3 vNormal;
+      in vec2 vUV;
+      in vec4 vLightSpacePos;
+
+      uniform sampler2D uTex;
+      uniform int uKeyMode;        // 0:Chroma(YCbCr), 1:LumaDark, 2:WhiteBG, 3:FullFrame
+      uniform vec3 uKeyColor;      // sRGB [0..1] target key color
+      uniform float uSimilarity;   // chroma/luma threshold
+      uniform float uSmoothness;   // edge feather width
+      uniform float uSpill;        // green/blue spill suppression [0..1]
+      uniform float uChoke;        // matte edge choke [-0.3..0.3]
+      uniform float uLightWrap;    // 3D stage rim/environment light wrap [0..1.5]
+      uniform float uExposure;     // subject brightness [0.4..2.0]
+      uniform float uSaturation;   // subject saturation [0..1.8]
+      uniform float uOpacity;
+      uniform int uFlipX;
+      uniform int uMatteView;      // 1 = inspect raw alpha matte (B&W)
+      uniform int uHoloMode;       // 1 = 3D holographic call scanline glow
+      uniform vec4 uCrop;          // (left, right, top, bottom)
+      uniform vec3 uCamPos;
+      uniform vec3 uKeyLightCol;
+      uniform vec3 uRimLightCol;
+      uniform vec3 uAccentLightCol;
+      uniform float uTime;
+      uniform float uClipPlaneY;
+      uniform float uClipSign;
+      uniform int uSelected;
+      out vec4 fragColor;
+
+      vec3 rgb2ycbcr(vec3 c) {
+        float y  =  0.2990 * c.r + 0.5870 * c.g + 0.1140 * c.b;
+        float cb = -0.1687 * c.r - 0.3313 * c.g + 0.5000 * c.b + 0.5;
+        float cr =  0.5000 * c.r - 0.4187 * c.g - 0.0813 * c.b + 0.5;
+        return vec3(y, cb, cr);
+      }
+
+      void main() {
+        if (uClipSign > 0.5 && vWorldPos.y > uClipPlaneY + 0.008) discard;
+
+        vec2 uv = vUV;
+        if (uFlipX == 1) uv.x = 1.0 - uv.x;
+
+        // 4-side garbage matte crop (removes light stands / studio edges outside green screen)
+        if (uv.x < uCrop.x || uv.x > (1.0 - uCrop.y) || uv.y < uCrop.w || uv.y > (1.0 - uCrop.z)) {
+          discard;
+        }
+
+        vec4 tex = texture(uTex, uv);
+        vec3 srgb = tex.rgb;
+        float alpha = tex.a * uOpacity;
+
+        if (uKeyMode == 0) {
+          // Perceptual YCbCr Chroma Key
+          vec3 py = rgb2ycbcr(srgb);
+          vec3 ky = rgb2ycbcr(uKeyColor);
+          float cDist = length(py.yz - ky.yz);
+          float lDiff = abs(py.x - ky.x) * 0.16;
+          float metric = cDist + lDiff;
+          float lo = clamp(uSimilarity + uChoke * 0.25, 0.01, 0.92);
+          float hi = lo + max(0.015, uSmoothness);
+          float mask = smoothstep(lo, hi, metric);
+          alpha *= mask;
+
+          // Cinema Spill Suppression (removes green/blue bounce cast on hair & skin)
+          if (uSpill > 0.001) {
+            float luma = dot(srgb, vec3(0.299, 0.587, 0.114));
+            if (uKeyColor.g >= uKeyColor.b && uKeyColor.g >= uKeyColor.r) {
+              float avgRB = 0.5 * (srgb.r + srgb.b);
+              float excess = max(0.0, srgb.g - avgRB);
+              float despill = clamp(excess * uSpill * 1.45, 0.0, srgb.g);
+              srgb.g -= despill;
+              srgb += vec3(despill * 0.16, 0.0, despill * 0.12);
+            } else if (uKeyColor.b >= uKeyColor.r && uKeyColor.b >= uKeyColor.g) {
+              float avgRG = 0.5 * (srgb.r + srgb.g);
+              float excess = max(0.0, srgb.b - avgRG);
+              float despill = clamp(excess * uSpill * 1.45, 0.0, srgb.b);
+              srgb.b -= despill;
+              srgb += vec3(despill * 0.14, despill * 0.10, 0.0);
+            } else {
+              float spillFactor = (1.0 - smoothstep(lo, hi + 0.18, metric)) * uSpill;
+              srgb = mix(srgb, vec3(luma), spillFactor * 0.75);
+            }
+          }
+        } else if (uKeyMode == 1) {
+          // Luma Dark Key (removes black/dark backgrounds for VFX overlays)
+          float luma = dot(srgb, vec3(0.299, 0.587, 0.114));
+          float lo = clamp(uSimilarity * 0.65 + uChoke * 0.2, 0.01, 0.9);
+          alpha *= smoothstep(lo, lo + max(0.02, uSmoothness), luma);
+        } else if (uKeyMode == 2) {
+          // White Studio Backdrop Key
+          float dWhite = length(vec3(1.0) - srgb);
+          float lo = clamp(uSimilarity * 0.85 + uChoke * 0.2, 0.01, 0.95);
+          alpha *= smoothstep(lo, lo + max(0.02, uSmoothness), dWhite);
+        }
+
+        if (uMatteView == 1) {
+          fragColor = vec4(vec3(alpha), 1.0);
+          return;
+        }
+
+        if (alpha < 0.035) discard;
+
+        // Subject Color Grade (Exposure & Saturation)
+        float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
+        srgb = clamp(mix(vec3(lum), srgb, uSaturation) * uExposure, 0.0, 2.5);
+
+        // Convert to Linear HDR space for Stage3D ACES pipeline
+        vec3 col = pow(max(srgb, vec3(0.0)), vec3(2.2));
+
+        // 3D Stage Relighting & Edge Light Wrap (integrates subject into 3D environment)
+        vec3 N = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+        vec3 V = normalize(uCamPos - vWorldPos);
+        float NdotV = max(dot(N, V), 0.0);
+        if (uLightWrap > 0.005) {
+          float edgeMask = clamp((1.0 - alpha) * 2.2, 0.0, 1.0);
+          float fres = pow(1.0 - NdotV, 2.2);
+          vec3 envTint = mix(uKeyLightCol, uRimLightCol, 0.55) * 0.55 + uAccentLightCol * 0.35;
+          col = mix(col, col * mix(vec3(1.0), uKeyLightCol * 0.7 + vec3(0.45), 0.35), uLightWrap * 0.35);
+          col += envTint * (edgeMask * 0.85 + fres * 0.45) * uLightWrap;
+        }
+
+        // Optional 3D Hologram Call Mode
+        if (uHoloMode == 1) {
+          float scan = 0.72 + 0.28 * sin(vUV.y * 190.0 - uTime * 8.0);
+          vec3 holoTint = mix(vec3(0.12, 0.82, 1.0), uRimLightCol, 0.45);
+          col = mix(col, holoTint * (0.4 + dot(col, vec3(0.4, 0.5, 0.2)) * 1.6), 0.52) * scan;
+          alpha *= 0.88;
+        }
+
+        // Subtle selection frame outline in editor
+        if (uSelected == 1 && uClipSign < 0.5) {
+          float bx = min(uv.x - uCrop.x, (1.0 - uCrop.y) - uv.x);
+          float by = min(uv.y - uCrop.w, (1.0 - uCrop.z) - uv.y);
+          float border = 1.0 - smoothstep(0.0, 0.008, min(bx, by));
+          col += vec3(0.95, 0.36, 0.30) * border * 0.9;
+        }
+
+        fragColor = vec4(col, alpha);
+      }
+    `;
+
     const VS_PARTICLES = `#version 300 es
       layout(location=0) in vec4 aSeed;
       uniform mat4 uModel;
@@ -4308,7 +4662,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           knot: 'Torus Knot', wave_ribbon: 'Mobius Ribbon', helix: 'DNA Helix', spring: 'Coil Spring',
           gear: 'Precision Gear', crown: 'Royal Crown', capsule: 'Studio Pill', arch: 'Portal Arch',
           star: '3D Star', arrow: '3D Pointer', terrain: 'Wave Terrain', audio_bars: 'Audio Visualizer',
-          particles: 'Dust Particles', custom_obj: 'Imported 3D Mesh'
+          particles: 'Dust Particles', custom_obj: 'Imported 3D Mesh', video_subject: 'Green Screen Subject'
         }[type] || 'Object',
         type,
         visible: true,
@@ -4337,7 +4691,36 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         keyframes: []
       };
 
-      if (type === 'title_card') {
+      if (type === 'video_subject') {
+        base.pos = [0, 0.05, 0.35];
+        base.scale = [1, 1, 1];
+        base.material.color = '#10b981';
+        base.params = {
+          sourceMode: 'demo',       // 'webcam' | 'footage' | 'demo'
+          mediaId: null,
+          mediaName: 'Demo Green Screen Talent',
+          width: 3.1,
+          height: 1.75,
+          keyMode: 0,               // 0:Chroma, 1:DarkLuma, 2:WhiteBG, 3:FullFrame
+          keyColor: '#00b140',
+          similarity: 0.26,
+          smoothness: 0.12,
+          spill: 0.72,
+          choke: 0.0,
+          lightWrap: 0.45,
+          exposure: 1.02,
+          saturation: 1.05,
+          flipX: false,
+          billboard: false,
+          curved: false,
+          holoMode: false,
+          matteView: false,
+          cropL: 0.0,
+          cropR: 0.0,
+          cropT: 0.0,
+          cropB: 0.0
+        };
+      } else if (type === 'title_card') {
         base.pos = [0, 0.85, 0.4];
         base.params = {
           kicker: 'CHAPTER 01', headline: 'DYNAMIC 3D', subtitle: 'Rendered live for YouTube',
@@ -7365,15 +7748,559 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     let renderShadingMode = 0;     // 0:PBR, 1:Clay, 2:Wire, 3:Normals, 4:X-Ray
     let splitCompareActive = false;
     let splitComparePos = 0.5;
+    let autoKeyEnabled = false;
     let cameraBookmarks = { 1: null, 2: null, 3: null, 4: null };
     const CUSTOM_PRESETS_KEY = 'stage3d_custom_presets_v1';
+    const CUSTOM_CAM_KEY = 'stage3d_custom_cam_moves_v1';
     let customPresets = [];
+    let customCameraMoves = [];
     try {
       const saved = JSON.parse(localStorage.getItem(CUSTOM_PRESETS_KEY) || '[]');
       if (Array.isArray(saved)) customPresets = saved;
     } catch {}
+    try {
+      const savedCam = JSON.parse(localStorage.getItem(CUSTOM_CAM_KEY) || '[]');
+      if (Array.isArray(savedCam)) customCameraMoves = savedCam;
+    } catch {}
     function persistCustomPresets() {
       try { localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(customPresets)); } catch {}
+    }
+    function persistCustomCameraMoves() {
+      try { localStorage.setItem(CUSTOM_CAM_KEY, JSON.stringify(customCameraMoves)); } catch {}
+    }
+
+    // =========================================================================
+    // 7B. REAL-TIME GREEN SCREEN CAPTURE RIG, FOOTAGE ENGINE & LIVE RECORDER
+    // =========================================================================
+    const mediaStudio = {
+      webcamStream: null,
+      webcamVideo: null,
+      webcamActive: false,
+      webcamTex: null,
+      demoCanvas: null,
+      demoCtx: null,
+      demoTex: null,
+      demoActive: false,
+      uploadedMap: new Map(), // mediaId -> { kind:'video'|'image', el, tex, aspect, name, url }
+      liveRec: null,
+      liveRecChunks: [],
+      liveRecStart: 0,
+      liveRecUrl: null,
+      liveRecActive: false,
+
+      ensureDemoCanvas() {
+        if (this.demoCanvas) return;
+        this.demoCanvas = document.createElement('canvas');
+        this.demoCanvas.width = 640;
+        this.demoCanvas.height = 360;
+        this.demoCtx = this.demoCanvas.getContext('2d', { willReadFrequently: true });
+      },
+
+      paintDemoTalent(t) {
+        this.ensureDemoCanvas();
+        const ctx = this.demoCtx;
+        const W = 640, H = 360;
+        // Studio Chroma Green cyclorama backdrop with subtle realistic studio lighting falloff
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.5, W * 0.65);
+        bg.addColorStop(0, '#00c448');
+        bg.addColorStop(0.65, '#00b140');
+        bg.addColorStop(1, '#009635');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Animated Stylized Studio Presenter (head, shoulders, jacket, mic, gesturing hand, subtle green edge spill)
+        const bob = Math.sin(t * 2.1) * 5.5;
+        const sway = Math.sin(t * 1.15) * 9.0;
+        const gesture = Math.sin(t * 3.1) * 18.0;
+        const talk = 0.5 + 0.5 * Math.sin(t * 9.5);
+        const cx = W * 0.5 + sway;
+
+        ctx.save();
+        // Subtle green spill halo right on silhouette edges to showcase GPU spill suppression
+        ctx.shadowColor = 'rgba(0, 210, 80, 0.35)';
+        ctx.shadowBlur = 7;
+
+        // Torso / Tailored Studio Blazer
+        const suitG = ctx.createLinearGradient(cx - 110, 175 + bob, cx + 110, H);
+        suitG.addColorStop(0, '#1e293b');
+        suitG.addColorStop(0.5, '#0f172a');
+        suitG.addColorStop(1, '#1e293b');
+        ctx.fillStyle = suitG;
+        ctx.beginPath();
+        ctx.moveTo(cx - 118, H + 6);
+        ctx.quadraticCurveTo(cx - 108, 224 + bob, cx - 52, 204 + bob);
+        ctx.lineTo(cx + 52, 204 + bob);
+        ctx.quadraticCurveTo(cx + 108, 224 + bob, cx + 118, H + 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp inner shirt V-neck & accent studio lapel pin
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, 204 + bob);
+        ctx.lineTo(cx + 28, 204 + bob);
+        ctx.lineTo(cx, 294 + bob);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(cx - 44, 246 + bob, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gesturing Hand holding a sleek studio presenter mic / cue card
+        const hx = cx + 88 + Math.cos(t * 2.2) * 8;
+        const hy = 262 + bob - gesture * 0.45;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 28;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + 76, 250 + bob);
+        ctx.quadraticCurveTo(cx + 118, 286 + bob, hx, hy);
+        ctx.stroke();
+        ctx.fillStyle = '#e2a67d';
+        ctx.beginPath();
+        ctx.arc(hx, hy, 15, 0, Math.PI * 2);
+        ctx.fill();
+        // Handheld broadcast microphone
+        ctx.save();
+        ctx.translate(hx, hy - 14);
+        ctx.rotate(-0.35 + Math.sin(t * 2.4) * 0.08);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-5, -8, 10, 34);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(0, -14, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Neck & Head with studio key/rim shading
+        ctx.fillStyle = '#d4946a';
+        ctx.fillRect(cx - 18, 174 + bob, 36, 36);
+
+        const faceG = ctx.createRadialGradient(cx - 16, 118 + bob, 8, cx, 132 + bob, 64);
+        faceG.addColorStop(0, '#f3c29f');
+        faceG.addColorStop(0.65, '#dfa078');
+        faceG.addColorStop(1, '#b87651');
+        ctx.fillStyle = faceG;
+        ctx.beginPath();
+        ctx.ellipse(cx, 134 + bob, 46, 56, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Styled Hair Silhouette
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.ellipse(cx, 96 + bob, 49, 30, 0, Math.PI, Math.PI * 2);
+        ctx.quadraticCurveTo(cx + 52, 116 + bob, cx + 44, 132 + bob);
+        ctx.quadraticCurveTo(cx + 36, 98 + bob, cx, 98 + bob);
+        ctx.quadraticCurveTo(cx - 36, 98 + bob, cx - 44, 132 + bob);
+        ctx.quadraticCurveTo(cx - 52, 116 + bob, cx - 49, 96 + bob);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eyes, Brows & Animated Speaking Mouth
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(cx - 16, 130 + bob, 4.2, 0, Math.PI * 2);
+        ctx.arc(cx + 16, 130 + bob, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx - 17.5, 128.5 + bob, 1.4, 0, Math.PI * 2);
+        ctx.arc(cx + 14.5, 128.5 + bob, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#7c2d12';
+        ctx.beginPath();
+        ctx.ellipse(cx, 160 + bob, 12, 3.2 + talk * 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle live audio indicator badge on chest
+        ctx.fillStyle = 'rgba(15,23,42,0.85)';
+        ctx.fillRect(cx - 38, 304 + bob, 76, 22);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('LIVE TALENT', cx, 319 + bob);
+        ctx.restore();
+      },
+
+      async refreshDevices() {
+        const sel = document.getElementById('gs-device-select');
+        if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devs = await navigator.mediaDevices.enumerateDevices();
+          const cams = devs.filter(d => d.kind === 'videoinput');
+          const prev = sel.value;
+          sel.innerHTML = `<option value="">Default Camera</option>`;
+          cams.forEach((c, idx) => {
+            const opt = document.createElement('option');
+            opt.value = c.deviceId;
+            opt.textContent = c.label || `Camera ${idx + 1}`;
+            if (c.deviceId === prev) opt.selected = true;
+            sel.appendChild(opt);
+          });
+        } catch {}
+      },
+
+      async startWebcam(targetObj = null) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Webcam unavailable in this browser — switched to Demo Green Screen');
+          this.startDemo(targetObj);
+          return false;
+        }
+        try {
+          this.stopWebcam(true);
+          const devId = document.getElementById('gs-device-select')?.value || '';
+          const resH = parseInt(document.getElementById('gs-res-select')?.value || '1080', 10);
+          const withAudio = !!document.getElementById('gs-mic-check')?.checked;
+          const constraints = {
+            video: {
+              ...(devId ? { deviceId: { exact: devId } } : { facingMode: 'user' }),
+              width: { ideal: resH === 1080 ? 1920 : 1280 },
+              height: { ideal: resH }
+            },
+            audio: withAudio
+          };
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          this.webcamStream = stream;
+          if (!this.webcamVideo) {
+            const v = document.createElement('video');
+            v.muted = true;
+            v.playsInline = true;
+            v.autoplay = true;
+            this.webcamVideo = v;
+          }
+          this.webcamVideo.srcObject = stream;
+          await this.webcamVideo.play();
+          this.webcamActive = true;
+          this.demoActive = false;
+          await this.refreshDevices();
+          const subj = targetObj || ensureVideoSubjectOnStage('webcam');
+          subj.params.sourceMode = 'webcam';
+          subj.params.mediaName = 'Live Webcam Capture';
+          subj.params.flipX = true;
+          this.updateBadge(`LIVE CAMERA · ${this.webcamVideo.videoWidth || 1280}×${this.webcamVideo.videoHeight || 720}`);
+          syncAllUI();
+          showToast('Live Green Screen Camera active!');
+          return true;
+        } catch (err) {
+          showToast('Camera permission denied/unavailable — using Demo Green Screen');
+          this.startDemo(targetObj);
+          return false;
+        }
+      },
+
+      stopWebcam(silent = false) {
+        if (this.webcamStream) {
+          this.webcamStream.getTracks().forEach(tr => tr.stop());
+          this.webcamStream = null;
+        }
+        if (this.webcamVideo) {
+          this.webcamVideo.srcObject = null;
+        }
+        this.webcamActive = false;
+        if (!silent) {
+          this.updateBadge(this.demoActive ? 'DEMO GREEN SCREEN ACTIVE' : 'Camera Stopped');
+          showToast('Stopped live camera feed');
+        }
+      },
+
+      startDemo(targetObj = null) {
+        this.demoActive = true;
+        const subj = targetObj || ensureVideoSubjectOnStage('demo');
+        subj.params.sourceMode = 'demo';
+        subj.params.mediaName = 'Demo Green Screen Talent';
+        subj.params.keyMode = 0;
+        subj.params.keyColor = '#00b140';
+        subj.params.similarity = 0.25;
+        subj.params.smoothness = 0.12;
+        subj.params.spill = 0.78;
+        this.updateBadge('DEMO GREEN SCREEN · 640×360 @ 30fps');
+        syncAllUI();
+        showToast('Live Demo Green Screen active — click background to test eyedropper!');
+        return subj;
+      },
+
+      registerUploadedFile(file, targetObj = null) {
+        if (!file) return null;
+        const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name);
+        const url = URL.createObjectURL(file);
+        const mediaId = `media_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        const subj = targetObj || ensureVideoSubjectOnStage('footage');
+        subj.params.sourceMode = 'footage';
+        subj.params.mediaId = mediaId;
+        subj.params.mediaName = file.name.slice(0, 32);
+        subj.name = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'Footage Layer';
+
+        if (isVideo) {
+          const vid = document.createElement('video');
+          vid.src = url;
+          vid.loop = true;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.crossOrigin = 'anonymous';
+          vid.onloadedmetadata = () => {
+            const asp = (vid.videoWidth && vid.videoHeight) ? (vid.videoWidth / vid.videoHeight) : (16 / 9);
+            const h = subj.params.height || 1.85;
+            subj.params.width = Number((h * asp).toFixed(2));
+            const entry = this.uploadedMap.get(mediaId);
+            if (entry) entry.aspect = asp;
+            vid.play().catch(() => {});
+            this.updateBadge(`VIDEO FOOTAGE · ${file.name.slice(0, 22)}`);
+            if (activeInspectorTab === 'object') renderInspector();
+          };
+          this.uploadedMap.set(mediaId, { kind: 'video', el: vid, tex: null, aspect: 16 / 9, name: file.name, url });
+          showToast(`Inserted video footage: ${file.name}`);
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            const asp = (img.naturalWidth && img.naturalHeight) ? (img.naturalWidth / img.naturalHeight) : (16 / 9);
+            const h = subj.params.height || 1.85;
+            subj.params.width = Number((h * asp).toFixed(2));
+            const entry = this.uploadedMap.get(mediaId);
+            if (entry) entry.aspect = asp;
+            this.updateBadge(`IMAGE FOOTAGE · ${file.name.slice(0, 22)}`);
+            if (activeInspectorTab === 'object') renderInspector();
+          };
+          img.src = url;
+          this.uploadedMap.set(mediaId, { kind: 'image', el: img, tex: null, aspect: 16 / 9, name: file.name, url });
+          showToast(`Inserted image footage: ${file.name}`);
+        }
+        syncAllUI();
+        return subj;
+      },
+
+      syncFootagePlayback(t, playing) {
+        for (const entry of this.uploadedMap.values()) {
+          if (entry.kind !== 'video' || !entry.el || entry.el.readyState < 2) continue;
+          const v = entry.el;
+          if (playing) {
+            if (v.paused) v.play().catch(() => {});
+            v.playbackRate = playbackSpeed;
+          } else {
+            if (!v.paused) v.pause();
+            if (v.duration && isFinite(v.duration)) {
+              const targetT = t % v.duration;
+              if (Math.abs(v.currentTime - targetT) > 0.12) {
+                try { v.currentTime = targetT; } catch {}
+              }
+            }
+          }
+        }
+      },
+
+      getSourceElement(obj, t) {
+        const p = obj.params || {};
+        if (p.sourceMode === 'webcam' && this.webcamActive && this.webcamVideo && this.webcamVideo.readyState >= 2) {
+          return this.webcamVideo;
+        }
+        if (p.sourceMode === 'footage' && p.mediaId && this.uploadedMap.has(p.mediaId)) {
+          const entry = this.uploadedMap.get(p.mediaId);
+          if (entry.kind === 'video' && entry.el.readyState >= 2) return entry.el;
+          if (entry.kind === 'image' && entry.el.complete && entry.el.naturalWidth > 0) return entry.el;
+        }
+        this.paintDemoTalent(t);
+        return this.demoCanvas;
+      },
+
+      getSubjectTexture(glCtx, obj, t) {
+        const p = obj.params || {};
+        const src = this.getSourceElement(obj, t);
+        if (!src) return engine.whiteTex;
+        let tex = null;
+        if (src === this.webcamVideo) {
+          if (!this.webcamTex) this.webcamTex = glCtx.createTexture();
+          tex = this.webcamTex;
+        } else if (src === this.demoCanvas) {
+          if (!this.demoTex) this.demoTex = glCtx.createTexture();
+          tex = this.demoTex;
+        } else if (p.mediaId && this.uploadedMap.has(p.mediaId)) {
+          const entry = this.uploadedMap.get(p.mediaId);
+          if (!entry.tex) entry.tex = glCtx.createTexture();
+          tex = entry.tex;
+        } else {
+          return engine.whiteTex;
+        }
+        glCtx.bindTexture(glCtx.TEXTURE_2D, tex);
+        glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, true);
+        glCtx.texImage2D(glCtx.TEXTURE_2D, 0, glCtx.RGBA, glCtx.RGBA, glCtx.UNSIGNED_BYTE, src);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MIN_FILTER, glCtx.LINEAR);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MAG_FILTER, glCtx.LINEAR);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_S, glCtx.CLAMP_TO_EDGE);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_T, glCtx.CLAMP_TO_EDGE);
+        return tex;
+      },
+
+      updateBadge(text) {
+        const el = document.getElementById('gs-feed-badge');
+        if (el) el.textContent = text;
+        const dot = document.getElementById('gs-status-dot');
+        if (dot) dot.classList.toggle('rec-dot', this.webcamActive || this.demoActive);
+      },
+
+      renderPreviewModal(t) {
+        const modal = document.getElementById('greenscreen-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        const pCanvas = document.getElementById('gs-preview-canvas');
+        if (!pCanvas) return;
+        const ctx = pCanvas.getContext('2d', { willReadFrequently: true });
+        const subj = getActiveVideoSubject();
+        const src = subj ? this.getSourceElement(subj, t) : (this.paintDemoTalent(t), this.demoCanvas);
+        const W = pCanvas.width, H = pCanvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        if (subj && subj.params.flipX) {
+          ctx.translate(W, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(src, 0, 0, W, H);
+        ctx.restore();
+        // Draw visual garbage-matte crop guides on preview canvas
+        if (subj) {
+          const p = subj.params;
+          const xL = (p.cropL || 0) * W, xR = (p.cropR || 0) * W;
+          const yT = (p.cropT || 0) * H, yB = (p.cropB || 0) * H;
+          if (xL > 1 || xR > 1 || yT > 1 || yB > 1) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.fillRect(0, 0, xL, H);
+            ctx.fillRect(W - xR, 0, xR, H);
+            ctx.fillRect(xL, 0, W - xL - xR, yT);
+            ctx.fillRect(xL, H - yB, W - xL - xR, yB);
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(xL + 1, yT + 1, Math.max(2, W - xL - xR - 2), Math.max(2, H - yT - yB - 2));
+          }
+        }
+        if (this.liveRecActive) {
+          const sec = Math.floor((performance.now() - this.liveRecStart) / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          const tm = document.getElementById('gs-rec-timer');
+          if (tm) tm.textContent = `${mm}:${ss}`;
+          const hudLbl = document.getElementById('hud-rec-label');
+          if (hudLbl) hudLbl.textContent = `REC ${mm}:${ss}`;
+        }
+      },
+
+      sampleColorFromPreview(u, v) {
+        const pCanvas = document.getElementById('gs-preview-canvas');
+        if (!pCanvas) return null;
+        const ctx = pCanvas.getContext('2d', { willReadFrequently: true });
+        const x = clamp(Math.floor(u * pCanvas.width), 0, pCanvas.width - 1);
+        const y = clamp(Math.floor(v * pCanvas.height), 0, pCanvas.height - 1);
+        const d = ctx.getImageData(x, y, 1, 1).data;
+        const hex = `#${[d[0], d[1], d[2]].map(c => c.toString(16).padStart(2, '0')).join('')}`;
+        return hex;
+      },
+
+      autoSampleBackdrop(subj) {
+        if (!subj) return;
+        const pCanvas = document.getElementById('gs-preview-canvas');
+        if (!pCanvas) return;
+        const ctx = pCanvas.getContext('2d', { willReadFrequently: true });
+        const pts = [[0.06, 0.10], [0.94, 0.10], [0.06, 0.50], [0.94, 0.50]];
+        let r = 0, g = 0, b = 0;
+        for (const [u, v] of pts) {
+          const d = ctx.getImageData(Math.floor(u * pCanvas.width), Math.floor(v * pCanvas.height), 1, 1).data;
+          r += d[0]; g += d[1]; b += d[2];
+        }
+        r = Math.round(r / pts.length); g = Math.round(g / pts.length); b = Math.round(b / pts.length);
+        const hex = `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`;
+        subj.params.keyMode = 0;
+        subj.params.keyColor = hex;
+        showToast(`Auto-sampled backdrop color ${hex}`);
+        renderGreenScreenControls();
+        if (activeInspectorTab === 'object') renderInspector();
+      },
+
+      toggleLiveRecord() {
+        if (this.liveRecActive) {
+          if (this.liveRec && this.liveRec.state !== 'inactive') this.liveRec.stop();
+          return;
+        }
+        const codec = pickSupportedCodec();
+        if (!codec || !canvas.captureStream) {
+          showToast('Live recording is not supported in this browser.');
+          return;
+        }
+        const stream = canvas.captureStream(30);
+        if (this.webcamStream) {
+          this.webcamStream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+        } else if (audioEngine.dest && (audioEngine.synthActive || (audioEngine.uploadedEl && !audioEngine.uploadedEl.paused))) {
+          audioEngine.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+        }
+        this.liveRecChunks = [];
+        const rec = new MediaRecorder(stream, { mimeType: codec.mime, videoBitsPerSecond: 12000000 });
+        this.liveRec = rec;
+        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.liveRecChunks.push(e.data); };
+        rec.onstop = () => {
+          this.liveRecActive = false;
+          this.syncRecordUI();
+          if (this.liveRecChunks.length) {
+            const blob = new Blob(this.liveRecChunks, { type: codec.mime });
+            if (this.liveRecUrl) URL.revokeObjectURL(this.liveRecUrl);
+            this.liveRecUrl = URL.createObjectURL(blob);
+            const dl = document.getElementById('gs-rec-download');
+            if (dl) {
+              dl.href = this.liveRecUrl;
+              dl.download = `stage3d-live-take.${codec.ext}`;
+              dl.classList.remove('hidden');
+            }
+            const a = document.createElement('a');
+            a.href = this.liveRecUrl;
+            a.download = `stage3d-live-take.${codec.ext}`;
+            a.click();
+            showToast(`Saved live 3D take (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`);
+          }
+        };
+        rec.start(250);
+        this.liveRecActive = true;
+        this.liveRecStart = performance.now();
+        this.syncRecordUI();
+        showToast('Recording live 3D take — orbit or animate the 3D camera freely!');
+      },
+
+      syncRecordUI() {
+        const active = this.liveRecActive;
+        const gsBtn = document.getElementById('btn-gs-record');
+        const gsLbl = document.getElementById('gs-rec-label');
+        const gsDot = document.getElementById('gs-rec-dot');
+        const hudBtn = document.getElementById('btn-live-rec');
+        const hudLbl = document.getElementById('hud-rec-label');
+        const hudDot = document.getElementById('hud-rec-dot');
+        if (gsBtn) gsBtn.classList.toggle('live-rec-active', active);
+        if (gsLbl) gsLbl.textContent = active ? 'Stop & Save Take' : 'Record Live 3D Take';
+        if (gsDot) gsDot.classList.toggle('live', active);
+        if (hudBtn) hudBtn.classList.toggle('live-rec-active', active);
+        if (hudLbl && !active) hudLbl.textContent = 'Live Rec';
+        if (hudDot) hudDot.classList.toggle('live', active);
+      }
+    };
+
+    function getActiveVideoSubject() {
+      const sel = project.objects.find(o => o.id === selectedObjId && o.type === 'video_subject');
+      if (sel) return sel;
+      return project.objects.find(o => o.type === 'video_subject') || null;
+    }
+
+    function ensureVideoSubjectOnStage(sourceMode = 'demo') {
+      let subj = getActiveVideoSubject();
+      if (!subj) {
+        snapshotProject();
+        subj = createDefaultObject('video_subject', {
+          name: sourceMode === 'webcam' ? 'Live Green Screen' : (sourceMode === 'footage' ? 'Keyed Footage' : 'Green Screen Subject'),
+          params: { sourceMode }
+        });
+        project.objects.push(subj);
+        selectedObjId = subj.id;
+        activeInspectorTab = 'object';
+        syncAllUI();
+      } else {
+        selectedObjId = subj.id;
+      }
+      return subj;
     }
 
     function snapshotProject() {
@@ -7436,8 +8363,16 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
     function evaluateCamera(t) {
       const c = project.camera;
+      let targetOverride = null;
+      if (c.trackObjId) {
+        const trkObj = project.objects.find(o => o.id === c.trackObjId);
+        if (trkObj) {
+          const tr = evaluateObjectTransform(trkObj, t);
+          targetOverride = [...tr.pos];
+        }
+      }
       if (camManualOverride) {
-        return { yaw: c.yaw, pitch: c.pitch, dist: c.dist, target: [...c.target], fov: c.fov, roll: c.roll };
+        return { yaw: c.yaw, pitch: c.pitch, dist: c.dist, target: targetOverride || [...c.target], fov: c.fov, roll: c.roll };
       }
       const res = evalKeyframes(c.keyframes, t, c);
       let yaw, pitch, dist, target, fov, roll;
@@ -7454,6 +8389,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         target = [...(res.target || c.target)];
         fov = res.fov ?? c.fov; roll = res.roll ?? c.roll;
       }
+      if (targetOverride) target = targetOverride;
       yaw += (c.autoOrbit || 0) * t;
       // Subtle cinema handheld drift
       const sh = c.shake || 0;
@@ -7735,6 +8671,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       engine.progs.shadow = createProgram(VS_SHADOW, FS_SHADOW);
       engine.progs.sky = createProgram(VS_SKY, FS_SKY);
       engine.progs.pbr = createProgram(VS_PBR, FS_PBR);
+      engine.progs.chroma = createProgram(VS_PBR, FS_CHROMA);
       engine.progs.particles = createProgram(VS_PARTICLES, FS_PARTICLES);
       engine.progs.bright = createProgram(VS_POST, FS_BRIGHT);
       engine.progs.blur = createProgram(VS_POST, FS_BLUR);
@@ -7921,7 +8858,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     }
 
     // Build list of renderable draw calls for current frame
-    function buildDrawList(t) {
+    function buildDrawList(t, camYaw = 0) {
       const draws = [];
       for (const obj of project.objects) {
         if (!obj.visible) continue;
@@ -7980,6 +8917,30 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const instMatrices = buildClonerMatrices(obj, baseM, t);
 
         for (const M of instMatrices) {
+          if (obj.type === 'video_subject') {
+            const p = obj.params || {};
+            const w = p.width || 3.1, h = p.height || 1.75;
+            const tex = mediaStudio.getSubjectTexture(gl, obj, t);
+            let sM = M;
+            if (p.billboard) {
+              sM = mat4TRS(tr.pos, [0, camYaw || 0, 0], tr.scale);
+            }
+            const mesh = p.curved ? engine.meshes.monitorScreen : engine.meshes.quad;
+            const scaleM = p.curved
+              ? mat4TRS([0, 0, 0], [0, 0, 0], [w / 2.68, h / 1.12, 1])
+              : mat4TRS([0, 0, 0], [0, 0, 0], [w, h, 1]);
+            draws.push({
+              kind: 'chroma_subject',
+              mesh,
+              obj,
+              M: mat4Multiply(sM, scaleM),
+              tex,
+              deform,
+              params: p
+            });
+            continue;
+          }
+
           if (obj.type === 'title_card') {
             const w = obj.params.width || 2.8, h = obj.params.height || 1.4;
             const tex = buildTitleCardTexture(gl, obj);
@@ -8120,7 +9081,8 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         ptPos = [Math.cos(ang) * rad, basePt[1] + Math.sin(t * 1.4) * 0.35, Math.sin(ang) * rad];
       }
 
-      const draws = buildDrawList(t);
+      mediaStudio.syncFootagePlayback(t, isPlaying || exportMode);
+      const draws = buildDrawList(t, cam.yaw);
       const floorModeInt = { none: 0, solid: 1, grid: 2, reflective: 3, radial: 4 }[lg.floorMode || 'grid'] ?? 2;
       const floorReflect = (floorModeInt !== 0 && !bd.chroma) ? (lg.floorReflect ?? (floorModeInt === 3 ? 0.78 : 0.32)) : 0.0;
 
@@ -8260,6 +9222,60 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.drawElements(gl.TRIANGLES, d.mesh.count, d.mesh.indexType || gl.UNSIGNED_SHORT, 0);
       };
 
+      const chromaP = engine.progs.chroma;
+      const drawChromaSubjectItem = (d, overrideM = null, clipSign = 0.0) => {
+        if (!chromaP || !chromaP.prog) return;
+        const p = d.params || {};
+        const df = d.deform || {};
+        const matM = overrideM || d.M;
+        const isSel = !exportMode && clipSign < 0.5 && d.obj && d.obj.id === selectedObjId;
+        gl.useProgram(chromaP.prog);
+        gl.uniformMatrix4fv(chromaP.u.uViewProj, false, viewProj);
+        gl.uniformMatrix4fv(chromaP.u.uLightVP, false, lightVP);
+        gl.uniformMatrix4fv(chromaP.u.uModel, false, matM);
+        gl.uniformMatrix3fv(chromaP.u.uNormalMat, false, mat3NormalFromMat4(matM));
+        gl.uniform1f(chromaP.u.uWaveTime, t);
+        gl.uniform1f(chromaP.u.uWaveAmp, 0);
+        gl.uniform1f(chromaP.u.uTime, t);
+        gl.uniform1f(chromaP.u.uDeformTwist, df.twist || 0);
+        gl.uniform1f(chromaP.u.uDeformWave, df.wave || 0);
+        gl.uniform1f(chromaP.u.uDeformTaper, df.taper || 0);
+        gl.uniform1f(chromaP.u.uDeformAudio, df.audioSpike || 0);
+        gl.uniform1f(chromaP.u.uAudioLevel, audioEngine.level);
+
+        gl.uniform1i(chromaP.u.uKeyMode, p.keyMode ?? 0);
+        gl.uniform3fv(chromaP.u.uKeyColor, hexToSrgb(p.keyColor || '#00b140'));
+        gl.uniform1f(chromaP.u.uSimilarity, p.similarity ?? 0.25);
+        gl.uniform1f(chromaP.u.uSmoothness, p.smoothness ?? 0.12);
+        gl.uniform1f(chromaP.u.uSpill, p.spill ?? 0.78);
+        gl.uniform1f(chromaP.u.uChoke, p.choke ?? 0.0);
+        gl.uniform1f(chromaP.u.uLightWrap, p.lightWrap ?? 0.42);
+        gl.uniform1f(chromaP.u.uExposure, p.exposure ?? 1.05);
+        gl.uniform1f(chromaP.u.uSaturation, p.saturation ?? 1.0);
+        gl.uniform1f(chromaP.u.uOpacity, d.obj?.material?.opacity ?? 1.0);
+        gl.uniform1i(chromaP.u.uFlipX, p.flipX ? 1 : 0);
+        gl.uniform1i(chromaP.u.uMatteView, (!exportMode && p.matteView) ? 1 : 0);
+        gl.uniform1i(chromaP.u.uHoloMode, p.holoMode ? 1 : 0);
+        gl.uniform4f(chromaP.u.uCrop, p.cropL || 0, p.cropR || 0, p.cropT || 0, p.cropB || 0);
+        gl.uniform3fv(chromaP.u.uCamPos, eye);
+        gl.uniform3fv(chromaP.u.uKeyLightCol, hexToRgb(lg.keyColor));
+        gl.uniform3fv(chromaP.u.uRimLightCol, hexToRgb(lg.rimColor));
+        gl.uniform3fv(chromaP.u.uAccentLightCol, hexToRgb(lg.accentColor));
+        gl.uniform1f(chromaP.u.uClipPlaneY, floorY);
+        gl.uniform1f(chromaP.u.uClipSign, clipSign);
+        gl.uniform1i(chromaP.u.uSelected, isSel ? 1 : 0);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, d.tex || engine.whiteTex);
+        gl.uniform1i(chromaP.u.uTex, 0);
+
+        gl.disable(gl.CULL_FACE);
+        gl.bindVertexArray(d.mesh.vao);
+        gl.drawElements(gl.TRIANGLES, d.mesh.count, d.mesh.indexType || gl.UNSIGNED_SHORT, 0);
+      };
+
+      const chromaDraws = draws.filter(d => d.kind === 'chroma_subject');
+
       // --- PASS 1B: REAL-TIME PLANAR FLOOR MIRROR REFLECTION ---
       if (floorReflect > 0.01) {
         const rw = Math.max(64, W >> 1), rh = Math.max(64, H >> 1);
@@ -8294,6 +9310,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         for (const d of draws) {
           if (d.kind === 'mesh' && d.transparent) {
             drawMeshItem(d, mat4Multiply(mirrorMat, d.M), true);
+          }
+        }
+        if (chromaDraws.length) {
+          gl.depthMask(true);
+          for (const d of chromaDraws) {
+            drawChromaSubjectItem(d, mat4Multiply(mirrorMat, d.M), 1.0);
           }
         }
         gl.depthMask(true);
@@ -8357,6 +9379,18 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           doubleSided: true
         });
         gl.depthMask(true);
+      }
+
+      // Real-Time GPU Chroma-Keyed Subjects & Footage Layers (write depth on solid pixels for Bokeh DoF & occlusion)
+      if (chromaDraws.length) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(true);
+        for (const d of chromaDraws) {
+          drawChromaSubjectItem(d, null, 0.0);
+        }
+        // Re-bind PBR program before transparent PBR meshes (title cards, glass, etc.)
+        bindCommonPBR(eye, keyDir, rimDir, fillDir, ptPos, 0.0, floorReflect > 0.01 ? engine.reflTex : engine.zeroTex, W, H);
       }
 
       // Transparent meshes
@@ -8539,7 +9573,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const tr = evaluateObjectTransform(obj, currentTime);
         const rad = obj.type === 'terrain' ? 4.5
           : obj.type === 'audio_bars' ? (obj.params.radius || 2.6)
-          : obj.type === 'title_card' ? Math.max(obj.params.width || 2.8, obj.params.height || 1.4) * 0.45 * Math.max(...tr.scale)
+          : (obj.type === 'title_card' || obj.type === 'video_subject') ? Math.max(obj.params.width || 2.8, obj.params.height || 1.6) * 0.45 * Math.max(...tr.scale)
           : 0.95 * Math.max(...tr.scale);
         const oc = [ro[0] - tr.pos[0], ro[1] - tr.pos[1], ro[2] - tr.pos[2]];
         const b = oc[0]*rd[0] + oc[1]*rd[1] + oc[2]*rd[2];
@@ -8632,8 +9666,15 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           activeInspectorTab = 'object';
           syncAllUI();
         }
-      } else if (pointerState.tool !== 'orbit' && activeInspectorTab === 'object') {
-        renderInspector();
+      } else {
+        if (pointerState.tool !== 'orbit' && pointerState.selObj) {
+          if (autoKeyEnabled) addObjectKeyframe(pointerState.selObj.id, currentTime);
+          if (activeInspectorTab === 'object') renderInspector();
+        } else if (autoKeyEnabled) {
+          addCameraKeyframe(currentTime);
+        } else if (activeInspectorTab === 'camera') {
+          drawCameraRadar();
+        }
       }
       pointerState = null;
     });
@@ -8648,6 +9689,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         updateCamDirtyBadge();
       }
       project.camera.dist = clamp(project.camera.dist * (1 + Math.sign(e.deltaY) * 0.08), 1.8, 22);
+      if (activeInspectorTab === 'camera') drawCameraRadar();
     }, { passive: false });
 
     // Interactive Split-FX Wipe Handle Dragging
@@ -8670,7 +9712,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       });
     }
 
-    // Drag-and-Drop Wavefront .OBJ Import directly onto Viewport
+    // Drag-and-Drop Wavefront .OBJ, Video Footage (.mp4/.webm/.mov), or Images directly onto 3D Viewport
     const paneVp = document.getElementById('pane-viewport');
     if (paneVp) {
       paneVp.addEventListener('dragover', (e) => { e.preventDefault(); paneVp.classList.add('viewport-drop-active'); });
@@ -8680,15 +9722,18 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         paneVp.classList.remove('viewport-drop-active');
         const f = e.dataTransfer?.files?.[0];
         if (!f) return;
-        if (f.name.toLowerCase().endsWith('.obj')) {
+        const low = f.name.toLowerCase();
+        if (low.endsWith('.obj')) {
           const reader = new FileReader();
           reader.onload = () => {
             try { registerCustomOBJ(reader.result, f.name); }
             catch (err) { showToast(`OBJ import failed: ${err.message}`); }
           };
           reader.readAsText(f);
+        } else if (f.type.startsWith('video/') || f.type.startsWith('image/') || /\.(mp4|webm|mov|m4v|png|jpg|jpeg|webp)$/i.test(low)) {
+          mediaStudio.registerUploadedFile(f);
         } else {
-          showToast('Drop a .obj 3D model file to import it onto the stage');
+          showToast('Drop a .obj 3D model, video (.mp4/.webm), or image to insert into the 3D scene');
         }
       });
     }
@@ -8716,10 +9761,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         });
         selectedKeyframe = { target: 'camera', kfId: id };
       }
+      project.camera.keyframes.sort((a, b) => a.t - b.t);
       camManualOverride = false;
       updateCamDirtyBadge();
       renderTimeline();
       renderOutliner();
+      if (activeInspectorTab === 'camera') renderInspector();
+      drawCameraRadar();
       showToast(`Camera keyframe saved at ${formatTime(tRound)}`);
     }
 
@@ -8737,8 +9785,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         obj.keyframes.push({ id, t: tRound, pos: [...obj.pos], rot: [...obj.rot], scale: [...obj.scale], ease: 'smooth' });
         selectedKeyframe = { target: obj.id, kfId: id };
       }
+      obj.keyframes.sort((a, b) => a.t - b.t);
       renderTimeline();
       renderOutliner();
+      if (activeInspectorTab === 'object') renderInspector();
       showToast(`Saved ${obj.name} keyframe at ${formatTime(tRound)}`);
     }
 
@@ -9111,7 +10161,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         }`;
         row.innerHTML = `
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background:${obj.type === 'title_card' ? (obj.params.accentColor || '#f97316') : obj.material.color}"></span>
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${obj.type === 'video_subject' ? '#10b981' : (obj.type === 'title_card' ? (obj.params.accentColor || '#f97316') : obj.material.color)}"></span>
             <span class="truncate ${obj.visible ? '' : 'opacity-45 line-through'}">${escapeHtml(obj.name)}</span>
           </div>
           <div class="flex items-center gap-0.5 shrink-0">
@@ -9348,10 +10398,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       return wrap;
     }
 
-    // Master Preset Vault Modal Renderer (174+ Built-in + Custom Saved Presets)
+    // Master Preset Vault Modal Renderer (174+ Built-in + Custom Saved Presets & Camera Moves)
     let vaultActiveTab = 'All';
     function getAllPresetCount() {
-      return MATERIAL_PRESETS.length + LIGHTING_PRESETS.length + LOOK_PRESETS.length + CAMERA_RIG_LABELS.length + MOTION_PRESETS.length + customPresets.length;
+      return MATERIAL_PRESETS.length + LIGHTING_PRESETS.length + LOOK_PRESETS.length + CAMERA_RIG_LABELS.length + MOTION_PRESETS.length + customPresets.length + customCameraMoves.length;
     }
     function updatePresetCountBadge() {
       const el = document.getElementById('preset-count-badge');
@@ -9378,10 +10428,14 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             if (p.lighting) Object.assign(project.lighting, p.lighting);
             if (p.post) Object.assign(project.post, p.post);
             const sel = project.objects.find(o => o.id === selectedObjId);
-            if (p.material && sel && sel.type !== 'title_card' && sel.type !== 'particles') Object.assign(sel.material, p.material);
+            if (p.material && sel && sel.type !== 'title_card' && sel.type !== 'particles' && sel.type !== 'video_subject') Object.assign(sel.material, p.material);
             renderInspector();
             showToast(`Applied custom preset: ${p.name}`);
           }
+        })),
+        ...customCameraMoves.map((m, idx) => ({
+          group: 'My Saved', sub: `Camera Move · ${(m.kfs || []).length} keys`, name: m.name, swatch: 'linear-gradient(135deg,#38bdf8,#f97316)', customCamIdx: idx,
+          apply: () => applySavedCameraMove(m)
         }))
       ];
 
@@ -9422,6 +10476,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           <div class="flex items-center justify-between w-full">
             <span class="text-[10px] text-[var(--muted-foreground)] truncate">${escapeHtml(item.sub)}</span>
             ${item.customIdx != null ? `<span data-del-custom="${item.customIdx}" class="text-[10px] text-[var(--error)] px-1 rounded hover:bg-[var(--error)]/15">Del</span>` : ''}
+            ${item.customCamIdx != null ? `<span data-del-cam="${item.customCamIdx}" class="text-[10px] text-[var(--error)] px-1 rounded hover:bg-[var(--error)]/15">Del</span>` : ''}
           </div>
         `;
         card.addEventListener('click', (ev) => {
@@ -9432,6 +10487,16 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             persistCustomPresets();
             renderPresetVault();
             showToast('Deleted custom preset');
+            return;
+          }
+          const delCam = ev.target.closest('[data-del-cam]');
+          if (delCam) {
+            ev.stopPropagation();
+            customCameraMoves.splice(parseInt(delCam.dataset.delCam, 10), 1);
+            persistCustomCameraMoves();
+            renderPresetVault();
+            if (activeInspectorTab === 'camera') renderInspector();
+            showToast('Deleted saved camera move');
             return;
           }
           item.apply();
@@ -9456,6 +10521,546 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       vaultActiveTab = 'My Saved';
       renderPresetVault();
       showToast(`Saved "${name}" to Preset Vault`);
+    }
+
+    // =========================================================================
+    // 11B. INTUITIVE CAMERA MOTION STUDIO, ELEMENT ANIMATION DIRECTOR & GREEN SCREEN RIG
+    // =========================================================================
+    function toggleAutoKey(forceState = null) {
+      autoKeyEnabled = forceState !== null ? !!forceState : !autoKeyEnabled;
+      const btn = document.getElementById('btn-autokey');
+      if (btn) btn.classList.toggle('auto-key-active', autoKeyEnabled);
+      if (activeInspectorTab === 'object' || activeInspectorTab === 'camera') renderInspector();
+      showToast(autoKeyEnabled ? 'Auto-Key ON — drag camera or 3D objects to auto-record keyframes' : 'Auto-Key OFF');
+    }
+
+    function drawCameraRadar() {
+      const rCanvas = document.getElementById('cam-radar-canvas');
+      if (!rCanvas) return;
+      const ctx = rCanvas.getContext('2d');
+      const W = rCanvas.width, H = rCanvas.height;
+      const cx = W * 0.5, cy = H * 0.51;
+      const maxDist = 14.0;
+      const maxR = Math.min(W, H) * 0.36;
+
+      ctx.clearRect(0, 0, W, H);
+      // Background & radial rings
+      ctx.fillStyle = '#0e1118';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      for (const ringDist of [3.5, 7.0, 10.5, 14.0]) {
+        const rr = (ringDist / maxDist) * maxR;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Crosshair axes
+      ctx.beginPath();
+      ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
+      ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
+      ctx.stroke();
+
+      // Compass labels
+      ctx.fillStyle = 'rgba(148,163,184,0.65)';
+      ctx.font = '600 9px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('BACK', cx, cy - maxR - 5);
+      ctx.fillText('FRONT (0°)', cx, cy + maxR + 12);
+      ctx.textAlign = 'left';
+      ctx.fillText('L', cx - maxR - 12, cy + 3);
+      ctx.textAlign = 'right';
+      ctx.fillText('R', cx + maxR + 12, cy + 3);
+
+      const toRadarXY = (yawDeg, dist) => {
+        const rad = yawDeg * DEG2RAD;
+        const r = clamp(dist / maxDist, 0.08, 1.0) * maxR;
+        return [cx + Math.sin(rad) * r, cy + Math.cos(rad) * r];
+      };
+
+      // Stage objects as subtle stage dots
+      for (const o of project.objects) {
+        if (!o.visible) continue;
+        const tr = evaluateObjectTransform(o, currentTime);
+        const ox = cx + clamp(tr.pos[0] / maxDist, -0.9, 0.9) * maxR;
+        const oy = cy + clamp(tr.pos[2] / maxDist, -0.9, 0.9) * maxR;
+        ctx.fillStyle = o.type === 'video_subject' ? '#10b981' : (o.id === selectedObjId ? '#f97316' : 'rgba(148,163,184,0.45)');
+        ctx.beginPath();
+        ctx.arc(ox, oy, o.id === selectedObjId ? 3.8 : 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Camera motion path trajectory (0s -> duration)
+      const kfs = [...(project.camera.keyframes || [])].sort((a, b) => a.t - b.t);
+      const dur = project.meta.duration || 8;
+      if (kfs.length >= 2) {
+        const prevOverride = camManualOverride;
+        camManualOverride = false;
+        ctx.beginPath();
+        const steps = 40;
+        for (let i = 0; i <= steps; i++) {
+          const st = (i / steps) * dur;
+          const pose = evaluateCamera(st);
+          const [px, py] = toRadarXY(pose.yaw, pose.dist);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        camManualOverride = prevOverride;
+        ctx.strokeStyle = 'rgba(249,115,22,0.75)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Keyframe nodes along path
+        kfs.forEach((kf, idx) => {
+          const [kx, ky] = toRadarXY(kf.yaw, kf.dist);
+          ctx.fillStyle = idx === 0 ? '#10b981' : (idx === kfs.length - 1 ? '#ef4444' : '#fbbf24');
+          ctx.beginPath();
+          ctx.arc(kx, ky, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0b0e14';
+          ctx.font = '700 7px ui-sans-serif, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(idx === 0 ? 'S' : (idx === kfs.length - 1 ? 'E' : String(idx + 1)), kx, ky + 2.5);
+        });
+      }
+
+      // Live Camera Dot & FOV Cone
+      const live = evaluateCamera(currentTime);
+      const [camX, camY] = toRadarXY(live.yaw, live.dist);
+      const aimAngle = Math.atan2(cy - camY, cx - camX);
+      const halfFov = ((live.fov || 40) * 0.45) * DEG2RAD;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(camX, camY);
+      ctx.arc(camX, camY, 34, aimAngle - halfFov, aimAngle + halfFov);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(camX, camY);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(camX, camY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // HUD readout corner
+      ctx.fillStyle = 'rgba(226,232,240,0.85)';
+      ctx.font = '600 9px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`YAW ${Math.round(live.yaw)}° · DIST ${live.dist.toFixed(1)}m`, 7, 13);
+      ctx.textAlign = 'right';
+      ctx.fillText(`PITCH ${Math.round(live.pitch)}°`, W - 7, 13);
+    }
+
+    function bindCameraRadarInteractions(rCanvas) {
+      let dragging = false;
+      const updateFromPointer = (ev) => {
+        const rect = rCanvas.getBoundingClientRect();
+        const nx = ((ev.clientX - rect.left) / rect.width) * rCanvas.width;
+        const ny = ((ev.clientY - rect.top) / rect.height) * rCanvas.height;
+        const cx = rCanvas.width * 0.5, cy = rCanvas.height * 0.51;
+        const maxR = Math.min(rCanvas.width, rCanvas.height) * 0.36;
+        const dx = nx - cx, dy = ny - cy;
+        const r = Math.hypot(dx, dy);
+        const yaw = Math.round(Math.atan2(dx, dy) / DEG2RAD);
+        const dist = clamp(Number(((r / maxR) * 14.0).toFixed(2)), 1.8, 16.0);
+        const live = evaluateCamera(currentTime);
+        if (!camManualOverride) {
+          project.camera.pitch = live.pitch;
+          project.camera.target = [...live.target];
+          project.camera.fov = live.fov;
+          project.camera.roll = live.roll;
+        }
+        project.camera.yaw = yaw;
+        project.camera.dist = dist;
+        camManualOverride = true;
+        updateCamDirtyBadge();
+        drawCameraRadar();
+      };
+      rCanvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        rCanvas.setPointerCapture(e.pointerId);
+        updateFromPointer(e);
+      });
+      rCanvas.addEventListener('pointermove', (e) => {
+        if (dragging) updateFromPointer(e);
+      });
+      rCanvas.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        if (autoKeyEnabled) addCameraKeyframe(currentTime);
+      });
+    }
+
+    function setCameraMotionPoint(slot) {
+      const dur = project.meta.duration || 8;
+      const targetT = slot === 'start' ? 0 : (slot === 'mid' ? Number((dur * 0.5).toFixed(2)) : dur);
+      const pose = evaluateCamera(currentTime);
+      // Preserve current camera view and stamp it at targetT
+      project.camera.yaw = pose.yaw;
+      project.camera.pitch = pose.pitch;
+      project.camera.dist = pose.dist;
+      project.camera.target = [...pose.target];
+      project.camera.fov = pose.fov;
+      project.camera.roll = pose.roll;
+      camManualOverride = true;
+      currentTime = targetT;
+      updatePlayheadVisual();
+      addCameraKeyframe(targetT);
+    }
+
+    function jumpCameraAngle(angle) {
+      const live = evaluateCamera(currentTime);
+      const presets = {
+        front: { yaw: 0, pitch: 8, dist: 5.4, fov: 38, roll: 0 },
+        left:  { yaw: -45, pitch: 12, dist: 5.6, fov: 38, roll: 0 },
+        right: { yaw: 45, pitch: 12, dist: 5.6, fov: 38, roll: 0 },
+        back:  { yaw: 180, pitch: 14, dist: 6.0, fov: 40, roll: 0 },
+        low:   { yaw: -12, pitch: -8, dist: 4.8, fov: 44, roll: -2 },
+        top:   { yaw: 0, pitch: 52, dist: 7.4, fov: 40, roll: 0 },
+        close: { yaw: live.yaw, pitch: 6, dist: 3.1, fov: 32, roll: 0 },
+        wide:  { yaw: live.yaw, pitch: 14, dist: 9.2, fov: 50, roll: 0 }
+      };
+      const cfg = presets[angle];
+      if (!cfg) return;
+      Object.assign(project.camera, cfg);
+      camManualOverride = true;
+      updateCamDirtyBadge();
+      if (autoKeyEnabled) addCameraKeyframe(currentTime);
+      else if (activeInspectorTab === 'camera') renderInspector();
+      drawCameraRadar();
+      showToast(`Camera Angle: ${angle.toUpperCase()}`);
+    }
+
+    function applyQuickCameraDirection(dir) {
+      snapshotProject();
+      const dur = project.meta.duration || 8;
+      const mid = Number((dur * 0.5).toFixed(2));
+      const base = evaluateCamera(currentTime);
+      const t0 = [...base.target];
+      let kfs = [];
+      if (dir === 'push_in') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw - 6, pitch: base.pitch + 3, dist: clamp(base.dist + 2.6, 3.0, 16), target: t0, fov: base.fov + 4, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw + 6, pitch: base.pitch - 2, dist: clamp(base.dist - 1.6, 2.2, 12), target: t0, fov: clamp(base.fov - 4, 22, 70), roll: 0, ease: 'smooth' }
+        ];
+      } else if (dir === 'pull_out') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw, pitch: base.pitch - 2, dist: clamp(base.dist - 1.6, 2.2, 10), target: t0, fov: clamp(base.fov - 4, 24, 65), roll: 0, ease: 'expoOut' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw + 14, pitch: base.pitch + 10, dist: clamp(base.dist + 3.2, 4.5, 16), target: t0, fov: base.fov + 6, roll: 0, ease: 'smooth' }
+        ];
+      } else if (dir === 'orbit_l') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw + 42, pitch: base.pitch, dist: base.dist, target: t0, fov: base.fov, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw - 42, pitch: base.pitch, dist: base.dist, target: t0, fov: base.fov, roll: 0, ease: 'smooth' }
+        ];
+      } else if (dir === 'orbit_r') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw - 42, pitch: base.pitch, dist: base.dist, target: t0, fov: base.fov, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw + 42, pitch: base.pitch, dist: base.dist, target: t0, fov: base.fov, roll: 0, ease: 'smooth' }
+        ];
+      } else if (dir === 'pan_lr') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw - 10, pitch: base.pitch, dist: base.dist, target: [t0[0] - 1.35, t0[1], t0[2]], fov: base.fov, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw + 10, pitch: base.pitch, dist: base.dist, target: [t0[0] + 1.35, t0[1], t0[2]], fov: base.fov, roll: 0, ease: 'smooth' }
+        ];
+      } else if (dir === 'crane_up') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw - 12, pitch: -8, dist: base.dist, target: [t0[0], t0[1] - 0.35, t0[2]], fov: base.fov + 2, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw + 12, pitch: 36, dist: clamp(base.dist + 1.2, 3.0, 16), target: [t0[0], t0[1] + 0.45, t0[2]], fov: base.fov - 2, roll: 0, ease: 'smooth' }
+        ];
+      } else if (dir === 'swoop') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw - 58, pitch: 38, dist: clamp(base.dist + 2.8, 4.5, 16), target: t0, fov: 46, roll: -4, ease: 'expoOut' },
+          { id: makeId('ck'), t: mid, yaw: base.yaw, pitch: 6, dist: clamp(base.dist - 0.6, 2.8, 12), target: t0, fov: 36, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw + 36, pitch: 14, dist: base.dist, target: t0, fov: 38, roll: 2, ease: 'smooth' }
+        ];
+      } else if (dir === 'dolly_z') {
+        kfs = [
+          { id: makeId('ck'), t: 0, yaw: base.yaw - 6, pitch: base.pitch, dist: 8.6, target: t0, fov: 25, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: mid, yaw: base.yaw, pitch: base.pitch, dist: 3.9, target: t0, fov: 56, roll: 0, ease: 'smooth' },
+          { id: makeId('ck'), t: dur, yaw: base.yaw + 6, pitch: base.pitch, dist: 7.4, target: t0, fov: 28, roll: 0, ease: 'smooth' }
+        ];
+      }
+      project.camera.keyframes = kfs;
+      camManualOverride = false;
+      currentTime = 0;
+      updateCamDirtyBadge();
+      updatePlayheadVisual();
+      renderTimeline();
+      renderOutliner();
+      if (activeInspectorTab === 'camera') renderInspector();
+      drawCameraRadar();
+      showToast(`Applied camera direction: ${dir.replace('_', ' ')}`);
+    }
+
+    function saveCurrentCameraMove(customName = '') {
+      const dur = Math.max(0.1, project.meta.duration || 8);
+      let kfs = [...(project.camera.keyframes || [])].sort((a, b) => a.t - b.t);
+      if (!kfs.length) {
+        const pose = evaluateCamera(currentTime);
+        kfs = [{ t: 0, yaw: pose.yaw, pitch: pose.pitch, dist: pose.dist, target: [...pose.target], fov: pose.fov, roll: pose.roll, ease: 'smooth' }];
+      }
+      const normKfs = kfs.map(k => ({
+        u: clamp(k.t / dur, 0, 1),
+        yaw: k.yaw, pitch: k.pitch, dist: k.dist,
+        target: [...(k.target || [0, 0, 0])],
+        fov: k.fov ?? 40, roll: k.roll ?? 0, ease: k.ease || 'smooth'
+      }));
+      const name = (customName || '').trim() || `Camera Move #${customCameraMoves.length + 1}`;
+      customCameraMoves.unshift({
+        id: `cmove_${Date.now()}`,
+        name,
+        shake: project.camera.shake || 0,
+        autoOrbit: project.camera.autoOrbit || 0,
+        beatPunch: project.camera.beatPunch || 0,
+        kfs: normKfs
+      });
+      persistCustomCameraMoves();
+      updatePresetCountBadge();
+      if (activeInspectorTab === 'camera') renderInspector();
+      showToast(`Saved camera move "${name}"`);
+    }
+
+    function applySavedCameraMove(move) {
+      if (!move || !Array.isArray(move.kfs)) return;
+      snapshotProject();
+      const dur = project.meta.duration || 8;
+      project.camera.keyframes = move.kfs.map(k => ({
+        id: makeId('ck'),
+        t: Number((clamp(k.u ?? 0, 0, 1) * dur).toFixed(2)),
+        yaw: k.yaw, pitch: k.pitch, dist: k.dist,
+        target: [...(k.target || [0, 0, 0])],
+        fov: k.fov ?? 40, roll: k.roll ?? 0, ease: k.ease || 'smooth'
+      }));
+      project.camera.shake = move.shake ?? 0;
+      project.camera.autoOrbit = move.autoOrbit ?? 0;
+      project.camera.beatPunch = move.beatPunch ?? 0;
+      camManualOverride = false;
+      currentTime = 0;
+      updateCamDirtyBadge();
+      updatePlayheadVisual();
+      renderTimeline();
+      renderOutliner();
+      if (activeInspectorTab === 'camera') renderInspector();
+      drawCameraRadar();
+      showToast(`Loaded saved camera move "${move.name}"`);
+    }
+
+    function setObjectPoseKey(obj, slot) {
+      if (!obj) return;
+      const dur = project.meta.duration || 8;
+      const targetT = slot === 'start' ? 0 : (slot === 'mid' ? Number((dur * 0.5).toFixed(2)) : dur);
+      currentTime = targetT;
+      updatePlayheadVisual();
+      addObjectKeyframe(obj.id, targetT);
+    }
+
+    function applyQuickElementAnim(obj, preset) {
+      if (!obj) return;
+      snapshotProject();
+      const dur = project.meta.duration || 8;
+      const mid = Number((dur * 0.5).toFixed(2));
+      const p = [...obj.pos], r = [...obj.rot], s = [...obj.scale];
+      let kfs = [];
+      if (preset === 'slide_l') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [p[0] - 3.6, p[1], p[2]], rot: [r[0], r[1] - 18, r[2]], scale: [...s], ease: 'expoOut' },
+          { id: makeId('ok'), t: Math.min(1.6, dur * 0.3), pos: [...p], rot: [...r], scale: [...s], ease: 'smooth' },
+          { id: makeId('ok'), t: dur, pos: [p[0] + 0.3, p[1], p[2]], rot: [...r], scale: [...s], ease: 'smooth' }
+        ];
+      } else if (preset === 'slide_r') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [p[0] + 3.6, p[1], p[2]], rot: [r[0], r[1] + 18, r[2]], scale: [...s], ease: 'expoOut' },
+          { id: makeId('ok'), t: Math.min(1.6, dur * 0.3), pos: [...p], rot: [...r], scale: [...s], ease: 'smooth' },
+          { id: makeId('ok'), t: dur, pos: [p[0] - 0.3, p[1], p[2]], rot: [...r], scale: [...s], ease: 'smooth' }
+        ];
+      } else if (preset === 'rise_up') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [p[0], p[1] - 2.4, p[2]], rot: [r[0] + 10, r[1], r[2]], scale: [s[0]*0.85, s[1]*0.85, s[2]*0.85], ease: 'backOut' },
+          { id: makeId('ok'), t: Math.min(1.5, dur * 0.28), pos: [...p], rot: [...r], scale: [...s], ease: 'smooth' },
+          { id: makeId('ok'), t: dur, pos: [p[0], p[1] + 0.25, p[2]], rot: [...r], scale: [...s], ease: 'smooth' }
+        ];
+      } else if (preset === 'drop_in') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [p[0], p[1] + 3.2, p[2]], rot: [r[0] - 12, r[1], r[2]], scale: [...s], ease: 'backOut' },
+          { id: makeId('ok'), t: Math.min(1.4, dur * 0.26), pos: [...p], rot: [...r], scale: [...s], ease: 'smooth' }
+        ];
+      } else if (preset === 'pop_zoom') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [...p], rot: [r[0], r[1] - 25, r[2]], scale: [0.05, 0.05, 0.05], ease: 'backOut' },
+          { id: makeId('ok'), t: Math.min(1.2, dur * 0.22), pos: [...p], rot: [...r], scale: [...s], ease: 'smooth' },
+          { id: makeId('ok'), t: dur, pos: [...p], rot: [r[0], r[1] + 10, r[2]], scale: [s[0]*1.06, s[1]*1.06, s[2]*1.06], ease: 'smooth' }
+        ];
+      } else if (preset === 'spin_360') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [...p], rot: [r[0], r[1], r[2]], scale: [...s], ease: 'linear' },
+          { id: makeId('ok'), t: dur, pos: [...p], rot: [r[0], r[1] + 360, r[2]], scale: [...s], ease: 'linear' }
+        ];
+      } else if (preset === 'swoop_arc') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [p[0] - 2.2, p[1] + 0.6, p[2] - 1.8], rot: [r[0], r[1] - 28, r[2] - 8], scale: [...s], ease: 'smooth' },
+          { id: makeId('ok'), t: mid, pos: [p[0], p[1] + 0.15, p[2] + 0.6], rot: [...r], scale: [...s], ease: 'smooth' },
+          { id: makeId('ok'), t: dur, pos: [p[0] + 2.2, p[1] + 0.5, p[2] - 1.4], rot: [r[0], r[1] + 28, r[2] + 8], scale: [...s], ease: 'smooth' }
+        ];
+      } else if (preset === 'hover_loop') {
+        kfs = [
+          { id: makeId('ok'), t: 0, pos: [...p], rot: [...r], scale: [...s], ease: 'sineInOut' },
+          { id: makeId('ok'), t: mid, pos: [p[0], p[1] + 0.42, p[2]], rot: [r[0], r[1] + 12, r[2] + 3], scale: [s[0]*1.05, s[1]*1.05, s[2]*1.05], ease: 'sineInOut' },
+          { id: makeId('ok'), t: dur, pos: [...p], rot: [...r], scale: [...s], ease: 'sineInOut' }
+        ];
+      }
+      obj.keyframes = kfs;
+      currentTime = 0;
+      updatePlayheadVisual();
+      renderTimeline();
+      renderOutliner();
+      if (activeInspectorTab === 'object') renderInspector();
+      showToast(`Animated "${obj.name}" (${preset.replace('_', ' ')})`);
+    }
+
+    function renderGreenScreenControls() {
+      const box = document.getElementById('gs-keyer-controls');
+      if (!box) return;
+      box.innerHTML = '';
+      const subj = getActiveVideoSubject();
+      const matteChk = document.getElementById('gs-matte-check');
+      if (!subj) {
+        box.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-2">Click <strong>Start Live Camera</strong>, <strong>Demo Green Screen</strong>, or <strong>Upload Video / Image</strong> on the left to create a live keyed 3D subject layer.</div>`;
+        if (matteChk) matteChk.checked = false;
+        return;
+      }
+      const p = subj.params;
+      if (matteChk) matteChk.checked = !!p.matteView;
+
+      box.appendChild(selectRow('Key Removal Mode', p.keyMode ?? 0, [
+        [0, 'Chroma Key (Green / Blue / Any)'],
+        [1, 'Luma Dark Key (Remove Black BG)'],
+        [2, 'White Studio Key (Remove White BG)'],
+        [3, 'Full Frame (No Keying)']
+      ], v => { p.keyMode = parseInt(v, 10); if (activeInspectorTab === 'object') renderInspector(); }));
+
+      box.appendChild(colorRow('Key Color', p.keyColor || '#00b140', v => { p.keyColor = v; if (activeInspectorTab === 'object') renderInspector(); }));
+      box.appendChild(sliderRow('Key Tolerance / Similarity', p.similarity ?? 0.25, 0.04, 0.72, 0.01, v => { p.similarity = v; }));
+      box.appendChild(sliderRow('Edge Feather / Smoothness', p.smoothness ?? 0.12, 0.01, 0.45, 0.01, v => { p.smoothness = v; }));
+      box.appendChild(sliderRow('Spill Suppression', p.spill ?? 0.78, 0, 1.0, 0.02, v => { p.spill = v; }));
+      box.appendChild(sliderRow('Edge Choke / Shrink', p.choke ?? 0.0, -0.25, 0.25, 0.01, v => { p.choke = v; }));
+      box.appendChild(sliderRow('3D Stage Light-Wrap', p.lightWrap ?? 0.42, 0, 1.4, 0.02, v => { p.lightWrap = v; }));
+      box.appendChild(sliderRow('Subject Exposure', p.exposure ?? 1.05, 0.4, 1.8, 0.02, v => { p.exposure = v; }));
+      box.appendChild(sliderRow('Subject Saturation', p.saturation ?? 1.0, 0.0, 1.8, 0.02, v => { p.saturation = v; }));
+
+      const toggles = document.createElement('div');
+      toggles.className = 'grid grid-cols-2 gap-x-3 gap-y-1 pt-1 border-t border-[var(--border)]';
+      toggles.appendChild(toggleRow('Face 3D Camera', !!p.billboard, v => { p.billboard = v; }));
+      toggles.appendChild(toggleRow('Mirror Flip X', !!p.flipX, v => { p.flipX = v; }));
+      toggles.appendChild(toggleRow('Curved Screen', !!p.curved, v => { p.curved = v; }));
+      toggles.appendChild(toggleRow('3D Hologram FX', !!p.holoMode, v => { p.holoMode = v; }));
+      box.appendChild(toggles);
+
+      const cropWrap = document.createElement('div');
+      cropWrap.className = 'pt-1.5 border-t border-[var(--border)] space-y-1.5';
+      cropWrap.innerHTML = `<div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Garbage Matte Crop (Trim Edges)</div>`;
+      const cropGrid = document.createElement('div');
+      cropGrid.className = 'grid grid-cols-2 gap-x-3 gap-y-1.5';
+      cropGrid.appendChild(sliderRow('Crop Left', p.cropL || 0, 0, 0.45, 0.01, v => { p.cropL = v; }));
+      cropGrid.appendChild(sliderRow('Crop Right', p.cropR || 0, 0, 0.45, 0.01, v => { p.cropR = v; }));
+      cropGrid.appendChild(sliderRow('Crop Top', p.cropT || 0, 0, 0.45, 0.01, v => { p.cropT = v; }));
+      cropGrid.appendChild(sliderRow('Crop Bottom', p.cropB || 0, 0, 0.45, 0.01, v => { p.cropB = v; }));
+      cropWrap.appendChild(cropGrid);
+      box.appendChild(cropWrap);
+    }
+
+    function applyVirtualStagePreset(stageId) {
+      snapshotProject();
+      const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      if (!mediaStudio.webcamActive && subj.params.sourceMode !== 'footage') {
+        mediaStudio.demoActive = true;
+        subj.params.sourceMode = 'demo';
+        mediaStudio.updateBadge('DEMO GREEN SCREEN · 640×360 @ 30fps');
+      }
+      const floorY = project.lighting.floorY ?? -1.05;
+      const stages = {
+        news_anchor: {
+          backdrop: 'broadcast', skyStyle: 4, floorMode: 'reflective', floorReflect: 0.58,
+          keyColor: '#f8fafc', keyIntensity: 2.3, rimColor: '#38bdf8', rimIntensity: 1.9, accentColor: '#ef4444', accentIntensity: 1.8,
+          subjPos: [0, floorY + 0.92, 0.45], width: 3.1, height: 1.78, lightWrap: 0.45, holoMode: false, billboard: true,
+          cam: { yaw: -8, pitch: 8, dist: 5.0, target: [0, floorY + 1.0, 0], fov: 36 }
+        },
+        keynote: {
+          backdrop: 'midnight', skyStyle: 4, floorMode: 'reflective', floorReflect: 0.65,
+          keyColor: '#ffffff', keyIntensity: 2.5, rimColor: '#f97316', rimIntensity: 2.0, accentColor: '#38bdf8', accentIntensity: 2.0,
+          subjPos: [0, floorY + 0.96, 0.6], width: 3.2, height: 1.85, lightWrap: 0.52, holoMode: false, billboard: true,
+          cam: { yaw: 12, pitch: 10, dist: 5.4, target: [0, floorY + 1.0, 0], fov: 38 }
+        },
+        podcast: {
+          backdrop: 'studio_warm', skyStyle: 0, floorMode: 'solid', floorReflect: 0.28,
+          keyColor: '#ffe4c4', keyIntensity: 2.2, rimColor: '#f59e0b', rimIntensity: 1.7, accentColor: '#a855f7', accentIntensity: 1.6,
+          subjPos: [0, floorY + 0.95, 0.5], width: 3.0, height: 1.75, lightWrap: 0.48, holoMode: false, billboard: false,
+          cam: { yaw: -6, pitch: 6, dist: 4.4, target: [0, floorY + 0.98, 0.3], fov: 34 }
+        },
+        cyber_walkin: {
+          backdrop: 'cyber', skyStyle: 1, floorMode: 'grid', floorReflect: 0.72,
+          keyColor: '#e0f2fe', keyIntensity: 2.1, rimColor: '#ec4899', rimIntensity: 2.8, accentColor: '#06b6d4', accentIntensity: 2.9,
+          subjPos: [0, floorY + 0.96, 0.75], width: 3.25, height: 1.88, lightWrap: 0.72, holoMode: false, billboard: true,
+          cam: { yaw: -16, pitch: 8, dist: 5.2, target: [0, floorY + 1.0, 0.2], fov: 40 }
+        },
+        music_perf: {
+          backdrop: 'aurora', skyStyle: 2, floorMode: 'reflective', floorReflect: 0.82,
+          keyColor: '#fdf2f8', keyIntensity: 2.3, rimColor: '#a855f7', rimIntensity: 3.0, accentColor: '#22d3ee', accentIntensity: 3.1,
+          subjPos: [0, floorY + 0.98, 0.65], width: 3.3, height: 1.9, lightWrap: 0.68, holoMode: false, billboard: true,
+          cam: { yaw: 20, pitch: 4, dist: 5.0, target: [0, floorY + 1.0, 0.2], fov: 42 }
+        },
+        holo_call: {
+          backdrop: 'obsidian', skyStyle: 5, floorMode: 'radial', floorReflect: 0.62,
+          keyColor: '#bae6fd', keyIntensity: 1.8, rimColor: '#38bdf8', rimIntensity: 3.2, accentColor: '#0ea5e9', accentIntensity: 3.0,
+          subjPos: [0, floorY + 1.12, 0.4], width: 2.9, height: 1.7, lightWrap: 0.85, holoMode: true, billboard: true,
+          cam: { yaw: -14, pitch: 12, dist: 4.8, target: [0, floorY + 1.05, 0.2], fov: 38 }
+        }
+      };
+      const st = stages[stageId] || stages.keynote;
+      Object.assign(project.lighting, {
+        backdrop: st.backdrop, skyStyle: st.skyStyle, floorMode: st.floorMode, floorReflect: st.floorReflect,
+        keyColor: st.keyColor, keyIntensity: st.keyIntensity, rimColor: st.rimColor, rimIntensity: st.rimIntensity,
+        accentColor: st.accentColor, accentIntensity: st.accentIntensity
+      });
+      subj.pos = [...st.subjPos];
+      subj.params.width = st.width;
+      subj.params.height = st.height;
+      subj.params.lightWrap = st.lightWrap;
+      subj.params.holoMode = st.holoMode;
+      subj.params.billboard = st.billboard;
+      project.camera.trackObjId = subj.id;
+      const dur = project.meta.duration || 8;
+      project.camera.keyframes = [
+        { id: makeId('ck'), t: 0, yaw: st.cam.yaw - 14, pitch: st.cam.pitch, dist: st.cam.dist + 0.7, target: [...st.cam.target], fov: st.cam.fov, roll: 0, ease: 'smooth' },
+        { id: makeId('ck'), t: dur, yaw: st.cam.yaw + 14, pitch: st.cam.pitch + 3, dist: st.cam.dist - 0.5, target: [...st.cam.target], fov: st.cam.fov, roll: 0, ease: 'smooth' }
+      ];
+      camManualOverride = false;
+      currentTime = 0;
+      updateCamDirtyBadge();
+      updatePlayheadVisual();
+      renderGreenScreenControls();
+      syncAllUI();
+      showToast(`Virtual Stage Ready: ${stageId.replace('_', ' ')}`);
+    }
+
+    function openGreenScreenStudio() {
+      mediaStudio.refreshDevices();
+      renderGreenScreenControls();
+      mediaStudio.syncRecordUI();
+      document.getElementById('greenscreen-modal').classList.remove('hidden');
+    }
+
+    function closeGreenScreenStudio() {
+      document.getElementById('greenscreen-modal').classList.add('hidden');
     }
 
     function renderInspector() {
@@ -9530,6 +11135,54 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         body.appendChild(head);
 
         // Type-Specific Content Panel
+        if (obj.type === 'video_subject') {
+          const p = obj.params || (obj.params = {});
+          const vc = sectionCard('Footage & Real-Time Background Removal');
+          const srcInfo = document.createElement('div');
+          srcInfo.className = 'flex items-center justify-between gap-1.5 text-[11px] bg-[var(--content)] border border-[var(--border)] rounded px-2 py-1';
+          srcInfo.innerHTML = `<span class="truncate text-[var(--foreground)] font-medium">${escapeHtml(p.mediaName || (p.sourceMode === 'webcam' ? 'Live Webcam Feed' : 'Demo Green Screen'))}</span><span class="font-mono text-[10px] text-[var(--success)] uppercase shrink-0">${escapeHtml(p.sourceMode || 'demo')}</span>`;
+          vc.appendChild(srcInfo);
+
+          const srcBtns = document.createElement('div');
+          srcBtns.className = 'grid grid-cols-2 gap-1.5';
+          srcBtns.innerHTML = `
+            <button type="button" data-vs="studio" class="px-2 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Green Screen Rig</button>
+            <label class="text-center px-2 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer">Upload Footage<input type="file" accept="video/*,image/*" class="hidden" /></label>
+            <button type="button" data-vs="webcam" class="mini-action-btn text-center">Live Webcam</button>
+            <button type="button" data-vs="demo" class="mini-action-btn text-center">Demo Talent</button>
+          `;
+          srcBtns.querySelector('[data-vs="studio"]').addEventListener('click', openGreenScreenStudio);
+          srcBtns.querySelector('input').addEventListener('change', (e) => { if (e.target.files[0]) mediaStudio.registerUploadedFile(e.target.files[0], obj); });
+          srcBtns.querySelector('[data-vs="webcam"]').addEventListener('click', () => mediaStudio.startWebcam(obj));
+          srcBtns.querySelector('[data-vs="demo"]').addEventListener('click', () => mediaStudio.startDemo(obj));
+          vc.appendChild(srcBtns);
+
+          vc.appendChild(selectRow('Key Removal Mode', p.keyMode ?? 0, [
+            [0, 'Chroma Key (Green/Blue)'], [1, 'Luma Dark (Black BG)'], [2, 'White Studio BG'], [3, 'Full Frame (No Key)']
+          ], v => { p.keyMode = parseInt(v, 10); }));
+          vc.appendChild(colorRow('Key Color', p.keyColor || '#00b140', v => { p.keyColor = v; }));
+          vc.appendChild(sliderRow('Key Tolerance', p.similarity ?? 0.25, 0.04, 0.72, 0.01, v => { p.similarity = v; }));
+          vc.appendChild(sliderRow('Edge Feather', p.smoothness ?? 0.12, 0.01, 0.45, 0.01, v => { p.smoothness = v; }));
+          vc.appendChild(sliderRow('Spill Suppression', p.spill ?? 0.78, 0, 1.0, 0.02, v => { p.spill = v; }));
+          vc.appendChild(sliderRow('Edge Choke', p.choke ?? 0.0, -0.25, 0.25, 0.01, v => { p.choke = v; }));
+          vc.appendChild(sliderRow('3D Stage Light-Wrap', p.lightWrap ?? 0.42, 0, 1.4, 0.02, v => { p.lightWrap = v; }));
+          vc.appendChild(sliderRow('Exposure', p.exposure ?? 1.05, 0.4, 1.8, 0.02, v => { p.exposure = v; }));
+          vc.appendChild(sliderRow('Saturation', p.saturation ?? 1.0, 0.0, 1.8, 0.02, v => { p.saturation = v; }));
+          vc.appendChild(sliderRow('Plane Width', p.width || 3.1, 0.8, 7.0, 0.05, v => { p.width = v; }));
+          vc.appendChild(sliderRow('Plane Height', p.height || 1.75, 0.5, 5.0, 0.05, v => { p.height = v; }));
+          vc.appendChild(sliderRow('Opacity', obj.material.opacity ?? 1, 0.1, 1, 0.02, v => { obj.material.opacity = v; }));
+          vc.appendChild(toggleRow('Face 3D Camera (Billboard)', !!p.billboard, v => { p.billboard = v; }));
+          vc.appendChild(toggleRow('Curved Virtual Screen', !!p.curved, v => { p.curved = v; }));
+          vc.appendChild(toggleRow('Mirror Flip Horizontal', !!p.flipX, v => { p.flipX = v; }));
+          vc.appendChild(toggleRow('3D Hologram Scanlines', !!p.holoMode, v => { p.holoMode = v; }));
+          vc.appendChild(toggleRow('Inspect Alpha Matte (B&W)', !!p.matteView, v => { p.matteView = v; }));
+          vc.appendChild(sliderRow('Crop Left', p.cropL || 0, 0, 0.45, 0.01, v => { p.cropL = v; }));
+          vc.appendChild(sliderRow('Crop Right', p.cropR || 0, 0, 0.45, 0.01, v => { p.cropR = v; }));
+          vc.appendChild(sliderRow('Crop Top', p.cropT || 0, 0, 0.45, 0.01, v => { p.cropT = v; }));
+          vc.appendChild(sliderRow('Crop Bottom', p.cropB || 0, 0, 0.45, 0.01, v => { p.cropB = v; }));
+          body.appendChild(vc);
+        }
+
         if (obj.type === 'title_card') {
           const tc = sectionCard('3D Typography & Card');
           const addText = (lbl, field) => {
@@ -9634,38 +11287,106 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           body.appendChild(pt);
         }
 
+        // Intuitive Element Animation Director (Start/Mid/End + Auto-Key + 1-Click Paths + Keyframe Chips)
+        const animDir = sectionCard('Element Animation Director');
+        const stampRow = document.createElement('div');
+        stampRow.className = 'grid grid-cols-4 gap-1';
+        [
+          ['Set Start', () => setObjectPoseKey(obj, 'start')],
+          ['Set Mid', () => setObjectPoseKey(obj, 'mid')],
+          ['Set End', () => setObjectPoseKey(obj, 'end')],
+          [autoKeyEnabled ? 'Auto ●' : 'Auto ○', () => toggleAutoKey()]
+        ].forEach(([lbl, fn], idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `mini-action-btn text-center ${idx === 3 && autoKeyEnabled ? 'auto-key-active' : ''}`;
+          b.textContent = lbl;
+          b.addEventListener('click', fn);
+          stampRow.appendChild(b);
+        });
+        animDir.appendChild(stampRow);
+
+        const pathGrid = document.createElement('div');
+        pathGrid.className = 'grid grid-cols-4 gap-1';
+        [
+          ['Slide L', 'slide_l'], ['Slide R', 'slide_r'], ['Rise Up', 'rise_up'], ['Drop In', 'drop_in'],
+          ['Pop Zoom', 'pop_zoom'], ['360° Spin', 'spin_360'], ['Swoop', 'swoop_arc'], ['Hover', 'hover_loop']
+        ].forEach(([lbl, id]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mini-action-btn text-center';
+          b.textContent = lbl;
+          b.addEventListener('click', () => applyQuickElementAnim(obj, id));
+          pathGrid.appendChild(b);
+        });
+        animDir.appendChild(pathGrid);
+
+        if (obj.keyframes.length) {
+          const kfWrap = document.createElement('div');
+          kfWrap.className = 'flex flex-wrap gap-1 pt-1 border-t border-[var(--border)]';
+          const sortedKfs = [...obj.keyframes].sort((a, b) => a.t - b.t);
+          sortedKfs.forEach((kf) => {
+            const isSel = selectedKeyframe && selectedKeyframe.target === obj.id && selectedKeyframe.kfId === kf.id;
+            const chip = document.createElement('span');
+            chip.className = `kf-chip ${isSel ? 'active' : ''}`;
+            chip.innerHTML = `<span class="cursor-pointer" data-jump>${kf.t.toFixed(1)}s</span><select data-ease class="bg-transparent text-[10px] text-[var(--muted-foreground)] focus:outline-none"><option value="smooth" ${kf.ease==='smooth'?'selected':''}>Sm</option><option value="expoOut" ${kf.ease==='expoOut'?'selected':''}>Exp</option><option value="backOut" ${kf.ease==='backOut'?'selected':''}>Pop</option><option value="sineInOut" ${kf.ease==='sineInOut'?'selected':''}>Sin</option><option value="linear" ${kf.ease==='linear'?'selected':''}>Lin</option></select><button type="button" data-del class="text-[var(--error)] hover:opacity-80">×</button>`;
+            chip.querySelector('[data-jump]').addEventListener('click', () => {
+              currentTime = kf.t;
+              selectedKeyframe = { target: obj.id, kfId: kf.id };
+              updatePlayheadVisual();
+              renderTimeline();
+              renderInspector();
+            });
+            chip.querySelector('[data-ease]').addEventListener('change', (e) => {
+              snapshotProject();
+              kf.ease = e.target.value;
+            });
+            chip.querySelector('[data-del]').addEventListener('click', () => {
+              snapshotProject();
+              obj.keyframes = obj.keyframes.filter(k => k.id !== kf.id);
+              if (selectedKeyframe && selectedKeyframe.kfId === kf.id) selectedKeyframe = null;
+              renderTimeline(); renderOutliner(); renderInspector();
+            });
+            kfWrap.appendChild(chip);
+          });
+          animDir.appendChild(kfWrap);
+        }
+        body.appendChild(animDir);
+
         // Material Presets (50 Filterable Swatches)
-        if (obj.type !== 'particles' && obj.type !== 'title_card') {
+        if (obj.type !== 'particles' && obj.type !== 'title_card' && obj.type !== 'video_subject') {
           const mpCard = sectionCard(`Material Presets (${MATERIAL_PRESETS.length})`);
           mpCard.appendChild(buildFilterablePresetPicker('materials', MATERIAL_PRESETS, (preset) => applyMaterialPreset(obj, preset)));
           body.appendChild(mpCard);
         }
 
         // Advanced OpenPBR Material & Shaders Card
-        const matCard = sectionCard('Advanced PBR & Surface FX');
-        if (obj.type !== 'particles' && obj.type !== 'title_card') {
-          matCard.appendChild(colorRow('Surface Color', obj.material.color, v => { obj.material.color = v; renderOutliner(); }));
-          matCard.appendChild(sliderRow('Metallic', obj.material.metallic, 0, 1, 0.02, v => { obj.material.metallic = v; }));
-          matCard.appendChild(sliderRow('Roughness', obj.material.roughness, 0.04, 0.96, 0.02, v => { obj.material.roughness = v; }));
-          matCard.appendChild(sliderRow('Clearcoat Coat', obj.material.clearcoat ?? 0, 0, 1, 0.02, v => { obj.material.clearcoat = v; }));
-          matCard.appendChild(sliderRow('Clearcoat Gloss', obj.material.clearcoatRough ?? 0.1, 0.04, 0.5, 0.02, v => { obj.material.clearcoatRough = v; }));
-          matCard.appendChild(sliderRow('Iridescence Shift', obj.material.iridescence ?? 0, 0, 1, 0.02, v => { obj.material.iridescence = v; }));
-          matCard.appendChild(sliderRow('Rim Fresnel Glow', obj.material.fresnelGlow ?? 0, 0, 2.5, 0.05, v => { obj.material.fresnelGlow = v; }));
-          matCard.appendChild(colorRow('Rim Glow Color', obj.material.fresnelColor || '#38bdf8', v => { obj.material.fresnelColor = v; }));
-          matCard.appendChild(sliderRow('Tech Wire Overlay', obj.material.wireOverlay ?? 0, 0, 1, 0.02, v => { obj.material.wireOverlay = v; }));
-          matCard.appendChild(selectRow('Surface Shader (12)', obj.material.pattern || 0, [
-            [0, 'Smooth Studio'], [1, 'Technical Grid'], [2, 'Brushed Metal'],
-            [3, 'Carbon Twill Weave'], [4, 'Hologram Scanlines'], [5, 'Tech Dot Matrix'],
-            [6, 'Hex Cyber Mesh'], [7, 'Luxury Marble Veins'], [8, 'PCB Circuit Traces'],
-            [9, 'Damascus Steel'], [10, 'Voronoi Crystal'], [11, 'Neon Plasma Waves']
-          ], v => { obj.material.pattern = parseInt(v, 10); }));
+        if (obj.type !== 'video_subject') {
+          const matCard = sectionCard('Advanced PBR & Surface FX');
+          if (obj.type !== 'particles' && obj.type !== 'title_card') {
+            matCard.appendChild(colorRow('Surface Color', obj.material.color, v => { obj.material.color = v; renderOutliner(); }));
+            matCard.appendChild(sliderRow('Metallic', obj.material.metallic, 0, 1, 0.02, v => { obj.material.metallic = v; }));
+            matCard.appendChild(sliderRow('Roughness', obj.material.roughness, 0.04, 0.96, 0.02, v => { obj.material.roughness = v; }));
+            matCard.appendChild(sliderRow('Clearcoat Coat', obj.material.clearcoat ?? 0, 0, 1, 0.02, v => { obj.material.clearcoat = v; }));
+            matCard.appendChild(sliderRow('Clearcoat Gloss', obj.material.clearcoatRough ?? 0.1, 0.04, 0.5, 0.02, v => { obj.material.clearcoatRough = v; }));
+            matCard.appendChild(sliderRow('Iridescence Shift', obj.material.iridescence ?? 0, 0, 1, 0.02, v => { obj.material.iridescence = v; }));
+            matCard.appendChild(sliderRow('Rim Fresnel Glow', obj.material.fresnelGlow ?? 0, 0, 2.5, 0.05, v => { obj.material.fresnelGlow = v; }));
+            matCard.appendChild(colorRow('Rim Glow Color', obj.material.fresnelColor || '#38bdf8', v => { obj.material.fresnelColor = v; }));
+            matCard.appendChild(sliderRow('Tech Wire Overlay', obj.material.wireOverlay ?? 0, 0, 1, 0.02, v => { obj.material.wireOverlay = v; }));
+            matCard.appendChild(selectRow('Surface Shader (12)', obj.material.pattern || 0, [
+              [0, 'Smooth Studio'], [1, 'Technical Grid'], [2, 'Brushed Metal'],
+              [3, 'Carbon Twill Weave'], [4, 'Hologram Scanlines'], [5, 'Tech Dot Matrix'],
+              [6, 'Hex Cyber Mesh'], [7, 'Luxury Marble Veins'], [8, 'PCB Circuit Traces'],
+              [9, 'Damascus Steel'], [10, 'Voronoi Crystal'], [11, 'Neon Plasma Waves']
+            ], v => { obj.material.pattern = parseInt(v, 10); }));
+          }
+          matCard.appendChild(colorRow('Emissive Glow', obj.material.emissive || '#f97316', v => { obj.material.emissive = v; }));
+          matCard.appendChild(sliderRow('Glow Strength', obj.material.emissiveStrength, 0, 3.5, 0.05, v => { obj.material.emissiveStrength = v; }));
+          if (obj.type !== 'particles') {
+            matCard.appendChild(sliderRow('Opacity', obj.material.opacity ?? 1, 0.1, 1, 0.02, v => { obj.material.opacity = v; }));
+          }
+          body.appendChild(matCard);
         }
-        matCard.appendChild(colorRow('Emissive Glow', obj.material.emissive || '#f97316', v => { obj.material.emissive = v; }));
-        matCard.appendChild(sliderRow('Glow Strength', obj.material.emissiveStrength, 0, 3.5, 0.05, v => { obj.material.emissiveStrength = v; }));
-        if (obj.type !== 'particles') {
-          matCard.appendChild(sliderRow('Opacity', obj.material.opacity ?? 1, 0.1, 1, 0.02, v => { obj.material.opacity = v; }));
-        }
-        body.appendChild(matCard);
 
         // Transform Card
         const trCard = sectionCard('Transform');
@@ -9680,8 +11401,8 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         trBtns.className = 'grid grid-cols-3 gap-1';
         const trActs = [
           ['Reset Rot', () => { snapshotProject(); obj.rot = [0, 0, 0]; renderInspector(); }],
-          ['Drop Floor', () => { snapshotProject(); obj.pos[1] = (project.lighting.floorY ?? -1.05) + 0.5; renderInspector(); }],
-          ['Clear Keys', () => { snapshotProject(); obj.keyframes = []; renderTimeline(); renderOutliner(); showToast('Cleared object keyframes'); }]
+          ['Drop Floor', () => { snapshotProject(); obj.pos[1] = (project.lighting.floorY ?? -1.05) + (obj.type === 'video_subject' ? (obj.params.height || 1.75) * 0.5 : 0.5); renderInspector(); }],
+          ['Clear Keys', () => { snapshotProject(); obj.keyframes = []; renderTimeline(); renderOutliner(); renderInspector(); showToast('Cleared object keyframes'); }]
         ];
         for (const [lbl, fn] of trActs) {
           const b = document.createElement('button');
@@ -9751,6 +11472,157 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
 
       if (activeInspectorTab === 'camera') {
+        // 1. Visual Camera Direction & Motion Studio (Interactive Top-Down Radar + Quick Moves + Saved Library)
+        const dirStudio = sectionCard('Visual Camera Direction & Motion Studio');
+        const radarHint = document.createElement('div');
+        radarHint.className = 'text-[10px] text-[var(--muted-foreground)]';
+        radarHint.textContent = 'Drag on the top-down radar to aim camera yaw & distance live. Green = Start (S), Red = End (E).';
+        dirStudio.appendChild(radarHint);
+
+        const radarCanvas = document.createElement('canvas');
+        radarCanvas.id = 'cam-radar-canvas';
+        radarCanvas.width = 260;
+        radarCanvas.height = 170;
+        radarCanvas.className = 'cam-radar-canvas';
+        dirStudio.appendChild(radarCanvas);
+        bindCameraRadarInteractions(radarCanvas);
+
+        const camStampRow = document.createElement('div');
+        camStampRow.className = 'grid grid-cols-4 gap-1';
+        [
+          ['Set Start', () => setCameraMotionPoint('start')],
+          ['Set Mid', () => setCameraMotionPoint('mid')],
+          ['Set End', () => setCameraMotionPoint('end')],
+          [autoKeyEnabled ? 'Auto ●' : 'Auto ○', () => toggleAutoKey()]
+        ].forEach(([lbl, fn], idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `mini-action-btn text-center ${idx === 3 && autoKeyEnabled ? 'auto-key-active' : ''}`;
+          b.textContent = lbl;
+          b.addEventListener('click', fn);
+          camStampRow.appendChild(b);
+        });
+        dirStudio.appendChild(camStampRow);
+
+        const angleLbl = document.createElement('div');
+        angleLbl.className = 'text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] pt-0.5';
+        angleLbl.textContent = 'Quick Angle Compass';
+        dirStudio.appendChild(angleLbl);
+
+        const angleGrid = document.createElement('div');
+        angleGrid.className = 'grid grid-cols-4 gap-1';
+        [
+          ['Front', 'front'], ['Left 45°', 'left'], ['Right 45°', 'right'], ['Back', 'back'],
+          ['Hero Low', 'low'], ['Top 3/4', 'top'], ['Close-Up', 'close'], ['Wide', 'wide']
+        ].forEach(([lbl, id]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mini-action-btn text-center';
+          b.textContent = lbl;
+          b.addEventListener('click', () => jumpCameraAngle(id));
+          angleGrid.appendChild(b);
+        });
+        dirStudio.appendChild(angleGrid);
+
+        const sweepLbl = document.createElement('div');
+        sweepLbl.className = 'text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] pt-0.5';
+        sweepLbl.textContent = '1-Click Direction Sweeps (From Current Framing)';
+        dirStudio.appendChild(sweepLbl);
+
+        const sweepGrid = document.createElement('div');
+        sweepGrid.className = 'grid grid-cols-4 gap-1';
+        [
+          ['Push In', 'push_in'], ['Pull Out', 'pull_out'], ['Orbit L', 'orbit_l'], ['Orbit R', 'orbit_r'],
+          ['Pan L→R', 'pan_lr'], ['Crane Up', 'crane_up'], ['Swoop', 'swoop'], ['Vertigo', 'dolly_z']
+        ].forEach(([lbl, id]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mini-action-btn text-center';
+          b.textContent = lbl;
+          b.addEventListener('click', () => applyQuickCameraDirection(id));
+          sweepGrid.appendChild(b);
+        });
+        dirStudio.appendChild(sweepGrid);
+
+        // Look-At Subject Tracking Lock
+        const trackOpts = [['', 'Free Look-At Target'], ...project.objects.map(o => [o.id, `Track: ${o.name}`])];
+        dirStudio.appendChild(selectRow('Subject Tracking', project.camera.trackObjId || '', trackOpts, v => {
+          project.camera.trackObjId = v || null;
+          drawCameraRadar();
+          showToast(v ? 'Camera locked onto 3D subject' : 'Camera tracking unlocked');
+        }));
+
+        // Inline Camera Keyframe Chips
+        if ((project.camera.keyframes || []).length) {
+          const kfWrap = document.createElement('div');
+          kfWrap.className = 'flex flex-wrap gap-1 pt-1 border-t border-[var(--border)]';
+          const sortedKfs = [...project.camera.keyframes].sort((a, b) => a.t - b.t);
+          sortedKfs.forEach((kf) => {
+            const isSel = selectedKeyframe && selectedKeyframe.target === 'camera' && selectedKeyframe.kfId === kf.id;
+            const chip = document.createElement('span');
+            chip.className = `kf-chip ${isSel ? 'active' : ''}`;
+            chip.innerHTML = `<span class="cursor-pointer" data-jump>${kf.t.toFixed(1)}s</span><select data-ease class="bg-transparent text-[10px] text-[var(--muted-foreground)] focus:outline-none"><option value="smooth" ${kf.ease==='smooth'?'selected':''}>Sm</option><option value="expoOut" ${kf.ease==='expoOut'?'selected':''}>Exp</option><option value="backOut" ${kf.ease==='backOut'?'selected':''}>Pop</option><option value="sineInOut" ${kf.ease==='sineInOut'?'selected':''}>Sin</option><option value="linear" ${kf.ease==='linear'?'selected':''}>Lin</option></select><button type="button" data-del class="text-[var(--error)] hover:opacity-80">×</button>`;
+            chip.querySelector('[data-jump]').addEventListener('click', () => {
+              currentTime = kf.t;
+              camManualOverride = false;
+              selectedKeyframe = { target: 'camera', kfId: kf.id };
+              updateCamDirtyBadge();
+              updatePlayheadVisual();
+              renderTimeline();
+              renderInspector();
+            });
+            chip.querySelector('[data-ease]').addEventListener('change', (e) => {
+              snapshotProject();
+              kf.ease = e.target.value;
+            });
+            chip.querySelector('[data-del]').addEventListener('click', () => {
+              snapshotProject();
+              project.camera.keyframes = project.camera.keyframes.filter(k => k.id !== kf.id);
+              if (selectedKeyframe && selectedKeyframe.kfId === kf.id) selectedKeyframe = null;
+              renderTimeline(); renderOutliner(); renderInspector();
+            });
+            kfWrap.appendChild(chip);
+          });
+          dirStudio.appendChild(kfWrap);
+        }
+
+        // Save & Reuse Custom Camera Moves
+        const saveBox = document.createElement('div');
+        saveBox.className = 'pt-1.5 border-t border-[var(--border)] space-y-1.5';
+        saveBox.innerHTML = `
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Saved Custom Camera Moves (${customCameraMoves.length})</div>
+          <div class="flex items-center gap-1.5">
+            <input id="cam-move-name" type="text" placeholder="Name this camera move..." class="flex-1 min-w-0 bg-[var(--content)] border border-[var(--border)] rounded px-2 py-1 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="btn-save-cam-move" type="button" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">+ Save Move</button>
+          </div>
+        `;
+        const nameInp = saveBox.querySelector('#cam-move-name');
+        saveBox.querySelector('#btn-save-cam-move').addEventListener('click', () => saveCurrentCameraMove(nameInp.value));
+        nameInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveCurrentCameraMove(nameInp.value); });
+
+        if (customCameraMoves.length) {
+          const savedList = document.createElement('div');
+          savedList.className = 'flex flex-wrap gap-1';
+          customCameraMoves.forEach((mv, idx) => {
+            const pill = document.createElement('span');
+            pill.className = 'kf-chip';
+            pill.innerHTML = `<button type="button" data-load class="text-[var(--foreground)] hover:text-[var(--primary)] font-medium truncate max-w-[130px]">${escapeHtml(mv.name)}</button><span class="text-[9px] text-[var(--muted-foreground)]">${(mv.kfs || []).length}k</span><button type="button" data-del="${idx}" class="text-[var(--error)] hover:opacity-80">×</button>`;
+            pill.querySelector('[data-load]').addEventListener('click', () => applySavedCameraMove(mv));
+            pill.querySelector('[data-del]').addEventListener('click', () => {
+              customCameraMoves.splice(idx, 1);
+              persistCustomCameraMoves();
+              updatePresetCountBadge();
+              renderInspector();
+              showToast('Deleted saved camera move');
+            });
+            savedList.appendChild(pill);
+          });
+          saveBox.appendChild(savedList);
+        }
+        dirStudio.appendChild(saveBox);
+        body.appendChild(dirStudio);
+        requestAnimationFrame(drawCameraRadar);
+
         const presets = sectionCard(`Camera Choreography Rigs (${CAMERA_RIG_LABELS.length})`);
         presets.appendChild(buildFilterablePresetPicker('camera', CAMERA_RIG_LABELS, (item) => applyCameraPreset(item.id)));
         body.appendChild(presets);
@@ -9765,10 +11637,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             camManualOverride = true; updateCamDirtyBadge();
           }
         };
-        poseCard.appendChild(sliderRow('Orbit Yaw', live.yaw, -180, 180, 1, v => { takeManual(); project.camera.yaw = v; }, '°'));
-        poseCard.appendChild(sliderRow('Elevation Pitch', live.pitch, -75, 80, 1, v => { takeManual(); project.camera.pitch = v; }, '°'));
-        poseCard.appendChild(sliderRow('Distance / Zoom', live.dist, 1.8, 20, 0.1, v => { takeManual(); project.camera.dist = v; }));
-        poseCard.appendChild(vec3Row('Look-At Target', project.camera.target, 0.1, () => { camManualOverride = true; updateCamDirtyBadge(); }));
+        poseCard.appendChild(sliderRow('Orbit Yaw', live.yaw, -180, 180, 1, v => { takeManual(); project.camera.yaw = v; drawCameraRadar(); }, '°'));
+        poseCard.appendChild(sliderRow('Elevation Pitch', live.pitch, -75, 80, 1, v => { takeManual(); project.camera.pitch = v; drawCameraRadar(); }, '°'));
+        poseCard.appendChild(sliderRow('Distance / Zoom', live.dist, 1.8, 20, 0.1, v => { takeManual(); project.camera.dist = v; drawCameraRadar(); }));
+        poseCard.appendChild(vec3Row('Look-At Target', project.camera.target, 0.1, () => { camManualOverride = true; updateCamDirtyBadge(); drawCameraRadar(); }));
         body.appendChild(poseCard);
 
         const lens = sectionCard('Lens & Choreography');
@@ -9777,6 +11649,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           if (!camManualOverride) {
             for (const k of project.camera.keyframes) k.fov = v;
           }
+          drawCameraRadar();
         }, '°'));
         lens.appendChild(sliderRow('Dutch Roll', live.roll, -35, 35, 0.5, v => { takeManual(); project.camera.roll = v; }, '°'));
         lens.appendChild(sliderRow('Handheld Drift', project.camera.shake || 0, 0, 0.6, 0.01, v => { project.camera.shake = v; }));
@@ -9794,7 +11667,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         actRow.querySelector('#insp-clear-cam').addEventListener('click', () => {
           snapshotProject();
           project.camera.keyframes = [];
-          renderTimeline(); renderOutliner();
+          renderTimeline(); renderOutliner(); renderInspector();
           showToast('Cleared camera keyframes');
         });
         lens.appendChild(actRow);
@@ -9960,7 +11833,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         { id: 'camera', label: 'Camera Rig', color: 'var(--primary)', kfs: project.camera.keyframes },
         ...project.objects.map(o => ({
           id: o.id, label: o.name,
-          color: o.type === 'title_card' ? (o.params.accentColor || '#f97316') : '#38bdf8',
+          color: o.type === 'video_subject' ? '#10b981' : (o.type === 'title_card' ? (o.params.accentColor || '#f97316') : '#38bdf8'),
           kfs: o.keyframes
         }))
       ];
@@ -10037,6 +11910,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const pct = clamp((currentTime / project.meta.duration) * 100, 0, 100);
       document.getElementById('timeline-playhead').style.left = `${pct}%`;
       document.getElementById('timecode-current').textContent = formatTime(currentTime);
+      if (activeInspectorTab === 'camera') drawCameraRadar();
     }
 
     function updateKeyframeEditControls() {
@@ -10322,6 +12196,107 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       e.target.value = '';
     });
 
+    // Insert Footage (Video / Image) into 3D Scene with Real-Time Background Removal
+    document.getElementById('btn-add-footage').addEventListener('click', () => {
+      document.getElementById('input-add-footage').click();
+    });
+    document.getElementById('input-add-footage').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      mediaStudio.registerUploadedFile(f);
+      e.target.value = '';
+    });
+
+    // Auto-Key & Live Virtual Production Take Recording HUD Controls
+    document.getElementById('btn-autokey').addEventListener('click', () => toggleAutoKey());
+    document.getElementById('btn-live-rec').addEventListener('click', () => mediaStudio.toggleLiveRecord());
+
+    // Real-Time Green Screen Capture Rig & Virtual Studio Modal
+    document.getElementById('btn-open-greenscreen').addEventListener('click', openGreenScreenStudio);
+    document.getElementById('btn-close-greenscreen').addEventListener('click', closeGreenScreenStudio);
+    document.getElementById('greenscreen-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'greenscreen-modal') closeGreenScreenStudio();
+    });
+    document.getElementById('btn-gs-webcam').addEventListener('click', async () => {
+      await mediaStudio.startWebcam();
+      renderGreenScreenControls();
+    });
+    document.getElementById('btn-gs-demo').addEventListener('click', () => {
+      mediaStudio.startDemo();
+      renderGreenScreenControls();
+    });
+    document.getElementById('btn-gs-upload').addEventListener('click', () => {
+      document.getElementById('input-gs-upload').click();
+    });
+    document.getElementById('input-gs-upload').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      mediaStudio.registerUploadedFile(f);
+      renderGreenScreenControls();
+      e.target.value = '';
+    });
+    document.getElementById('btn-gs-stop').addEventListener('click', () => {
+      mediaStudio.stopWebcam();
+      renderGreenScreenControls();
+    });
+    document.getElementById('btn-gs-autosample').addEventListener('click', () => {
+      const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      mediaStudio.renderPreviewModal(currentTime);
+      mediaStudio.autoSampleBackdrop(subj);
+    });
+    document.getElementById('gs-matte-check').addEventListener('change', (e) => {
+      const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      subj.params.matteView = e.target.checked;
+      if (activeInspectorTab === 'object') renderInspector();
+      showToast(e.target.checked ? 'Alpha Matte Inspection ON (white = kept, black = removed)' : 'Alpha Matte Inspection OFF');
+    });
+    document.getElementById('btn-gs-record').addEventListener('click', () => mediaStudio.toggleLiveRecord());
+    document.getElementById('btn-gs-insert').addEventListener('click', () => {
+      ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      closeGreenScreenStudio();
+      syncAllUI();
+      showToast('Subject live on 3D Stage — drag viewport or use Camera Studio to direct!');
+    });
+
+    // Click-to-Sample Eyedropper on Green Screen Preview Canvas
+    document.getElementById('gs-preview-canvas').addEventListener('click', (e) => {
+      const pCanvas = e.currentTarget;
+      const rect = pCanvas.getBoundingClientRect();
+      const u = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+      const v = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+      const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+      mediaStudio.renderPreviewModal(currentTime);
+      const hex = mediaStudio.sampleColorFromPreview(u, v);
+      if (hex) {
+        subj.params.keyMode = 0;
+        subj.params.keyColor = hex;
+        renderGreenScreenControls();
+        if (activeInspectorTab === 'object') renderInspector();
+        showToast(`Eyedropper sampled key color ${hex}`);
+      }
+    });
+
+    // Quick Keyer Presets (Green / Blue / Dark / White)
+    document.querySelectorAll('.gs-key-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+        const p = subj.params;
+        const kind = btn.dataset.gsPreset;
+        if (kind === 'green') { p.keyMode = 0; p.keyColor = '#00b140'; p.similarity = 0.25; p.smoothness = 0.12; p.spill = 0.78; }
+        else if (kind === 'blue') { p.keyMode = 0; p.keyColor = '#0047bb'; p.similarity = 0.26; p.smoothness = 0.12; p.spill = 0.78; }
+        else if (kind === 'black') { p.keyMode = 1; p.similarity = 0.20; p.smoothness = 0.14; p.spill = 0.0; }
+        else if (kind === 'white') { p.keyMode = 2; p.similarity = 0.22; p.smoothness = 0.14; p.spill = 0.0; }
+        renderGreenScreenControls();
+        if (activeInspectorTab === 'object') renderInspector();
+        showToast(`Key Preset: ${kind.toUpperCase()}`);
+      });
+    });
+
+    // 1-Click 3D Virtual Production Staging Buttons
+    document.querySelectorAll('.gs-stage-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyVirtualStagePreset(btn.dataset.gsStage));
+    });
+
     // Direct Viewport Transform Gizmo Modes (Q/W/E/S)
     function setGizmoMode(mode, silent = false) {
       gizmoMode = mode;
@@ -10528,6 +12503,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       selectedKeyframe = null;
       renderTimeline();
       renderOutliner();
+      if (activeInspectorTab === 'camera' || activeInspectorTab === 'object') renderInspector();
     });
 
     document.getElementById('input-duration').addEventListener('change', (e) => {
@@ -10611,6 +12587,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       if (e.key === 'Escape') {
         closeTemplateGallery();
         closePresetVault();
+        closeGreenScreenStudio();
         closeRenderModal();
         return;
       }
@@ -10624,6 +12601,8 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       if (e.code === 'Space') { e.preventDefault(); isPlaying = !isPlaying; syncLoopAndPlayButtons(); }
       else if (k === 't' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openTemplateGallery(); }
       else if (k === 'p' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openPresetVault(); }
+      else if (k === 'v' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openGreenScreenStudio(); }
+      else if (k === 'a' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleAutoKey(); }
       else if (k === 'q' && !e.ctrlKey && !e.metaKey) { setGizmoMode('orbit'); }
       else if (k === 'w' && !e.ctrlKey && !e.metaKey) { setGizmoMode('move'); }
       else if (k === 'e' && !e.ctrlKey && !e.metaKey) { setGizmoMode('rotate'); }
@@ -10684,8 +12663,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             else { currentTime = project.meta.duration; isPlaying = false; syncLoopAndPlayButtons(); }
           }
           updatePlayheadVisual();
+          if (activeInspectorTab === 'camera') drawCameraRadar();
         }
         renderFrame(currentTime, false);
+        mediaStudio.renderPreviewModal(currentTime);
       }
 
       fpsAccum += dt; fpsFrames++;
