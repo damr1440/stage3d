@@ -949,6 +949,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
   object-fit: cover;
   display: block;
 }
+.w-7 { width: 1.75rem; }
+.max-h-36 { max-height: 9rem; }
+.object-contain { object-fit: contain; }
 .bg-sky-400 { background-color: #38bdf8; }
 .bg-sky-400\/50 { background-color: rgba(56, 189, 248, 0.5); }
 .bg-sky-400\/60 { background-color: rgba(56, 189, 248, 0.6); }
@@ -1816,6 +1819,26 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
               <button id="btn-env-dup-capture" class="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Duplicate</button>
             </div>
             <div id="env-captures-list" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <!-- 3D Room Object Scanner, Modeler & Background Clean-Patch Panel -->
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--success)]/60 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
+                <span class="text-[11px] font-semibold text-[var(--foreground)]">3D Room Object Capture &amp; Modeler (Freely Movable)</span>
+              </div>
+              <label class="flex items-center gap-1 text-[10px] text-[var(--muted-foreground)] cursor-pointer" title="Automatically clean-patch the room wall/floor behind extracted objects so no ghost duplicate remains when you move them">
+                <input id="env-inpaint-bg" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>Inpaint BG</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-env-scan-objects" class="flex-1 py-1.5 px-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Scan &amp; Model All Room Objects</button>
+              <button id="btn-env-box-select" class="py-1.5 px-2.5 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-xs font-semibold" title="Drag a box on the image above to capture &amp; 3D-model any specific object">+ Draw Box Model</button>
+              <button id="btn-env-clear-props" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)] text-xs font-medium">Clear</button>
+            </div>
+            <div id="env-objects-list" class="space-y-1 max-h-36 overflow-y-auto"></div>
           </div>
 
           <!-- Source Lighting Matcher Panel (Captured OR Real-Time Live Feed) -->
@@ -5397,7 +5420,8 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           knot: 'Torus Knot', wave_ribbon: 'Mobius Ribbon', helix: 'DNA Helix', spring: 'Coil Spring',
           gear: 'Precision Gear', crown: 'Royal Crown', capsule: 'Studio Pill', arch: 'Portal Arch',
           star: '3D Star', arrow: '3D Pointer', terrain: 'Wave Terrain', audio_bars: 'Audio Visualizer',
-          particles: 'Dust Particles', custom_obj: 'Imported 3D Mesh', video_subject: 'Green Screen Subject'
+          particles: 'Dust Particles', custom_obj: 'Imported 3D Mesh', video_subject: 'Green Screen Subject',
+          captured_prop: 'Captured 3D Object'
         }[type] || 'Object',
         type,
         visible: true,
@@ -9579,12 +9603,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           ctx.fillStyle = sunPool;
           ctx.fillRect(bx0, by1, W - bx0, H - by1);
 
-          // Back wall acoustic wooden ribs + framed architectural wall panel
-          ctx.fillStyle = 'rgba(15,23,42,0.35)';
-          ctx.fillRect(bx0 + 48, by0 + 46, bw * 0.34, bh - 92);
-          for (let x = bx0 + 58; x < bx0 + 48 + bw * 0.34; x += 18) {
-            ctx.fillStyle = '#5c4028';
-            ctx.fillRect(x, by0 + 52, 9, bh - 104);
+          // Subtle architectural acoustic wall paneling on back wall
+          ctx.fillStyle = 'rgba(15,23,42,0.22)';
+          ctx.fillRect(bx0 + 36, by0 + 34, bw * 0.24, bh - 68);
+          for (let x = bx0 + 46; x < bx0 + 36 + bw * 0.24; x += 20) {
+            ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
+            ctx.fillRect(x, by0 + 40, 8, bh - 80);
           }
           // Cool subtle sky bounce accent on left wall
           const coolGlow = ctx.createLinearGradient(0, by0, bx0, by1);
@@ -9592,6 +9616,57 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           coolGlow.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
           ctx.fillStyle = coolGlow;
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bx0, by0); ctx.lineTo(bx0, by1); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+          // --- ROOM OBJECTS IN SUNLIT LOFT (Scannable & Freely Movable 3D Models!) ---
+          // 1. Modernist Framed Wall Art (upper-right back wall)
+          ctx.save();
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(W * 0.56, H * 0.23, W * 0.16, H * 0.23);
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(W * 0.568, H * 0.244, W * 0.144, H * 0.202);
+          ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(W * 0.625, H * 0.34, 42, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0ea5e9'; ctx.fillRect(W * 0.64, H * 0.29, 68, 108);
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(W * 0.585, H * 0.38, 130, 18);
+          ctx.restore();
+
+          // 2. Mid-Century Walnut Credenza Console (center-back)
+          ctx.save();
+          ctx.fillStyle = '#7c4a26'; roundedRectPath(ctx, W * 0.43, H * 0.54, W * 0.24, H * 0.135, 10); ctx.fill();
+          ctx.fillStyle = '#9a5f32'; ctx.fillRect(W * 0.438, H * 0.552, W * 0.072, H * 0.11);
+          ctx.fillRect(W * 0.515, H * 0.552, W * 0.072, H * 0.11);
+          ctx.fillRect(W * 0.592, H * 0.552, W * 0.070, H * 0.11);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(W * 0.468, H * 0.60, 16, 5); ctx.fillRect(W * 0.545, H * 0.60, 16, 5); ctx.fillRect(W * 0.622, H * 0.60, 16, 5);
+          ctx.strokeStyle = '#4a2c15'; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.moveTo(W * 0.45, H * 0.675); ctx.lineTo(W * 0.442, H * 0.735); ctx.moveTo(W * 0.65, H * 0.675); ctx.lineTo(W * 0.658, H * 0.735); ctx.stroke();
+          ctx.restore();
+
+          // 3. Mid-Century Terracotta Lounge Armchair (front-left floor)
+          ctx.save();
+          ctx.fillStyle = '#c2410c'; roundedRectPath(ctx, W * 0.21, H * 0.56, W * 0.13, H * 0.15, 22); ctx.fill();
+          ctx.fillStyle = '#ea580c'; roundedRectPath(ctx, W * 0.222, H * 0.64, W * 0.106, H * 0.085, 16); ctx.fill();
+          ctx.fillStyle = '#9a3412'; roundedRectPath(ctx, W * 0.198, H * 0.62, W * 0.026, H * 0.11, 10); ctx.fill();
+          roundedRectPath(ctx, W * 0.326, H * 0.62, W * 0.026, H * 0.11, 10); ctx.fill();
+          ctx.strokeStyle = '#451a03'; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.moveTo(W * 0.22, H * 0.725); ctx.lineTo(W * 0.21, H * 0.79); ctx.moveTo(W * 0.33, H * 0.725); ctx.lineTo(W * 0.34, H * 0.79); ctx.stroke();
+          ctx.restore();
+
+          // 4. Potted Monstera Studio Plant (right-back near sunny window)
+          ctx.save();
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath(); ctx.moveTo(W * 0.71, H * 0.62); ctx.lineTo(W * 0.775, H * 0.62); ctx.lineTo(W * 0.764, H * 0.735); ctx.lineTo(W * 0.721, H * 0.735); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#15803d';
+          for (const [dx, dy, rx, ry, rot] of [[-26,-42,34,18,-0.5], [28,-46,34,18,0.5], [0,-68,26,38,0], [-40,-16,32,16,-0.25], [38,-18,32,16,0.28]]) {
+            ctx.save(); ctx.translate(W * 0.742 + dx, H * 0.615 + dy); ctx.rotate(rot);
+            ctx.fillStyle = dy < -40 ? '#22c55e' : '#15803d';
+            ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          }
+          ctx.restore();
+
+          // 5. Brass Studio Floor Lamp (left-back)
+          ctx.save();
+          ctx.fillStyle = '#eab308'; ctx.fillRect(W * 0.378, H * 0.36, 10, H * 0.35);
+          ctx.fillStyle = '#ca8a04'; ctx.beginPath(); ctx.ellipse(W * 0.383, H * 0.712, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.moveTo(W * 0.355, H * 0.31); ctx.lineTo(W * 0.411, H * 0.31); ctx.lineTo(W * 0.425, H * 0.39); ctx.lineTo(W * 0.341, H * 0.39); ctx.closePath(); ctx.fill();
+          ctx.restore();
         } else if (style === 'neon') {
           // Architectural dark broadcast bays on back wall
           for (let i = 0; i < 5; i++) {
@@ -9629,6 +9704,27 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           const flMag = ctx.createRadialGradient(W * 0.78, H * 0.85, 20, W * 0.78, H * 0.85, 340);
           flMag.addColorStop(0, 'rgba(236,72,153,0.34)'); flMag.addColorStop(1, 'rgba(236,72,153,0)');
           ctx.fillStyle = flMag; ctx.fillRect(0, by1, W, H - by1);
+
+          // --- ROOM OBJECTS IN NEON BROADCAST STUDIO ---
+          // 1. Cyber Broadcast Anchor Desk (center floor)
+          ctx.save();
+          ctx.fillStyle = '#1e293b'; roundedRectPath(ctx, W * 0.36, H * 0.59, W * 0.28, H * 0.16, 14); ctx.fill();
+          ctx.fillStyle = '#22d3ee'; ctx.fillRect(W * 0.375, H * 0.615, W * 0.25, 12);
+          ctx.fillStyle = '#ec4899'; ctx.fillRect(W * 0.39, H * 0.70, W * 0.22, 8);
+          ctx.restore();
+          // 2. Left Broadcast Studio Monitor Tower
+          ctx.save();
+          ctx.fillStyle = '#0f172a'; roundedRectPath(ctx, W * 0.20, H * 0.44, W * 0.11, H * 0.26, 10); ctx.fill();
+          ctx.fillStyle = '#06b6d4'; ctx.fillRect(W * 0.21, H * 0.46, W * 0.09, H * 0.13);
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(W * 0.22, H * 0.50, W * 0.065, 10);
+          ctx.restore();
+          // 3. Right Cyber Audio Speaker Tower
+          ctx.save();
+          ctx.fillStyle = '#1e1b4b'; roundedRectPath(ctx, W * 0.69, H * 0.46, W * 0.095, H * 0.27, 10); ctx.fill();
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.arc(W * 0.737, H * 0.54, 34, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(W * 0.737, H * 0.64, 40, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
         } else if (style === 'podcast') {
           // Warm textured brick pattern on back wall
           for (let row = 0; row < 18; row++) {
@@ -9658,6 +9754,27 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           ctx.fillStyle = '#99f6e4';
           ctx.fillRect(bx1 + 90, by0 + 40, 22, bh - 70);
           ctx.restore();
+
+          // --- ROOM OBJECTS IN PODCAST STUDIO ---
+          // 1. Glowing ON AIR Sign (right-back wall)
+          ctx.save();
+          ctx.fillStyle = '#18181b'; roundedRectPath(ctx, W * 0.56, H * 0.26, W * 0.17, H * 0.11, 14); ctx.fill();
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 6; ctx.stroke();
+          ctx.fillStyle = '#fecaca'; ctx.font = '800 44px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('ON AIR', W * 0.645, H * 0.332);
+          ctx.restore();
+          // 2. Walnut Podcast Desk + Mic Stand (center floor)
+          ctx.save();
+          ctx.fillStyle = '#92400e'; roundedRectPath(ctx, W * 0.37, H * 0.60, W * 0.26, H * 0.14, 10); ctx.fill();
+          ctx.fillStyle = '#d97706'; ctx.fillRect(W * 0.38, H * 0.60, W * 0.24, 18);
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(W * 0.495, H * 0.50, 12, H * 0.10);
+          ctx.beginPath(); ctx.ellipse(W * 0.501, H * 0.49, 20, 28, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          // 3. Cognac Leather Podcast Chair (left floor)
+          ctx.save();
+          ctx.fillStyle = '#b45309'; roundedRectPath(ctx, W * 0.21, H * 0.55, W * 0.12, H * 0.18, 22); ctx.fill();
+          ctx.fillStyle = '#f59e0b'; roundedRectPath(ctx, W * 0.225, H * 0.63, W * 0.09, H * 0.075, 14); ctx.fill();
+          ctx.restore();
         } else {
           // High-Key White Gallery Skylight Panel on Ceiling
           ctx.save();
@@ -9668,13 +9785,18 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           ctx.lineTo(bx1 - 60, by0 - 18); ctx.lineTo(bx0 + 60, by0 - 18);
           ctx.closePath(); ctx.fill();
           ctx.restore();
-          // Architectural gallery frames on back wall
-          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5;
-          ctx.strokeRect(bx0 + 90, by0 + 70, 260, 280);
-          ctx.strokeRect(bx1 - 350, by0 + 70, 260, 280);
-          ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(bx0 + 96, by0 + 76, 248, 268);
-          ctx.fillRect(bx1 - 344, by0 + 76, 248, 268);
+          // --- ROOM OBJECTS IN WHITE GALLERY ---
+          // 1. Vibrant Abstract Gallery Art Left
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(bx0 + 82, by0 + 62, 240, 250);
+          ctx.fillStyle = '#f97316'; ctx.fillRect(bx0 + 96, by0 + 76, 212, 222);
+          ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(bx0 + 202, by0 + 186, 68, 0, Math.PI * 2); ctx.fill();
+          // 2. Vibrant Cobalt Gallery Art Right
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(bx1 - 322, by0 + 62, 240, 250);
+          ctx.fillStyle = '#2563eb'; ctx.fillRect(bx1 - 308, by0 + 76, 212, 222);
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx1 - 260, by0 + 120, 116, 134);
+          // 3. Obsidian Sculpture Pedestal + Gold Orb (center floor)
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(W * 0.44, H * 0.56, W * 0.12, H * 0.19);
+          ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(W * 0.50, H * 0.51, 46, 0, Math.PI * 2); ctx.fill();
         }
 
         // Crisp room corner seams & baseboards for pixel-perfect visual alignment
@@ -9706,6 +9828,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         copy.width = tw; copy.height = th;
         copy.getContext('2d').drawImage(srcCanvas, 0, 0, tw, th);
 
+        const rawCopy = document.createElement('canvas');
+        rawCopy.width = tw; rawCopy.height = th;
+        rawCopy.getContext('2d').drawImage(copy, 0, 0);
+
         let cap = (!createNew && targetSlot !== 'main') ? this.getActiveCapture() : null;
         if (!cap) {
           cap = {
@@ -9714,8 +9840,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             w: tw,
             h: th,
             thumbUrl: this.makeThumbDataUrl(copy),
+            rawMain: rawCopy,
             canvases: { main: copy, left: null, right: null, floor: null, ceiling: null },
             textures: { main: null, left: null, right: null, floor: null, ceiling: null },
+            extractedProps: [], // metadata for modeled objects belonging to this capture
             createdAt: Date.now()
           };
           if (engine.ok) cap.textures.main = this.uploadCanvasPixelPerfect(gl, copy);
@@ -9726,6 +9854,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           cap.canvases[targetSlot] = copy;
           if (targetSlot === 'main') {
             cap.w = tw; cap.h = th;
+            cap.rawMain = rawCopy;
             cap.thumbUrl = this.makeThumbDataUrl(copy);
           }
           if (engine.ok) {
@@ -9740,6 +9869,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         syncEnvStageBadge();
         renderEnvStageControls();
         renderEnvCapturesLibrary();
+        renderEnvObjectsList();
         drawEnvCalibrationCanvas();
         if (activeInspectorTab === 'lighting') renderInspector();
         return cap;
@@ -10386,6 +10516,729 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
       const pin = document.getElementById('env-pin-templates');
       if (pin) pin.checked = !!envStageStudio.keepAcrossTemplates;
+    }
+
+    // =========================================================================
+    // 9C. 3D ROOM OBJECT SCANNER, VOLUMETRIC 3D MODELER & CLEAN-PATCH INPAINTER
+    // =========================================================================
+    const roomObjectScanner = {
+      propAssets: new Map(), // propKey -> { canvas, tex, thumbUrl, maskGrid, lumGrid, gw, gh, avgColor, meshCacheKey, mesh }
+      boxSelectMode: false,
+      inpaintBg: true,
+      dragBox: null, // { u0, v0, u1, v1 }
+
+      getModeledRoomObjects(captureId = null) {
+        const cid = captureId || envStageStudio.getActiveCapture()?.id;
+        return project.objects.filter(o => o.type === 'captured_prop' && (!cid || o.params?.captureId === cid));
+      },
+
+      // Semantic classification + smart 3D model geometry inference from region cues
+      classifyRegion(u0, v0, u1, v1, avgR, avgG, avgB, sat, lum, floorSplit) {
+        const w = u1 - u0, h = v1 - v0;
+        const ar = w / Math.max(0.01, h);
+        const onWall = v1 < floorSplit - 0.045;
+        const isGreen = avgG > avgR * 1.18 && avgG > avgB * 1.15 && sat > 0.22;
+        const isWarmWood = avgR > avgG * 1.12 && avgG > avgB * 1.15 && lum > 0.14 && lum < 0.62;
+        const isBrightTop = lum > 0.56 && ar < 0.65;
+        const isRedNeon = avgR > avgG * 1.45 && avgR > avgB * 1.35 && sat > 0.35;
+        const isCyanBlue = (avgB > avgR * 1.25 || avgG > avgR * 1.2) && sat > 0.24;
+
+        if (isGreen && !onWall) return { label: 'Room Plant', shape: 'extruded_3d', depth: 0.58, relief: 0.24, rough: 0.72, metal: 0.04 };
+        if (onWall && isRedNeon) return { label: 'Neon Wall Sign', shape: 'box_3d', depth: 0.18, relief: 0.06, rough: 0.25, metal: 0.25, emissive: 0.38 };
+        if (onWall) return { label: ar > 1.35 ? 'Wall Display' : 'Framed Wall Art', shape: 'box_3d', depth: 0.12, relief: 0.04, rough: 0.36, metal: 0.18 };
+        if (isBrightTop && h > 0.24) return { label: 'Studio Floor Lamp', shape: 'cylinder_3d', depth: 0.42, relief: 0.18, rough: 0.26, metal: 0.62, emissive: 0.18 };
+        if (ar > 1.25 && isWarmWood) return { label: 'Studio Console', shape: 'box_3d', depth: 0.85, relief: 0.08, rough: 0.46, metal: 0.12 };
+        if (ar > 1.30) return { label: 'Studio Desk', shape: 'box_3d', depth: 0.92, relief: 0.08, rough: 0.32, metal: 0.35 };
+        if (isCyanBlue && ar < 0.95) return { label: 'Studio Monitor', shape: 'box_3d', depth: 0.46, relief: 0.06, rough: 0.24, metal: 0.48, emissive: 0.14 };
+        if (ar >= 0.55 && ar <= 1.25 && h >= 0.14 && !onWall) {
+          if (lum < 0.35 && sat < 0.22) return { label: 'Sculpture Plinth', shape: 'box_3d', depth: 0.68, relief: 0.12, rough: 0.28, metal: 0.45 };
+          return { label: 'Lounge Armchair', shape: 'dome_3d', depth: 0.82, relief: 0.26, rough: 0.68, metal: 0.06 };
+        }
+        if (ar < 0.58) return { label: 'Speaker Tower', shape: 'box_3d', depth: 0.52, relief: 0.08, rough: 0.34, metal: 0.38 };
+        return { label: 'Room Object', shape: 'extruded_3d', depth: 0.55, relief: 0.18, rough: 0.48, metal: 0.15 };
+      },
+
+      // Project 2D bounding box into calibrated 3D Room Box world coordinates
+      unprojectRegionTo3D(u0, v0, u1, v1) {
+        const es = ensureEnvStageState();
+        const floorY = (project.lighting.floorY ?? -1.05) + (es.yOffset || 0);
+        const sc = es.scale ?? 1.0;
+        const W = (es.width ?? 11.4) * sc;
+        const H = (es.height ?? 6.4) * sc;
+        const D = (es.depth ?? 11.0) * sc;
+        const zBack = -D * 0.58;
+        const zFront = D * 0.42;
+        const cn = es.corners;
+        const fSplit = clamp((cn.bl[1] + cn.br[1]) * 0.5, 0.45, 0.92);
+        const topY = clamp((cn.tl[1] + cn.tr[1]) * 0.5, 0.04, 0.45);
+        const cx = (u0 + u1) * 0.5;
+        const onWall = v1 < fSplit - 0.04;
+
+        let wx, wy, wz, worldW, worldH;
+        if (onWall) {
+          const wallL = cn.tl[0], wallR = cn.tr[0];
+          const nx = (cx - wallL) / Math.max(0.18, wallR - wallL);
+          const ny = 1.0 - clamp(((v0 + v1) * 0.5 - topY) / Math.max(0.18, fSplit - topY), 0.05, 0.95);
+          wx = (nx - 0.5) * W * 0.92;
+          worldH = clamp(((v1 - v0) / Math.max(0.22, fSplit - topY)) * H * 0.96, 0.45, H * 0.65);
+          worldW = clamp(((u1 - u0) / Math.max(0.22, wallR - wallL)) * W * 0.96, 0.42, W * 0.48);
+          wy = floorY + ny * H;
+          wz = zBack + 0.22;
+        } else {
+          // Floor-standing object: depth increases cleanly as bottom edge approaches camera (v1 -> 1.0)
+          const df = clamp((v1 - fSplit) / Math.max(0.08, 1.0 - fSplit), 0.02, 0.86);
+          wz = lerp(zBack + 0.68, zFront - 1.55, Math.pow(df, 0.88));
+          const uL = lerp(cn.bl[0], 0.0, df);
+          const uR = lerp(cn.br[0], 1.0, df);
+          const nx = (cx - uL) / Math.max(0.20, uR - uL);
+          wx = (nx - 0.5) * W * 0.90;
+          const perspScale = lerp(1.0, 0.82, df);
+          worldH = clamp(((v1 - v0) / Math.max(0.24, fSplit - topY)) * H * 0.92 * perspScale, 0.55, H * 0.68);
+          worldW = clamp(worldH * ((u1 - u0) * 16 / Math.max(0.01, (v1 - v0) * 9)), 0.38, W * 0.46);
+          wy = floorY + worldH * 0.5;
+        }
+
+        // Apply stage yaw rotation around Y axis so objects align even if the room is rotated!
+        const yr = (es.yaw || 0) * DEG2RAD;
+        if (Math.abs(yr) > 0.001) {
+          const rx = wx * Math.cos(yr) + wz * Math.sin(yr);
+          const rz = -wx * Math.sin(yr) + wz * Math.cos(yr);
+          wx = rx; wz = rz;
+        }
+        return {
+          pos: [Number(wx.toFixed(2)), Number(wy.toFixed(2)), Number(wz.toFixed(2))],
+          rot: [0, es.yaw || 0, 0],
+          worldW: Number(worldW.toFixed(2)),
+          worldH: Number(worldH.toFixed(2)),
+          onWall
+        };
+      },
+
+      // Extract a single region [u0,v0..u1,v1] from cap.rawMain, build RGBA cutout + silhouette grid + 3D object
+      createModeledPropFromRegion(cap, u0, v0, u1, v1, compMask = null, aw = 0, ah = 0, customName = null) {
+        const src = cap.rawMain || cap.canvases.main;
+        if (!src) return null;
+        const SW = src.width, SH = src.height;
+        const pad = 4;
+        const px0 = clamp(Math.floor(u0 * SW) - pad, 0, SW - 2);
+        const py0 = clamp(Math.floor(v0 * SH) - pad, 0, SH - 2);
+        const px1 = clamp(Math.ceil(u1 * SW) + pad, px0 + 4, SW);
+        const py1 = clamp(Math.ceil(v1 * SH) + pad, py0 + 4, SH);
+        const rw = px1 - px0, rh = py1 - py0;
+
+        // Limit individual prop texture up to 384px for crisp detail & instant GPU upload
+        const maxSide = 384;
+        const sc = Math.min(1, maxSide / Math.max(rw, rh));
+        const tw = Math.max(32, Math.round(rw * sc));
+        const th = Math.max(32, Math.round(rh * sc));
+
+        const propC = document.createElement('canvas');
+        propC.width = tw; propC.height = th;
+        const pctx = propC.getContext('2d', { willReadFrequently: true });
+        pctx.drawImage(src, px0, py0, rw, rh, 0, 0, tw, th);
+        const imgData = pctx.getImageData(0, 0, tw, th);
+        const d = imgData.data;
+
+        // Estimate local perimeter background color along border of the crop box
+        let bgR = 0, bgG = 0, bgB = 0, bgN = 0;
+        const sampleBg = (x, y) => {
+          const i = (y * tw + x) * 4;
+          bgR += d[i]; bgG += d[i + 1]; bgB += d[i + 2]; bgN++;
+        };
+        for (let x = 0; x < tw; x += 2) { sampleBg(x, 0); sampleBg(x, th - 1); }
+        for (let y = 0; y < th; y += 2) { sampleBg(0, y); sampleBg(tw - 1, y); }
+        bgR /= Math.max(1, bgN); bgG /= Math.max(1, bgN); bgB /= Math.max(1, bgN);
+
+        // Compute alpha cutout + average foreground PBR color/saturation/luma
+        let fgR = 0, fgG = 0, fgB = 0, fgN = 0, fgSat = 0, fgLum = 0;
+        for (let y = 0; y < th; y++) {
+          const imgV = (py0 + (y / th) * rh) / SH;
+          const my = compMask ? clamp(Math.floor(imgV * ah), 0, ah - 1) : 0;
+          for (let x = 0; x < tw; x++) {
+            const i = (y * tw + x) * 4;
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            let alpha = 255;
+            if (compMask) {
+              const imgU = (px0 + (x / tw) * rw) / SW;
+              const mx = clamp(Math.floor(imgU * aw), 0, aw - 1);
+              // Check 3x3 neighborhood of connected-component mask for smooth edge transition
+              let hits = 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                const ny = clamp(my + dy, 0, ah - 1);
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = clamp(mx + dx, 0, aw - 1);
+                  if (compMask[ny * aw + nx]) hits++;
+                }
+              }
+              const colDist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+              if (hits === 0) alpha = 0;
+              else if (hits < 5) alpha = colDist > 34 ? Math.round((hits / 5) * 255) : Math.round((hits / 9) * 190);
+              else alpha = 255;
+            } else {
+              // Manual box selection: cleanly remove uniform wall/floor border around object
+              const colDist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+              const edgeDist = Math.min(x / tw, (tw - 1 - x) / tw, y / th, (th - 1 - y) / th);
+              if (edgeDist < 0.14 && colDist < 54) {
+                alpha = clamp(Math.round(((colDist - 20) / 34) * 255), 0, 255);
+              } else if (colDist < 26) {
+                alpha = clamp(Math.round(((colDist - 12) / 14) * 255), 0, 255);
+              }
+            }
+            d[i + 3] = alpha;
+            if (alpha > 128) {
+              fgR += r; fgG += g; fgB += b; fgN++;
+              const nr = r / 255, ng = g / 255, nb = b / 255;
+              const mxC = Math.max(nr, ng, nb), mnC = Math.min(nr, ng, nb);
+              fgSat += mxC > 0.01 ? (mxC - mnC) / mxC : 0;
+              fgLum += 0.299 * nr + 0.587 * ng + 0.114 * nb;
+            }
+          }
+        }
+        pctx.putImageData(imgData, 0, 0);
+        if (fgN < 24) return null;
+
+        fgR /= fgN; fgG /= fgN; fgB /= fgN;
+        const avgSat = fgSat / fgN, avgLum = fgLum / fgN;
+
+        // Build 20x20 silhouette & luminance height grid for fast, crisp volumetric 3D extruded modeling
+        const gw = 20, gh = 20;
+        const maskGrid = new Float32Array(gw * gh);
+        const lumGrid = new Float32Array(gw * gh);
+        for (let gy = 0; gy < gh; gy++) {
+          const sy = Math.min(th - 1, Math.floor(((gy + 0.5) / gh) * th));
+          for (let gx = 0; gx < gw; gx++) {
+            const sx = Math.min(tw - 1, Math.floor(((gx + 0.5) / gw) * tw));
+            const i = (sy * tw + sx) * 4;
+            maskGrid[gy * gw + gx] = d[i + 3] / 255;
+            lumGrid[gy * gw + gx] = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+          }
+        }
+
+        const es = ensureEnvStageState();
+        const fSplit = (es.corners.bl[1] + es.corners.br[1]) * 0.5;
+        const cls = this.classifyRegion(u0, v0, u1, v1, fgR, fgG, fgB, avgSat, avgLum, fSplit);
+        const place = this.unprojectRegionTo3D(u0, v0, u1, v1);
+
+        // Thumbnail preview
+        const thC = document.createElement('canvas');
+        thC.width = 72; thC.height = 72;
+        const tctx = thC.getContext('2d');
+        const fit = Math.min(68 / tw, 68 / th);
+        tctx.drawImage(propC, (72 - tw * fit) * 0.5, (72 - th * fit) * 0.5, tw * fit, th * fit);
+
+        const propKey = makeId('rprop');
+        const tex = engine.ok ? envStageStudio.uploadCanvasPixelPerfect(gl, propC) : null;
+        this.propAssets.set(propKey, {
+          canvas: propC,
+          tex,
+          thumbUrl: thC.toDataURL('image/png'),
+          maskGrid,
+          lumGrid,
+          gw, gh,
+          avgColor: rgbToHex(fgR, fgG, fgB),
+          meshCacheKey: '',
+          mesh: null
+        });
+
+        const existingCount = project.objects.filter(o => o.type === 'captured_prop').length + 1;
+        const objName = customName || `${cls.label} ${existingCount}`;
+        const obj = createDefaultObject('captured_prop', {
+          name: objName,
+          pos: place.pos,
+          rot: place.rot,
+          scale: [1, 1, 1],
+          material: {
+            color: '#ffffff',
+            metallic: cls.metal,
+            roughness: cls.rough,
+            clearcoat: cls.metal > 0.35 ? 0.55 : 0.15,
+            clearcoatRough: 0.14,
+            emissive: cls.emissive ? rgbToHex(fgR, fgG, fgB) : '#000000',
+            emissiveStrength: cls.emissive || 0.0,
+            opacity: 1.0,
+            pattern: 0
+          },
+          params: {
+            captureId: cap.id,
+            propKey,
+            modelShape: cls.shape, // 'extruded_3d' | 'box_3d' | 'cylinder_3d' | 'dome_3d'
+            worldW: place.worldW,
+            worldH: place.worldH,
+            depth: cls.depth,
+            relief: cls.relief,
+            bbox: [Number(u0.toFixed(4)), Number(v0.toFixed(4)), Number(u1.toFixed(4)), Number(v1.toFixed(4))],
+            origPos: [...place.pos],
+            origRot: [...place.rot],
+            onWall: place.onWall,
+            avgColor: rgbToHex(fgR, fgG, fgB)
+          }
+        });
+        return obj;
+      },
+
+      // Automatic Multi-Cue Computer Vision Scanner: finds ALL distinct objects in ANY captured room!
+      scanAndModelRoomObjects(replaceExisting = true) {
+        const es = ensureEnvStageState();
+        let cap = envStageStudio.getActiveCapture();
+        if (!cap) {
+          cap = envStageStudio.loadDemoCapture('loft');
+        }
+        if (!cap || !cap.rawMain) return [];
+
+        snapshotProject();
+        if (replaceExisting) {
+          project.objects = project.objects.filter(o => !(o.type === 'captured_prop' && o.params?.captureId === cap.id));
+        }
+
+        const AW = 160, AH = 90;
+        const ac = document.createElement('canvas');
+        ac.width = AW; ac.height = AH;
+        const actx = ac.getContext('2d', { willReadFrequently: true });
+        actx.drawImage(cap.rawMain, 0, 0, AW, AH);
+        const px = actx.getImageData(0, 0, AW, AH).data;
+
+        const cn = es.corners;
+        const xMinScan = Math.max(4, Math.floor(Math.min(cn.tl[0], cn.bl[0]) * AW) + 1);
+        const xMaxScan = Math.min(AW - 5, Math.ceil(Math.max(cn.tr[0], cn.br[0]) * AW) - 1);
+        const yMinScan = Math.max(4, Math.floor(Math.min(cn.tl[1], cn.tr[1]) * AH) + 1);
+        const yMaxScan = Math.min(AH - 4, Math.floor(0.90 * AH));
+        const fSplitY = clamp(Math.round(((cn.bl[1] + cn.br[1]) * 0.5) * AH), yMinScan + 8, yMaxScan - 6);
+
+        // 1. Surface-Aware Pure Wall & Pure Floor Background Estimation (median of low-gradient flat pixels!)
+        const sampleFlatSurface = (y0, y1) => {
+          const rs = [], gs = [], bs = [];
+          const allR = [], allG = [], allB = [];
+          for (let y = Math.max(1, y0); y <= Math.min(AH - 2, y1); y++) {
+            for (let x = xMinScan; x <= xMaxScan; x++) {
+              const i = (y * AW + x) * 4;
+              const r = px[i], g = px[i + 1], b = px[i + 2];
+              allR.push(r); allG.push(g); allB.push(b);
+              const iR = (y * AW + Math.min(AW - 1, x + 1)) * 4;
+              const iD = (Math.min(AH - 1, y + 1) * AW + x) * 4;
+              const grad = Math.abs(r - px[iR]) + Math.abs(g - px[iR + 1]) + Math.abs(b - px[iR + 2])
+                         + Math.abs(r - px[iD]) + Math.abs(g - px[iD + 1]) + Math.abs(b - px[iD + 2]);
+              if (grad < 22) { rs.push(r); gs.push(g); bs.push(b); }
+            }
+          }
+          const useR = rs.length > 40 ? rs : allR;
+          const useG = gs.length > 40 ? gs : allG;
+          const useB = bs.length > 40 ? bs : allB;
+          useR.sort((a, b) => a - b); useG.sort((a, b) => a - b); useB.sort((a, b) => a - b);
+          const m = Math.floor(useR.length * 0.5);
+          return [useR[m] ?? 42, useG[m] ?? 48, useB[m] ?? 58];
+        };
+        const wallBg = sampleFlatSurface(yMinScan, fSplitY - 2);
+        const floorBg = sampleFlatSurface(fSplitY + 2, yMaxScan);
+
+        // 2. Per-pixel foreground salience score against its own room surface (back wall vs floor)
+        const dev = new Float32Array(AW * AH);
+        const scores = [];
+        for (let y = yMinScan; y <= yMaxScan; y++) {
+          const isFl = y >= fSplitY;
+          const [br, bg, bb] = isFl ? floorBg : wallBg;
+          for (let x = xMinScan; x <= xMaxScan; x++) {
+            const i = (y * AW + x) * 4;
+            const r = px[i], g = px[i + 1], b = px[i + 2];
+            const dRgb = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
+            const cDiff = Math.abs((r - g) - (br - bg)) + Math.abs((g - b) - (bg - bb));
+            // Slightly stricter on sunlit floor pools so soft sunlight patches aren't mistaken for furniture
+            const s = dRgb * (isFl ? 0.65 : 0.80) + cDiff * 0.72;
+            dev[y * AW + x] = s;
+            scores.push(s);
+          }
+        }
+        scores.sort((a, b) => a - b);
+        const p45 = scores[Math.floor(scores.length * 0.45)] || 18;
+        const thresh = clamp(Math.max(38, p45 * 2.1 + 20), 38, 72);
+
+        // Binary foreground mask + gentle speckle clean (NO wide dilation that bridges separate furniture!)
+        const rawFg = new Uint8Array(AW * AH);
+        for (let y = yMinScan; y <= yMaxScan; y++) {
+          for (let x = xMinScan; x <= xMaxScan; x++) {
+            if (dev[y * AW + x] >= thresh) rawFg[y * AW + x] = 1;
+          }
+        }
+        const closed = new Uint8Array(AW * AH);
+        for (let y = yMinScan; y <= yMaxScan; y++) {
+          for (let x = xMinScan; x <= xMaxScan; x++) {
+            const i = y * AW + x;
+            let n4 = rawFg[i - 1] + rawFg[i + 1] + rawFg[i - AW] + rawFg[i + AW];
+            // Keep foreground pixels with >=1 neighbor, or fill single 1px interior holes (>=3 neighbors)
+            if ((rawFg[i] && n4 >= 1) || (!rawFg[i] && n4 >= 3)) closed[i] = 1;
+          }
+        }
+
+        // 3. Connected-component labeling (4-connected BFS)
+        const visited = new Uint8Array(AW * AH);
+        const comps = [];
+        const totalArea = AW * AH;
+        const qx = new Int16Array(totalArea);
+        const qy = new Int16Array(totalArea);
+
+        for (let y = yMinScan; y <= yMaxScan; y++) {
+          for (let x = xMinScan; x <= xMaxScan; x++) {
+            const idx = y * AW + x;
+            if (!closed[idx] || visited[idx]) continue;
+            let head = 0, tail = 0;
+            qx[tail] = x; qy[tail] = y; tail++;
+            visited[idx] = 1;
+            let minX = x, maxX = x, minY = y, maxY = y;
+            const pixels = [];
+            while (head < tail) {
+              const cx = qx[head], cy = qy[head]; head++;
+              pixels.push(cy * AW + cx);
+              if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+              const nbrs = [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]];
+              for (const [nx, ny] of nbrs) {
+                if (nx < xMinScan || nx > xMaxScan || ny < yMinScan || ny > yMaxScan) continue;
+                const ni = ny * AW + nx;
+                if (closed[ni] && !visited[ni]) {
+                  visited[ni] = 1;
+                  qx[tail] = nx; qy[tail] = ny; tail++;
+                }
+              }
+            }
+            const areaFrac = pixels.length / totalArea;
+            const bw = maxX - minX + 1, bh = maxY - minY + 1;
+            if (areaFrac >= 0.0025 && areaFrac <= 0.22 && bw >= 4 && bh >= 4 && bw < AW * 0.44) {
+              comps.push({ minX, maxX, minY, maxY, pixels, area: pixels.length });
+            }
+          }
+        }
+
+        // Only merge tiny sub-fragments (<0.7% frame area, e.g. detached lamp base or chair leg) into directly adjacent parent!
+        comps.sort((a, b) => b.area - a.area);
+        const merged = [];
+        const used = new Uint8Array(comps.length);
+        for (let i = 0; i < comps.length; i++) {
+          if (used[i]) continue;
+          const base = { ...comps[i], pixels: [...comps[i].pixels] };
+          used[i] = 1;
+          for (let j = i + 1; j < comps.length; j++) {
+            if (used[j]) continue;
+            const o = comps[j];
+            if (o.area > totalArea * 0.007) continue; // NEVER merge two major distinct objects!
+            const ovX = Math.min(base.maxX, o.maxX) - Math.max(base.minX, o.minX);
+            const gapY = Math.max(0, Math.max(base.minY - o.maxY, o.minY - base.maxY));
+            if (ovX >= 0 && gapY <= 2) {
+              base.minX = Math.min(base.minX, o.minX);
+              base.maxX = Math.max(base.maxX, o.maxX);
+              base.minY = Math.min(base.minY, o.minY);
+              base.maxY = Math.max(base.maxY, o.maxY);
+              base.area += o.area;
+              for (const p of o.pixels) base.pixels.push(p);
+              used[j] = 1;
+            }
+          }
+          if (base.area >= totalArea * 0.0038) merged.push(base);
+        }
+
+        // Keep top 9 strongest distinct room objects sorted left-to-right
+        const picked = merged.sort((a, b) => b.area - a.area).slice(0, 9).sort((a, b) => a.minX - b.minX);
+        const created = [];
+        for (const comp of picked) {
+          const cMask = new Uint8Array(AW * AH);
+          for (const p of comp.pixels) cMask[p] = 1;
+          const obj = this.createModeledPropFromRegion(
+            cap,
+            comp.minX / AW, comp.minY / AH, (comp.maxX + 1) / AW, (comp.maxY + 1) / AH,
+            cMask, AW, AH
+          );
+          if (obj) {
+            project.objects.push(obj);
+            created.push(obj);
+          }
+        }
+
+        if (created.length) {
+          selectedObjId = created[0].id;
+          activeInspectorTab = 'object';
+          if (this.inpaintBg) this.inpaintRoomBackground(cap);
+        }
+
+        syncAllUI();
+        renderEnvObjectsList();
+        drawEnvCalibrationCanvas();
+        showToast(created.length
+          ? `Captured & 3D-Modeled ${created.length} movable room objects! Click any object & drag (W/E/S) to move freely.`
+          : 'No isolated objects auto-detected — use "+ Draw Box Model" to grab & model any object!');
+        return created;
+      },
+
+      extractSingleBoxObject(u0, v0, u1, v1) {
+        const cap = envStageStudio.getActiveCapture();
+        if (!cap) return null;
+        const x0 = Math.min(u0, u1), x1 = Math.max(u0, u1);
+        const y0 = Math.min(v0, v1), y1 = Math.max(v0, v1);
+        if (x1 - x0 < 0.025 || y1 - y0 < 0.025) return null;
+        snapshotProject();
+        const obj = this.createModeledPropFromRegion(cap, x0, y0, x1, y1, null, 0, 0, null);
+        if (!obj) { showToast('Selected region was too small to model'); return null; }
+        project.objects.push(obj);
+        selectedObjId = obj.id;
+        activeInspectorTab = 'object';
+        if (this.inpaintBg) this.inpaintRoomBackground(cap);
+        syncAllUI();
+        renderEnvObjectsList();
+        drawEnvCalibrationCanvas();
+        showToast(`3D-Modeled "${obj.name}" — move, rotate, scale & animate freely in 3D!`);
+        return obj;
+      },
+
+      // Clean-Patch Background Inpainter: removes extracted objects from the room wall/floor texture seamlessly!
+      inpaintRoomBackground(cap) {
+        if (!cap || !cap.rawMain || !cap.canvases.main) return;
+        const W = cap.rawMain.width, H = cap.rawMain.height;
+        const ctx = cap.canvases.main.getContext('2d', { willReadFrequently: true });
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(cap.rawMain, 0, 0);
+
+        const props = this.getModeledRoomObjects(cap.id);
+        if (this.inpaintBg && props.length) {
+          const img = ctx.getImageData(0, 0, W, H);
+          const data = img.data;
+          for (const obj of props) {
+            const bb = obj.params?.bbox;
+            const asset = this.propAssets.get(obj.params?.propKey);
+            if (!bb) continue;
+            const pad = 8;
+            const x0 = clamp(Math.floor(bb[0] * W) - pad, 2, W - 3);
+            const y0 = clamp(Math.floor(bb[1] * H) - pad, 2, H - 3);
+            const x1 = clamp(Math.ceil(bb[2] * W) + pad, x0 + 2, W - 3);
+            const y1 = clamp(Math.ceil(bb[3] * H) + pad, y0 + 2, H - 3);
+            const bw = x1 - x0, bh = y1 - y0;
+
+            // Sample clean border pixels outside left/right/top/bottom of box
+            for (let y = y0; y <= y1; y++) {
+              const fy = (y - y0) / Math.max(1, bh);
+              const lIdx = (y * W + Math.max(0, x0 - 3)) * 4;
+              const rIdx = (y * W + Math.min(W - 1, x1 + 3)) * 4;
+              for (let x = x0; x <= x1; x++) {
+                const fx = (x - x0) / Math.max(1, bw);
+                // Only inpaint inside the dilated silhouette mask (leaves surrounding room pixels untouched!)
+                let mVal = 1.0;
+                if (asset && asset.maskGrid) {
+                  const gx = clamp(Math.floor(fx * asset.gw), 0, asset.gw - 1);
+                  const gy = clamp(Math.floor(fy * asset.gh), 0, asset.gh - 1);
+                  let maxM = 0;
+                  for (let dy = -1; dy <= 1; dy++) {
+                    const ngy = clamp(gy + dy, 0, asset.gh - 1);
+                    for (let dx = -1; dx <= 1; dx++) {
+                      const ngx = clamp(gx + dx, 0, asset.gw - 1);
+                      const v = asset.maskGrid[ngy * asset.gw + ngx];
+                      if (v > maxM) maxM = v;
+                    }
+                  }
+                  mVal = smoothstepVal(0.08, 0.45, maxM);
+                }
+                if (mVal <= 0.01) continue;
+                const tIdx = (Math.max(0, y0 - 3) * W + x) * 4;
+                const bIdx = (Math.min(H - 1, y1 + 3) * W + x) * 4;
+                const hR = lerp(data[lIdx], data[rIdx], fx);
+                const hG = lerp(data[lIdx + 1], data[rIdx + 1], fx);
+                const hB = lerp(data[lIdx + 2], data[rIdx + 2], fx);
+                const vR = lerp(data[tIdx], data[bIdx], fy);
+                const vG = lerp(data[tIdx + 1], data[bIdx + 1], fy);
+                const vB = lerp(data[tIdx + 2], data[bIdx + 2], fy);
+                // Weight horizontal interpolation more strongly on vertical walls & horizontal floors
+                const blendH = 0.68;
+                const dst = (y * W + x) * 4;
+                data[dst]     = Math.round(lerp(data[dst],     hR * blendH + vR * (1 - blendH), mVal));
+                data[dst + 1] = Math.round(lerp(data[dst + 1], hG * blendH + vG * (1 - blendH), mVal));
+                data[dst + 2] = Math.round(lerp(data[dst + 2], hB * blendH + vB * (1 - blendH), mVal));
+              }
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+        }
+
+        if (engine.ok) {
+          cap.textures.main = envStageStudio.uploadCanvasPixelPerfect(gl, cap.canvases.main, cap.textures.main);
+        }
+      },
+
+      clearModeledRoomObjects() {
+        const cap = envStageStudio.getActiveCapture();
+        snapshotProject();
+        if (cap) {
+          project.objects = project.objects.filter(o => !(o.type === 'captured_prop' && o.params?.captureId === cap.id));
+          this.inpaintRoomBackground(cap); // restores clean rawMain!
+        } else {
+          project.objects = project.objects.filter(o => o.type !== 'captured_prop');
+        }
+        if (selectedObjId && !project.objects.some(o => o.id === selectedObjId)) {
+          selectedObjId = project.objects[0] ? project.objects[0].id : null;
+        }
+        syncAllUI();
+        renderEnvObjectsList();
+        drawEnvCalibrationCanvas();
+        showToast('Cleared modeled room objects and restored original room capture');
+      },
+
+      // True Volumetric 3D Solid Mesh Builder for Captured Room Objects!
+      getOrBuildPropMesh(obj) {
+        const p = obj.params || {};
+        const asset = this.propAssets.get(p.propKey);
+        if (!asset || !engine.ok) return { mesh: engine.meshes.box, tex: engine.whiteTex };
+
+        if (!asset.tex && asset.canvas) {
+          asset.tex = envStageStudio.uploadCanvasPixelPerfect(gl, asset.canvas);
+        }
+        const shape = p.modelShape || 'extruded_3d';
+        const W = p.worldW || 1.2, H = p.worldH || 1.2, D = p.depth ?? 0.55, rel = p.relief ?? 0.18;
+        const key = `${shape}|${W.toFixed(2)}|${H.toFixed(2)}|${D.toFixed(2)}|${rel.toFixed(2)}`;
+        if (asset.meshCacheKey === key && asset.mesh) {
+          return { mesh: asset.mesh, tex: asset.tex || engine.whiteTex };
+        }
+        if (asset.mesh) {
+          if (asset.mesh.vao) gl.deleteVertexArray(asset.mesh.vao);
+          if (asset.mesh.vbo) gl.deleteBuffer(asset.mesh.vbo);
+          if (asset.mesh.ibo) gl.deleteBuffer(asset.mesh.ibo);
+          asset.mesh = null;
+        }
+        asset.meshCacheKey = key;
+
+        const hw = W * 0.5, hh = H * 0.5, hd = D * 0.5;
+        let meshData = null;
+
+        if (shape === 'box_3d') {
+          // Crisp 6-sided 3D furniture volume textured pixel-exact on front/back + clean side/top wraps
+          const verts = [], indices = [];
+          const addFace = (pts, uvs, n) => {
+            const b = verts.length / 8;
+            for (let k = 0; k < 4; k++) verts.push(pts[k][0], pts[k][1], pts[k][2], n[0], n[1], n[2], uvs[k][0], uvs[k][1]);
+            indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+          };
+          addFace([[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]], [[0,0],[1,0],[1,1],[0,1]], [0,0,1]);
+          addFace([[hw,-hh,-hd],[-hw,-hh,-hd],[-hw,hh,-hd],[hw,hh,-hd]], [[0,0],[1,0],[1,1],[0,1]], [0,0,-1]);
+          addFace([[-hw,-hh,-hd],[-hw,-hh,hd],[-hw,hh,hd],[-hw,hh,-hd]], [[0.06,0],[0.14,0],[0.14,1],[0.06,1]], [-1,0,0]);
+          addFace([[hw,-hh,hd],[hw,-hh,-hd],[hw,hh,-hd],[hw,hh,hd]], [[0.86,0],[0.94,0],[0.94,1],[0.86,1]], [1,0,0]);
+          addFace([[-hw,hh,hd],[hw,hh,hd],[hw,hh,-hd],[-hw,hh,-hd]], [[0.15,0.88],[0.85,0.88],[0.85,0.95],[0.15,0.95]], [0,1,0]);
+          addFace([[-hw,-hh,-hd],[hw,-hh,-hd],[hw,-hh,hd],[-hw,-hh,hd]], [[0.15,0.05],[0.85,0.05],[0.85,0.12],[0.15,0.12]], [0,-1,0]);
+          meshData = { verts: new Float32Array(verts), indices: new Uint32Array(indices) };
+        } else if (shape === 'cylinder_3d') {
+          // True 360° 3D Revolved Cylinder wrapping the captured texture cleanly
+          const seg = 32;
+          const rx = hw, rz = Math.max(0.12, hd);
+          const verts = [], indices = [];
+          for (let j = 0; j <= 1; j++) {
+            const y = j === 0 ? -hh : hh;
+            for (let i = 0; i <= seg; i++) {
+              const u = i / seg;
+              const ang = (u - 0.5) * Math.PI * 2;
+              const x = Math.sin(ang) * rx, z = Math.cos(ang) * rz;
+              const nx = Math.sin(ang), nz = Math.cos(ang);
+              // Map front half cleanly to texture 0..1 and wrap smoothly on rear
+              const tu = 0.5 + Math.sin(ang) * 0.48;
+              verts.push(x, y, z, nx, 0, nz, clamp(tu, 0.02, 0.98), j);
+            }
+          }
+          const st = seg + 1;
+          for (let i = 0; i < seg; i++) {
+            const a = i, b = i + 1, c = st + i, d2 = c + 1;
+            indices.push(a, b, d2, a, d2, c);
+          }
+          // Top & bottom caps
+          const topC = verts.length / 8;
+          verts.push(0, hh, 0, 0, 1, 0, 0.5, 0.92);
+          for (let i = 0; i <= seg; i++) {
+            const ang = (i / seg - 0.5) * Math.PI * 2;
+            verts.push(Math.sin(ang) * rx, hh, Math.cos(ang) * rz, 0, 1, 0, clamp(0.5 + Math.sin(ang) * 0.42, 0.05, 0.95), 0.92);
+          }
+          for (let i = 0; i < seg; i++) indices.push(topC, topC + 1 + i, topC + 2 + i);
+          const botC = verts.length / 8;
+          verts.push(0, -hh, 0, 0, -1, 0, 0.5, 0.08);
+          for (let i = 0; i <= seg; i++) {
+            const ang = (i / seg - 0.5) * Math.PI * 2;
+            verts.push(Math.sin(ang) * rx, -hh, Math.cos(ang) * rz, 0, -1, 0, clamp(0.5 + Math.sin(ang) * 0.42, 0.05, 0.95), 0.08);
+          }
+          for (let i = 0; i < seg; i++) indices.push(botC, botC + 2 + i, botC + 1 + i);
+          meshData = { verts: new Float32Array(verts), indices: new Uint32Array(indices) };
+        } else {
+          // 'extruded_3d' OR 'dome_3d': True Watertight Silhouette-Contoured 3D Solid Relief Mesh!
+          const gw = asset.gw, gh = asset.gh;
+          const m = asset.maskGrid, lm = asset.lumGrid;
+          const isDome = (shape === 'dome_3d');
+          const inside = new Uint8Array(gw * gh);
+          let insideCnt = 0;
+          for (let i = 0; i < gw * gh; i++) {
+            if (m[i] > 0.30) { inside[i] = 1; insideCnt++; }
+          }
+          // Fallback to full solid if mask was nearly empty
+          if (insideCnt < 4) inside.fill(1);
+
+          const verts = [], indices = [];
+          const zFrontAt = (gx, gy) => {
+            const u = clamp(gx / gw, 0, 1), v = clamp(gy / gh, 0, 1);
+            const dome = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+            const sx = clamp(Math.floor(gx), 0, gw - 1), sy = clamp(Math.floor(gy), 0, gh - 1);
+            const lv = lm[sy * gw + sx] || 0.5;
+            return hd + (isDome ? dome * (hd * 0.85 + rel * 1.35) : (dome * rel * 0.8 + lv * rel * 0.55));
+          };
+          const pushQuad = (p0, p1, p2, p3, n, u0, v0, u1, v1) => {
+            const b = verts.length / 8;
+            verts.push(
+              p0[0], p0[1], p0[2], n[0], n[1], n[2], u0, v0,
+              p1[0], p1[1], p1[2], n[0], n[1], n[2], u1, v0,
+              p2[0], p2[1], p2[2], n[0], n[1], n[2], u1, v1,
+              p3[0], p3[1], p3[2], n[0], n[1], n[2], u0, v1
+            );
+            indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+          };
+
+          for (let gy = 0; gy < gh; gy++) {
+            const yTop = hh - (gy / gh) * H;
+            const yBot = hh - ((gy + 1) / gh) * H;
+            const vTop = 1.0 - gy / gh;
+            const vBot = 1.0 - (gy + 1) / gh;
+            for (let gx = 0; gx < gw; gx++) {
+              if (!inside[gy * gw + gx]) continue;
+              const xL = -hw + (gx / gw) * W;
+              const xR = -hw + ((gx + 1) / gw) * W;
+              const uL = gx / gw, uR = (gx + 1) / gw;
+
+              const zTL = zFrontAt(gx, gy), zTR = zFrontAt(gx + 1, gy);
+              const zBR = zFrontAt(gx + 1, gy + 1), zBL = zFrontAt(gx, gy + 1);
+
+              // Sculpted Front Face (+Z) with tilted 3D relief normal
+              const dzdx = (zTR - zTL) / Math.max(0.01, xR - xL);
+              const dzdy = (zTL - zBL) / Math.max(0.01, yTop - yBot);
+              const nLen = Math.hypot(-dzdx, -dzdy, 1.0);
+              const nF = [-dzdx / nLen, -dzdy / nLen, 1.0 / nLen];
+              pushQuad([xL, yBot, zBL], [xR, yBot, zBR], [xR, yTop, zTR], [xL, yTop, zTL], nF, uL, vBot, uR, vTop);
+
+              // Sculpted Back Face (-Z)
+              const nB = [dzdx / nLen, dzdy / nLen, -1.0 / nLen];
+              pushQuad([xR, yBot, -zBR], [xL, yBot, -zBL], [xL, yTop, -zTL], [xR, yTop, -zTR], nB, uR, vBot, uL, vTop);
+
+              // Watertight Extruded 3D Side Wall Skirt on EVERY silhouette boundary edge!
+              const uMid = (uL + uR) * 0.5, vMid = (vBot + vTop) * 0.5;
+              if (gx === 0 || !inside[gy * gw + (gx - 1)]) {
+                pushQuad([xL, yBot, -zBL], [xL, yBot, zBL], [xL, yTop, zTL], [xL, yTop, -zTL], [-1, 0, 0], uL, vBot, uMid, vTop);
+              }
+              if (gx === gw - 1 || !inside[gy * gw + (gx + 1)]) {
+                pushQuad([xR, yBot, zBR], [xR, yBot, -zBR], [xR, yTop, -zTR], [xR, yTop, zTR], [1, 0, 0], uMid, vBot, uR, vTop);
+              }
+              if (gy === 0 || !inside[(gy - 1) * gw + gx]) {
+                pushQuad([xL, yTop, zTL], [xR, yTop, zTR], [xR, yTop, -zTR], [xL, yTop, -zTL], [0, 1, 0], uL, vMid, uR, vTop);
+              }
+              if (gy === gh - 1 || !inside[(gy + 1) * gw + gx]) {
+                pushQuad([xL, yBot, -zBL], [xR, yBot, -zBR], [xR, yBot, zBR], [xL, yBot, zBL], [0, -1, 0], uL, vBot, uR, vMid);
+              }
+            }
+          }
+          meshData = { verts: new Float32Array(verts), indices: new Uint32Array(indices) };
+        }
+
+        asset.mesh = uploadMesh(meshData);
+        return { mesh: asset.mesh, tex: asset.tex || engine.whiteTex };
+      }
+    };
+
+    function smoothstepVal(e0, e1, x) {
+      const t = clamp((x - e0) / Math.max(0.0001, e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
     }
 
     function snapshotProject() {
@@ -11289,6 +12142,21 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             continue;
           }
 
+          if (obj.type === 'captured_prop') {
+            const built = roomObjectScanner.getOrBuildPropMesh(obj);
+            draws.push({
+              kind: 'mesh',
+              mesh: built.mesh,
+              obj, M, mat, deform,
+              tex: built.tex,
+              unlitTex: false,
+              transparent: (mat.opacity ?? 1) < 0.99,
+              castShadow: true,
+              doubleSided: true
+            });
+            continue;
+          }
+
           const mesh = (obj.type === 'custom_obj' && obj.params.customMeshKey && engine.meshes[obj.params.customMeshKey])
             ? engine.meshes[obj.params.customMeshKey]
             : (engine.meshes[obj.type] || engine.meshes.box);
@@ -11961,6 +12829,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const tr = evaluateObjectTransform(obj, currentTime);
         const rad = obj.type === 'terrain' ? 4.5
           : obj.type === 'audio_bars' ? (obj.params.radius || 2.6)
+          : obj.type === 'captured_prop' ? Math.max(obj.params.worldW || 1.2, obj.params.worldH || 1.2) * 0.55 * Math.max(...tr.scale)
           : (obj.type === 'title_card' || obj.type === 'video_subject') ? Math.max(obj.params.width || 2.8, obj.params.height || 1.6) * 0.45 * Math.max(...tr.scale)
           : 0.95 * Math.max(...tr.scale);
         const oc = [ro[0] - tr.pos[0], ro[1] - tr.pos[1], ro[2] - tr.pos[2]];
@@ -11983,7 +12852,18 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
       const liveCam = evaluateCamera(currentTime);
-      const selObj = project.objects.find(o => o.id === selectedObjId);
+      let selObj = project.objects.find(o => o.id === selectedObjId);
+      // In Move/Rotate/Scale modes, clicking directly on any 3D object immediately picks & grabs it!
+      if (gizmoMode !== 'orbit' && !e.shiftKey && e.button === 0) {
+        const directHit = pickObjectAtScreenPos(e.clientX, e.clientY);
+        if (directHit) {
+          selObj = directHit;
+          selectedObjId = directHit.id;
+          activeInspectorTab = 'object';
+          renderOutliner();
+          renderInspector();
+        }
+      }
       const activeTool = (gizmoMode !== 'orbit' && selObj && !e.shiftKey && e.button === 0) ? gizmoMode : 'orbit';
       pointerState = {
         startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
@@ -12021,7 +12901,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             const spd = liveCam.dist * 0.0024;
             obj.pos[0] += Math.cos(yr) * dx * spd;
             obj.pos[2] -= Math.sin(yr) * dx * spd;
-            obj.pos[1] -= dy * spd;
+            if (e.altKey) {
+              // Alt+Drag slides forward/backward in 3D room depth along camera forward vector!
+              obj.pos[0] -= Math.sin(yr) * dy * spd;
+              obj.pos[2] -= Math.cos(yr) * dy * spd;
+            } else {
+              obj.pos[1] -= dy * spd;
+            }
           } else if (pointerState.tool === 'rotate') {
             obj.rot[1] += dx * 0.65;
             obj.rot[0] += dy * 0.55;
@@ -12548,10 +13434,14 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const carriedEnvStage = (envStageStudio.keepAcrossTemplates && project.envStage && (project.envStage.enabled || project.envStage.lightMatchMode !== 'off'))
         ? JSON.parse(JSON.stringify(project.envStage))
         : null;
+      const carriedRoomProps = carriedEnvStage
+        ? project.objects.filter(o => o.type === 'captured_prop').map(o => JSON.parse(JSON.stringify(o)))
+        : [];
       activeTemplateId = id;
       project = buildTemplate(id);
       if (carriedEnvStage) {
         project.envStage = carriedEnvStage;
+        for (const rp of carriedRoomProps) project.objects.push(rp);
       }
       if (carriedSubjects.length) {
         const floorY = project.lighting.floorY ?? -1.05;
@@ -13672,7 +14562,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       ctx.fillRect(0, 0, W, H);
 
       const slot = es.activeSlot || 'main';
-      const src = cap ? (cap.canvases[slot] || cap.canvases.main) : null;
+      const src = cap ? (slot === 'main' ? (cap.rawMain || cap.canvases.main) : (cap.canvases[slot] || cap.canvases.main)) : null;
 
       if (!src) {
         ctx.fillStyle = '#94a3b8';
@@ -13801,6 +14691,46 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         drawMarker(lp.keyUV, lp.keyColor, 'KEY LIGHT');
         drawMarker(lp.rimUV, lp.rimColor, 'RIM');
         drawMarker(lp.accUV, lp.accentColor, 'ACCENT');
+      }
+
+      // Draw Modeled 3D Room Object Bounding Boxes
+      if (cap && slot === 'main') {
+        const props = roomObjectScanner.getModeledRoomObjects(cap.id);
+        for (const obj of props) {
+          const bb = obj.params?.bbox;
+          if (!bb) continue;
+          const x = bb[0] * W, y = bb[1] * H, bw = (bb[2] - bb[0]) * W, bh = (bb[3] - bb[1]) * H;
+          const isSel = obj.id === selectedObjId;
+          ctx.save();
+          ctx.strokeStyle = isSel ? '#f97316' : '#10b981';
+          ctx.lineWidth = isSel ? 3 : 2;
+          ctx.strokeRect(x, y, bw, bh);
+          ctx.fillStyle = isSel ? 'rgba(249,115,22,0.16)' : 'rgba(16,185,129,0.12)';
+          ctx.fillRect(x, y, bw, bh);
+          const tag = `${obj.name} · 3D`;
+          ctx.font = '700 10px ui-monospace, monospace';
+          const tw = ctx.measureText(tag).width + 10;
+          ctx.fillStyle = isSel ? '#f97316' : '#10b981';
+          ctx.fillRect(x, Math.max(0, y - 16), tw, 16);
+          ctx.fillStyle = '#020617';
+          ctx.textAlign = 'left';
+          ctx.fillText(tag, x + 5, Math.max(12, y - 4));
+          ctx.restore();
+        }
+        // Live drag-box rubber band when "+ Draw Box Model" is active
+        if (roomObjectScanner.dragBox) {
+          const db = roomObjectScanner.dragBox;
+          const x0 = Math.min(db.u0, db.u1) * W, y0 = Math.min(db.v0, db.v1) * H;
+          const rw = Math.abs(db.u1 - db.u0) * W, rh = Math.abs(db.v1 - db.v0) * H;
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(x0, y0, rw, rh);
+          ctx.fillStyle = 'rgba(56,189,248,0.18)';
+          ctx.fillRect(x0, y0, rw, rh);
+          ctx.restore();
+        }
       }
     }
 
@@ -14078,10 +15008,81 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       box.appendChild(extCard);
     }
 
+    function renderEnvObjectsList() {
+      const box = document.getElementById('env-objects-list');
+      if (!box) return;
+      const cap = envStageStudio.getActiveCapture();
+      const props = roomObjectScanner.getModeledRoomObjects(cap ? cap.id : null);
+      const inpChk = document.getElementById('env-inpaint-bg');
+      if (inpChk) inpChk.checked = !!roomObjectScanner.inpaintBg;
+      const boxBtn = document.getElementById('btn-env-box-select');
+      if (boxBtn) {
+        boxBtn.classList.toggle('border-sky-400', roomObjectScanner.boxSelectMode);
+        boxBtn.classList.toggle('bg-sky-500/20', roomObjectScanner.boxSelectMode);
+        boxBtn.textContent = roomObjectScanner.boxSelectMode ? 'Drawing Box… (Drag Above)' : '+ Draw Box Model';
+      }
+
+      box.innerHTML = '';
+      if (!props.length) {
+        box.innerHTML = `<div class="text-[10px] text-[var(--muted-foreground)] py-1 text-center">Click <strong>Scan &amp; Model All Room Objects</strong> to automatically detect, 3D-model, and detach every object in the room so you can move them freely!</div>`;
+        return;
+      }
+
+      for (const obj of props) {
+        const asset = roomObjectScanner.propAssets.get(obj.params?.propKey);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-1.5 px-1.5 py-1 rounded bg-[var(--content)] border border-[var(--border)]';
+        row.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            ${asset ? `<img src="${asset.thumbUrl}" alt="" class="w-7 h-7 rounded bg-black/40 object-contain shrink-0 border border-[var(--border)]" />` : ''}
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-[var(--foreground)] truncate">${escapeHtml(obj.name)}</div>
+              <div class="text-[9px] font-mono text-[var(--muted-foreground)]">3D · (${obj.pos[0].toFixed(1)}, ${obj.pos[1].toFixed(1)}, ${obj.pos[2].toFixed(1)})</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <select data-prop-shape="1" class="bg-[var(--card)] border border-[var(--border)] rounded px-1 py-0.5 text-[10px] text-[var(--foreground)]">
+              <option value="extruded_3d" ${obj.params.modelShape === 'extruded_3d' ? 'selected' : ''}>Extruded 3D</option>
+              <option value="box_3d" ${obj.params.modelShape === 'box_3d' ? 'selected' : ''}>Box 3D</option>
+              <option value="cylinder_3d" ${obj.params.modelShape === 'cylinder_3d' ? 'selected' : ''}>Cylinder 3D</option>
+              <option value="dome_3d" ${obj.params.modelShape === 'dome_3d' ? 'selected' : ''}>Organic 3D</option>
+            </select>
+            <button type="button" data-prop-move="1" class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400 hover:bg-sky-500 hover:text-slate-950 text-[10px] font-semibold">Move 3D</button>
+            <button type="button" data-prop-del="1" class="px-1 py-0.5 text-[11px] text-[var(--muted-foreground)] hover:text-[var(--error)]" title="Remove modeled object">×</button>
+          </div>
+        `;
+        row.querySelector('[data-prop-shape]').addEventListener('change', (e) => {
+          obj.params.modelShape = e.target.value;
+          const a = roomObjectScanner.propAssets.get(obj.params.propKey);
+          if (a) a.meshCacheKey = '';
+          if (activeInspectorTab === 'object') renderInspector();
+        });
+        row.querySelector('[data-prop-move]').addEventListener('click', () => {
+          selectedObjId = obj.id;
+          activeInspectorTab = 'object';
+          closeEnvStageBuilder();
+          setGizmoMode('move', true);
+          syncAllUI();
+          showToast(`Grab & drag "${obj.name}" freely in 3D! (Alt+Drag = depth Z, E = Rotate, S = Scale)`);
+        });
+        row.querySelector('[data-prop-del]').addEventListener('click', () => {
+          snapshotProject();
+          project.objects = project.objects.filter(o => o.id !== obj.id);
+          if (selectedObjId === obj.id) selectedObjId = project.objects[0] ? project.objects[0].id : null;
+          if (cap) roomObjectScanner.inpaintRoomBackground(cap);
+          syncAllUI();
+          renderEnvObjectsList();
+          drawEnvCalibrationCanvas();
+        });
+        box.appendChild(row);
+      }
+    }
+
     function openEnvStageBuilder() {
       ensureEnvStageState();
       syncEnvStageBadge();
       renderEnvCapturesLibrary();
+      renderEnvObjectsList();
       renderEnvStageControls();
       renderLightProbeUI();
       drawEnvCalibrationCanvas();
@@ -14141,8 +15142,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           }],
           ['Delete', () => {
             snapshotProject();
+            const wasCapId = obj.type === 'captured_prop' ? obj.params?.captureId : null;
             project.objects = project.objects.filter(o => o.id !== obj.id);
             selectedObjId = project.objects[0] ? project.objects[0].id : null;
+            if (wasCapId) {
+              const c = envStageStudio.captures.find(x => x.id === wasCapId);
+              if (c) roomObjectScanner.inpaintRoomBackground(c);
+            }
             syncAllUI();
           }]
         ];
@@ -14164,6 +15170,56 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         body.appendChild(head);
 
         // Type-Specific Content Panel
+        if (obj.type === 'captured_prop') {
+          const p = obj.params || (obj.params = {});
+          const cpCard = sectionCard('Captured 3D Room Model (Freely Movable)');
+          const invalidateMesh = () => {
+            const a = roomObjectScanner.propAssets.get(p.propKey);
+            if (a) a.meshCacheKey = '';
+          };
+          cpCard.appendChild(selectRow('3D Model Geometry', p.modelShape || 'extruded_3d', [
+            ['extruded_3d', 'Extruded 3D Silhouette Solid'],
+            ['box_3d', '3D Furniture Box Volume'],
+            ['cylinder_3d', '3D Revolved Cylinder'],
+            ['dome_3d', '3D Sculpted Organic Volume']
+          ], v => { p.modelShape = v; invalidateMesh(); }));
+          cpCard.appendChild(sliderRow('3D Depth Thickness', p.depth ?? 0.55, 0.08, 2.2, 0.04, v => { p.depth = v; invalidateMesh(); }));
+          cpCard.appendChild(sliderRow('Sculpted 3D Relief', p.relief ?? 0.18, 0.0, 0.65, 0.02, v => { p.relief = v; invalidateMesh(); }));
+          cpCard.appendChild(sliderRow('Model Width', p.worldW ?? 1.2, 0.25, 6.0, 0.05, v => { p.worldW = v; invalidateMesh(); }));
+          cpCard.appendChild(sliderRow('Model Height', p.worldH ?? 1.2, 0.25, 5.5, 0.05, v => { p.worldH = v; invalidateMesh(); }));
+          const cpBtns = document.createElement('div');
+          cpBtns.className = 'grid grid-cols-2 gap-1.5 pt-1';
+          cpBtns.innerHTML = `
+            <button type="button" data-cp="move" class="py-1.5 px-2 rounded bg-sky-500/20 border border-sky-400 hover:bg-sky-500 hover:text-slate-950 text-xs font-semibold">Move Freely (W)</button>
+            <button type="button" data-cp="floor" class="mini-action-btn text-center">Snap to Room Floor</button>
+            <button type="button" data-cp="reset" class="mini-action-btn text-center">Return to Captured Spot</button>
+            <button type="button" data-cp="builder" class="mini-action-btn text-center">Open 3D Stage Builder</button>
+          `;
+          cpBtns.querySelector('[data-cp="move"]').addEventListener('click', () => {
+            setGizmoMode('move', true);
+            showToast(`Drag "${obj.name}" freely in 3D! (Alt+Drag = Depth Z, E = Rotate, S = Scale)`);
+          });
+          cpBtns.querySelector('[data-cp="floor"]').addEventListener('click', () => {
+            snapshotProject();
+            const fy = project.lighting.floorY ?? -1.05;
+            obj.pos[1] = Number((fy + (p.worldH || 1.2) * 0.5 * (obj.scale[1] || 1)).toFixed(2));
+            renderInspector();
+            showToast(`Snapped ${obj.name} to 3D room floor`);
+          });
+          cpBtns.querySelector('[data-cp="reset"]').addEventListener('click', () => {
+            if (!p.origPos) return;
+            snapshotProject();
+            obj.pos = [...p.origPos];
+            obj.rot = p.origRot ? [...p.origRot] : [0, 0, 0];
+            obj.scale = [1, 1, 1];
+            renderInspector();
+            showToast(`Returned ${obj.name} to captured room position`);
+          });
+          cpBtns.querySelector('[data-cp="builder"]').addEventListener('click', openEnvStageBuilder);
+          cpCard.appendChild(cpBtns);
+          body.appendChild(cpCard);
+        }
+
         if (obj.type === 'video_subject') {
           const p = obj.params || (obj.params = {});
           const vc = sectionCard('Footage & Real-Time Background Removal');
@@ -14759,6 +15815,16 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         }));
         envCard.appendChild(sliderRow('Light Match Strength', es.lightMatchStrength ?? 0.92, 0, 1, 0.02, v => { es.lightMatchStrength = v; renderLightProbeUI(); }));
         envCard.appendChild(sliderRow('Captured Floor Shadow', es.shadowCatcher ?? 0.85, 0, 1, 0.02, v => { es.shadowCatcher = v; }));
+        const scanBtn = document.createElement('button');
+        scanBtn.type = 'button';
+        scanBtn.className = 'w-full py-1.5 rounded bg-[var(--primary)]/15 border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-semibold transition-colors';
+        const modCnt = roomObjectScanner.getModeledRoomObjects(cap?.id).length;
+        scanBtn.textContent = modCnt ? `Re-Scan Room Objects (${modCnt} modeled)` : 'Scan & Model All Room Objects';
+        scanBtn.addEventListener('click', () => {
+          roomObjectScanner.scanAndModelRoomObjects(true);
+          renderInspector();
+        });
+        envCard.appendChild(scanBtn);
         body.appendChild(envCard);
 
         const lKfCard = sectionCard(`Stage & Lighting Timeline (${project.lightingKeyframes.length} keys)`);
@@ -16040,7 +17106,32 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       showToast('Captured 3D Stage active — orbit camera to inspect true 3D depth & matched lighting!');
     });
 
-    // Interactive Pixel-Perfect Corner & Horizon Drag Calibration on #env-calib-canvas
+    // 3D Room Object Scanner & Modeler Button Wiring
+    document.getElementById('btn-env-scan-objects').addEventListener('click', () => {
+      roomObjectScanner.scanAndModelRoomObjects(true);
+    });
+    document.getElementById('btn-env-box-select').addEventListener('click', () => {
+      roomObjectScanner.boxSelectMode = !roomObjectScanner.boxSelectMode;
+      renderEnvObjectsList();
+      const hint = document.getElementById('env-calib-hint');
+      if (hint) {
+        hint.textContent = roomObjectScanner.boxSelectMode
+          ? 'Drag a rectangle around any object on the image to 3D-model & detach it'
+          : 'Drag 4 room corners or horizon line to align 3D walls';
+      }
+      showToast(roomObjectScanner.boxSelectMode ? 'Draw Box Model ON — drag around any object in the room image!' : 'Returned to 3D corner calibration mode');
+    });
+    document.getElementById('env-inpaint-bg').addEventListener('change', (e) => {
+      roomObjectScanner.inpaintBg = e.target.checked;
+      const cap = envStageStudio.getActiveCapture();
+      if (cap) roomObjectScanner.inpaintRoomBackground(cap);
+      showToast(e.target.checked ? 'Room wall/floor clean-patched behind modeled objects' : 'Original room pixels shown behind objects');
+    });
+    document.getElementById('btn-env-clear-props').addEventListener('click', () => {
+      roomObjectScanner.clearModeledRoomObjects();
+    });
+
+    // Interactive Pixel-Perfect Corner, Horizon & Box-Select Drag Calibration on #env-calib-canvas
     const envCalibCanvas = document.getElementById('env-calib-canvas');
     if (envCalibCanvas) {
       envCalibCanvas.addEventListener('pointerdown', (e) => {
@@ -16051,6 +17142,29 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         const u = clamp((e.clientX - rect.left) / rect.width, 0.02, 0.98);
         const v = clamp((e.clientY - rect.top) / rect.height, 0.02, 0.98);
 
+        // Mode A: Manual Box-Select Object Capture & 3D Modeling
+        if (roomObjectScanner.boxSelectMode) {
+          roomObjectScanner.dragBox = { u0: u, v0: v, u1: u, v1: v };
+          drawEnvCalibrationCanvas();
+          const onBoxMove = (me) => {
+            roomObjectScanner.dragBox.u1 = clamp((me.clientX - rect.left) / rect.width, 0.01, 0.99);
+            roomObjectScanner.dragBox.v1 = clamp((me.clientY - rect.top) / rect.height, 0.01, 0.99);
+            drawEnvCalibrationCanvas();
+          };
+          const onBoxUp = () => {
+            window.removeEventListener('pointermove', onBoxMove);
+            window.removeEventListener('pointerup', onBoxUp);
+            const db = roomObjectScanner.dragBox;
+            roomObjectScanner.dragBox = null;
+            if (db) roomObjectScanner.extractSingleBoxObject(db.u0, db.v0, db.u1, db.v1);
+            drawEnvCalibrationCanvas();
+          };
+          window.addEventListener('pointermove', onBoxMove);
+          window.addEventListener('pointerup', onBoxUp);
+          return;
+        }
+
+        // Mode B: Pixel-Perfect Room Corner / Horizon Calibration
         if (es.architecture === 'room_box' && (es.activeSlot || 'main') === 'main') {
           let best = null, bestD = 0.065;
           for (const key of ['tl', 'tr', 'br', 'bl']) {
