@@ -846,6 +846,124 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 }
 .tl-track-muted { opacity: 0.42; }
 
+/* Captured 3D Environment Stage Builder UI */
+.env-mode-btn {
+  padding: 0.28rem 0.5rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  background: var(--content);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+.env-mode-btn:hover { border-color: var(--primary); color: var(--foreground); }
+.env-mode-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.env-slot-btn {
+  padding: 0.22rem 0.45rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--border);
+  background: var(--content);
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+.env-slot-btn:hover { border-color: var(--primary); color: var(--foreground); }
+.env-slot-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.18); color: var(--foreground); }
+.env-slot-btn.has-tex { border-color: var(--success); }
+.env-capture-card {
+  border: 1px solid var(--border);
+  background: var(--content);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.env-capture-card:hover { border-color: var(--primary); }
+.env-capture-card.active { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+.env-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.28);
+  flex-shrink: 0;
+}
+#envstage-modal.hidden { display: none !important; }
+#envstage-modal { background: rgba(0, 0, 0, 0.68); }
+.env-dialog {
+  width: 100%;
+  max-width: 1040px;
+  max-height: 92vh;
+  height: min(740px, 92vh);
+}
+.env-body-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (min-width: 960px) {
+  .env-body-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.env-calib-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 310px;
+  background: #05070c;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.env-probe-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+@media (min-width: 640px) {
+  .env-probe-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+.env-probe-canvas-wrap {
+  height: 84px;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  background: #000;
+  overflow: hidden;
+}
+.env-cap-thumb {
+  width: 100%;
+  height: 54px;
+  object-fit: cover;
+  display: block;
+}
+.bg-sky-400 { background-color: #38bdf8; }
+.bg-sky-400\/50 { background-color: rgba(56, 189, 248, 0.5); }
+.bg-sky-400\/60 { background-color: rgba(56, 189, 248, 0.6); }
+.bg-sky-500 { background-color: #0ea5e9; }
+.bg-sky-500\/15 { background-color: rgba(14, 165, 233, 0.15); }
+.bg-sky-500\/20 { background-color: rgba(14, 165, 233, 0.2); }
+.border-sky-400 { border-color: #38bdf8 !important; }
+.border-sky-400\/70 { border-color: rgba(56, 189, 248, 0.7); }
+.hover\:border-sky-400:hover { border-color: #38bdf8; }
+.hover\:bg-sky-500:hover { background-color: #0ea5e9; }
+.text-sky-400 { color: #38bdf8; }
+.text-slate-950 { color: #020617; }
+.hover\:text-slate-950:hover { color: #020617; }
+.cursor-crosshair { cursor: crosshair; }
+
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-xs select-none min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
@@ -864,7 +982,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         <h1 class="text-sm font-semibold tracking-tight text-[var(--foreground)] leading-none">Stage3D</h1>
       </div>
 
-      <!-- Template Picker, Preset Vault & Green Screen Studio Triggers -->
+      <!-- Template Picker, Preset Vault, Green Screen & 3D Stage Builder Triggers -->
       <div class="flex items-center gap-1">
         <button id="btn-open-templates" title="Browse All 240 Scene Templates (T)" class="px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] text-xs font-semibold flex items-center gap-1 transition-colors">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -880,7 +998,11 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           <span id="gs-status-dot" class="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"></span>
           <span>Green Screen</span>
         </button>
-        <select id="template-select" aria-label="Quick Scene Template" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-1.5 py-1 text-xs font-medium focus:outline-none focus:border-[var(--primary)] cursor-pointer w-36"></select>
+        <button id="btn-open-envstage" title="3D Stage Builder — Capture Real Environments into Editable Pixel-Perfect 3D Stages & Match Source Lighting (M)" class="px-2 py-1 rounded-md bg-[var(--card)] border border-sky-400/70 hover:border-sky-400 text-[var(--foreground)] text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap">
+          <span id="envstage-status-dot" class="w-2 h-2 rounded-full bg-sky-400/60 shrink-0"></span>
+          <span>3D Stage</span>
+        </button>
+        <select id="template-select" aria-label="Quick Scene Template" style="width:118px;" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-1.5 py-1 text-xs font-medium focus:outline-none focus:border-[var(--primary)] cursor-pointer"></select>
       </div>
 
       <!-- Aspect Ratio Switcher -->
@@ -1612,6 +1734,129 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         <div class="flex items-center gap-2">
           <a id="take-download-link" class="flex-1 text-center py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold" download="stage3d-live-take.webm">Download Recording</a>
           <button id="btn-take-record-again" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">Record Another Take</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPTURED 3D ENVIRONMENT STAGE BUILDER & SOURCE LIGHTING MATCHER MODAL -->
+  <div id="envstage-modal" class="hidden fixed inset-0 z-50 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="env-dialog bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+          <div class="min-w-0">
+            <h2 class="text-sm font-semibold text-[var(--foreground)] truncate">3D Environment Stage Builder &amp; Source Lighting Matcher</h2>
+            <p class="text-[11px] text-[var(--muted-foreground)] truncate">Capture real rooms or 360° photos into pixel-perfect editable 3D stages · Match lighting from captured or live camera sources</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="env-res-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">NO CAPTURE</span>
+          <label class="flex items-center gap-1 text-[11px] text-[var(--muted-foreground)] cursor-pointer">
+            <input id="env-pin-templates" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>Pin Across Templates</span>
+          </label>
+          <button id="btn-close-envstage" class="p-1.5 rounded hover:bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Two-Column Body -->
+      <div class="env-body-grid">
+        <!-- LEFT: Capture, Pixel-Perfect Corner Calibration & Source Light Probe -->
+        <div class="p-3 border-b lg:border-b-0 lg:border-r border-[var(--border)] overflow-y-auto min-h-0 space-y-2.5 bg-[var(--content)]">
+          <!-- Interactive Pixel-Perfect Perspective Calibration Viewport -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-[var(--foreground)]">Pixel-Perfect Perspective &amp; Corner Calibration</span>
+              <span id="env-calib-hint" class="text-[10px] text-[var(--muted-foreground)]">Drag 4 room corners or horizon line to align 3D walls</span>
+            </div>
+            <div class="env-calib-box">
+              <canvas id="env-calib-canvas" width="960" height="540" class="w-full h-full block cursor-crosshair"></canvas>
+              <div id="env-calib-countdown" class="hidden absolute inset-0 flex items-center justify-center font-bold font-mono text-white" style="background:rgba(0,0,0,0.6);font-size:2.5rem;">3</div>
+            </div>
+          </div>
+
+          <!-- Capture Source Actions -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-env-capture-cam" class="py-1.5 px-2 rounded-md bg-sky-500 text-slate-950 hover:opacity-90 text-xs font-semibold">Capture Live Cam</button>
+            <button id="btn-env-capture-timer" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-sky-400 text-xs font-semibold">3s Step-Out Capture</button>
+            <button id="btn-env-upload" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-semibold">Upload Photo / 360°</button>
+            <input id="input-env-upload" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <!-- Built-In Studio Demo Captures + Multi-Wall Slots -->
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Instant Captured Studio Environments</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button data-env-demo="loft" class="env-demo-btn env-slot-btn">Sunlit Loft</button>
+                <button data-env-demo="neon" class="env-demo-btn env-slot-btn">Neon Broadcast</button>
+                <button data-env-demo="podcast" class="env-demo-btn env-slot-btn">Podcast Brick</button>
+                <button data-env-demo="gallery" class="env-demo-btn env-slot-btn">White Gallery</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-[var(--border)]">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Target Surface Slot (Multi-Angle Room)</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button data-env-slot="main" class="env-slot-btn active">Main / Back</button>
+                <button data-env-slot="left" class="env-slot-btn">Left Wall</button>
+                <button data-env-slot="right" class="env-slot-btn">Right Wall</button>
+                <button data-env-slot="floor" class="env-slot-btn">Floor</button>
+                <button data-env-slot="ceiling" class="env-slot-btn">Ceiling</button>
+                <button id="btn-env-clear-slot" class="env-slot-btn text-[var(--error)]" title="Reset active side wall to inherit main capture">Reset Slot</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Captures Library -->
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Captured Environments Library (Edit Anytime)</span>
+              <button id="btn-env-dup-capture" class="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Duplicate</button>
+            </div>
+            <div id="env-captures-list" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <!-- Source Lighting Matcher Panel (Captured OR Real-Time Live Feed) -->
+          <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-semibold text-[var(--foreground)]">Source Lighting Matcher (IBL + 4-Point Studio Rig)</span>
+              <div class="flex items-center gap-1">
+                <button data-light-match="off" class="env-light-mode-btn env-mode-btn">Off</button>
+                <button data-light-match="captured" class="env-light-mode-btn env-mode-btn">Captured Env</button>
+                <button data-light-match="realtime" class="env-light-mode-btn env-mode-btn">Real-Time Cam</button>
+              </div>
+            </div>
+
+            <div class="env-probe-grid">
+              <div class="env-probe-canvas-wrap">
+                <canvas id="env-light-probe-canvas" width="220" height="110" class="w-full h-full block"></canvas>
+              </div>
+              <div class="space-y-1.5 min-w-0">
+                <div id="env-probe-swatches" class="grid grid-cols-2 gap-1 text-[10px] text-[var(--muted-foreground)]"></div>
+                <div id="env-probe-readout" class="font-mono text-[10px] text-[var(--muted-foreground)] truncate">Capture or enable lighting matcher to analyze directional light</div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] text-[var(--muted-foreground)] shrink-0">Match</span>
+                  <input id="env-light-strength" type="range" min="0" max="1" step="0.02" value="0.92" class="studio-slider flex-1" />
+                  <span id="env-light-strength-val" class="font-mono text-[10px] shrink-0" style="width:30px;text-align:right;">92%</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-env-reanalyze" class="flex-1 py-1 px-2 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">Re-Analyze Source</button>
+                  <button id="btn-env-bake-lights" class="flex-1 py-1 px-2 rounded border border-[var(--primary)] bg-[var(--primary)]/15 hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-[10px] font-semibold">Bake to Light Rig</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Post-Capture 3D Geometry, Optical Calibration & Color Grading Editor -->
+        <div class="flex flex-col min-h-0 overflow-hidden bg-[var(--sidebar)]">
+          <div id="envstage-controls" class="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0"></div>
+          <div class="p-3 border-t border-[var(--border)] bg-[var(--card)] flex items-center gap-2 shrink-0">
+            <button id="btn-env-reset" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">Reset Edits</button>
+            <button id="btn-env-apply" class="flex-1 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Apply &amp; Enter 3D Stage</button>
+          </div>
         </div>
       </div>
     </div>
@@ -3007,6 +3252,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
       uniform sampler2D uShadowMap;
       uniform int uReceiveShadow;
+      uniform sampler2D uEnvMapTex;
+      uniform int uHasEnvMap;
+      uniform float uEnvMapStrength;
+      uniform float uEnvMapYaw;
 
       out vec4 fragColor;
 
@@ -3157,6 +3406,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         }
         float keyLobe = pow(max(dot(R, normalize(uKeyDir)), 0.0), mix(52.0, 4.0, rough));
         env += uKeyColor * keyLobe * mix(0.9, 0.22, rough);
+        if (uHasEnvMap == 1 && uEnvMapStrength > 0.005) {
+          float cy = cos(uEnvMapYaw), sy = sin(uEnvMapYaw);
+          vec3 Rr = normalize(vec3(R.x * cy - R.z * sy, R.y, R.x * sy + R.z * cy));
+          vec2 eUV = vec2(atan(Rr.x, -Rr.z) / (2.0 * PI) + 0.5, asin(clamp(Rr.y, -1.0, 1.0)) / PI + 0.5);
+          vec3 envSamp = pow(max(textureLod(uEnvMapTex, eUV, rough * 5.2).rgb, vec3(0.0)), vec3(2.2));
+          env = mix(env, envSamp * (1.15 + uAmbientIntensity * 0.25) + uKeyColor * keyLobe * 0.45, clamp(uEnvMapStrength, 0.0, 1.0));
+        }
         return env;
       }
 
@@ -3657,6 +3913,202 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         }
 
         fragColor = vec4(col, alpha);
+      }
+    `;
+
+    // Pixel-Perfect Captured 3D Environment Stage Shader (Optical Calibration, Grading & 3D Shadow Catcher)
+    const VS_ENVSTAGE = `#version 300 es
+      layout(location=0) in vec3 aPos;
+      layout(location=1) in vec3 aNormal;
+      layout(location=2) in vec2 aUV;
+
+      uniform mat4 uModel;
+      uniform mat4 uViewProj;
+      uniform mat4 uLightVP;
+      uniform mat3 uNormalMat;
+
+      out vec3 vWorldPos;
+      out vec3 vNormal;
+      out vec2 vUV;
+      out vec4 vLightSpacePos;
+
+      void main() {
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        vNormal = normalize(uNormalMat * aNormal);
+        vUV = aUV;
+        vLightSpacePos = uLightVP * wp;
+        gl_Position = uViewProj * wp;
+      }
+    `;
+
+    const FS_ENVSTAGE = `#version 300 es
+      precision highp float;
+      in vec3 vWorldPos;
+      in vec3 vNormal;
+      in vec2 vUV;
+      in vec4 vLightSpacePos;
+
+      uniform sampler2D uTex;
+      uniform sampler2D uShadowMap;
+      uniform vec2 uTexelSize;
+      uniform int uFlipX;
+      uniform vec2 uOffsetUV;
+      uniform float uTiltRad;
+      uniform vec2 uKeystone;
+      uniform float uUndistort;
+      uniform float uCropZoom;
+      uniform float uExposure;
+      uniform float uContrast;
+      uniform float uSaturation;
+      uniform float uTemp;
+      uniform float uTint;
+      uniform float uShadows;
+      uniform float uHighlights;
+      uniform float uSharpness;
+      uniform float uVignetteRemove;
+      uniform float uBlur;
+      uniform float uShadowCatcher;
+      uniform float uShadowStrength;
+      uniform float uShadowSoftness;
+      uniform vec3 uKeyDir;
+      uniform vec3 uAmbientGround;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform vec3 uCamPos;
+      uniform float uOpacity;
+      uniform float uClipPlaneY;
+      uniform float uClipSign;
+      uniform int uShowCalibGrid;
+      uniform int uIsMultiWall;
+
+      out vec4 fragColor;
+
+      float calcEnvShadow(vec4 lp, vec3 N, vec3 L) {
+        if (uShadowCatcher <= 0.005) return 1.0;
+        vec3 proj = lp.xyz / lp.w;
+        proj = proj * 0.5 + 0.5;
+        if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 1.0) return 1.0;
+        float bias = max(0.004 * (1.0 - max(dot(N, L), 0.0)), 0.0012);
+        vec2 texel = (1.0 / vec2(textureSize(uShadowMap, 0))) * max(0.5, uShadowSoftness);
+        float sh = 0.0;
+        for (int x = -1; x <= 1; x++) {
+          for (int y = -1; y <= 1; y++) {
+            float d = texture(uShadowMap, proj.xy + vec2(float(x), float(y)) * texel * 1.4).r;
+            sh += (proj.z - bias > d) ? 0.0 : 1.0;
+          }
+        }
+        return sh / 9.0;
+      }
+
+      vec2 calibrateEnvUV(vec2 inUV) {
+        vec2 uv = inUV;
+        if (uFlipX == 1) uv.x = 1.0 - uv.x;
+        vec2 p = uv - 0.5 + uOffsetUV;
+        // Straighten camera roll tilt
+        if (abs(uTiltRad) > 0.0005) {
+          float ct = cos(uTiltRad), st = sin(uTiltRad);
+          p = vec2(p.x * ct - p.y * st, p.x * st + p.y * ct);
+        }
+        // Perspective keystone correction
+        if (abs(uKeystone.x) > 0.001 || abs(uKeystone.y) > 0.001) {
+          p.x /= max(0.45, 1.0 + p.y * uKeystone.x);
+          p.y /= max(0.45, 1.0 + p.x * uKeystone.y);
+        }
+        // Radial lens distortion / undistort (Brown-Conrady k1)
+        if (abs(uUndistort) > 0.001) {
+          float r2 = dot(p, p);
+          p *= (1.0 + uUndistort * r2 * 2.2);
+        }
+        // Clean crop zoom to keep corners pixel-tight
+        p /= max(0.65, uCropZoom);
+        return clamp(p + 0.5, vec2(0.0005), vec2(0.9995));
+      }
+
+      void main() {
+        if (uClipSign > 0.5 && vWorldPos.y > uClipPlaneY + 0.01) discard;
+
+        vec2 uv = (uIsMultiWall == 1) ? clamp(vUV, vec2(0.0005), vec2(0.9995)) : calibrateEnvUV(vUV);
+        vec3 srgb = texture(uTex, uv).rgb;
+
+        // Optional cinematic shallow-DoF backdrop blur (9-tap disc)
+        if (uBlur > 0.01) {
+          float rad = uBlur * 9.5;
+          vec3 acc = srgb * 2.0;
+          float wSum = 2.0;
+          for (int i = 0; i < 8; i++) {
+            float a = float(i) * 0.78539816;
+            vec2 off = vec2(cos(a), sin(a)) * uTexelSize * rad;
+            acc += texture(uTex, clamp(uv + off, vec2(0.001), vec2(0.999))).rgb;
+            wSum += 1.0;
+          }
+          srgb = acc / wSum;
+        } else if (uSharpness > 0.005) {
+          // Pixel-crisp 5-tap unsharp clarity so captured walls stay razor-sharp
+          vec3 n1 = texture(uTex, clamp(uv + vec2(uTexelSize.x, 0.0), vec2(0.001), vec2(0.999))).rgb;
+          vec3 n2 = texture(uTex, clamp(uv - vec2(uTexelSize.x, 0.0), vec2(0.001), vec2(0.999))).rgb;
+          vec3 n3 = texture(uTex, clamp(uv + vec2(0.0, uTexelSize.y), vec2(0.001), vec2(0.999))).rgb;
+          vec3 n4 = texture(uTex, clamp(uv - vec2(0.0, uTexelSize.y), vec2(0.001), vec2(0.999))).rgb;
+          vec3 avg = (n1 + n2 + n3 + n4) * 0.25;
+          srgb = clamp(srgb + (srgb - avg) * uSharpness * 1.1, vec3(0.0), vec3(1.5));
+        }
+
+        // Lens Vignette Removal (flattens dark corners from real camera lenses)
+        if (uVignetteRemove > 0.005) {
+          float r2 = dot(uv - 0.5, uv - 0.5);
+          srgb *= (1.0 + r2 * uVignetteRemove * 1.45);
+        }
+
+        // Non-destructive post-capture color & tonal grading
+        float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
+        if (abs(uShadows) > 0.005) {
+          float shMask = pow(clamp(1.0 - lum, 0.0, 1.0), 1.8);
+          srgb += vec3(uShadows * 0.28 * shMask);
+        }
+        if (abs(uHighlights) > 0.005) {
+          float hiMask = pow(clamp(lum, 0.0, 1.0), 1.8);
+          srgb += vec3(uHighlights * 0.28 * hiMask);
+        }
+        srgb.r += uTemp * 0.12;
+        srgb.b -= uTemp * 0.12;
+        srgb.g += uTint * 0.09;
+        srgb = (srgb - 0.5) * uContrast + 0.5;
+        float lum2 = dot(srgb, vec3(0.299, 0.587, 0.114));
+        srgb = mix(vec3(lum2), srgb, uSaturation);
+        srgb = clamp(srgb * uExposure, vec3(0.0), vec3(2.8));
+
+        // Linear HDR conversion for Stage3D ACES pipeline
+        vec3 col = pow(max(srgb, vec3(0.0)), vec3(2.2));
+
+        // Real-time 3D Shadow Catcher so 3D objects & live subjects cast realistic shadows onto the captured room!
+        vec3 N = normalize(vNormal);
+        if (!gl_FrontFacing) N = -N;
+        if (uShadowCatcher > 0.005 && uClipSign < 0.5) {
+          vec3 Lkey = normalize(uKeyDir);
+          float sh = calcEnvShadow(vLightSpacePos, N, Lkey);
+          float shFactor = mix(1.0, sh, clamp(uShadowCatcher * uShadowStrength, 0.0, 1.0));
+          // Slightly tinted shadow matching ambient room bounce
+          vec3 shadowTint = mix(uAmbientGround * 0.35, vec3(1.0), shFactor);
+          col *= mix(vec3(1.0), shadowTint, 0.82);
+        }
+
+        // Optional atmospheric depth fog (gentler on captured stages to preserve crisp walls)
+        if (uFogDensity > 0.0001) {
+          float camDist = length(uCamPos - vWorldPos);
+          float fogF = (1.0 - exp(-pow(camDist * uFogDensity * 0.45, 1.6)));
+          col = mix(col, uFogColor, clamp(fogF, 0.0, 0.65));
+        }
+
+        // Optional pixel-perfect 3D alignment grid while editing geometry/horizon
+        if (uShowCalibGrid == 1 && uClipSign < 0.5) {
+          vec2 gCoord = vWorldPos.xz;
+          if (abs(N.y) < 0.5) gCoord = vec2(abs(N.x) > 0.5 ? vWorldPos.z : vWorldPos.x, vWorldPos.y);
+          vec2 gr = abs(fract(gCoord * 1.0 - 0.5) - 0.5) / max(fwidth(gCoord * 1.0), vec2(0.001));
+          float gln = 1.0 - min(min(gr.x, gr.y), 1.0);
+          col = mix(col, vec3(0.22, 0.78, 1.0), gln * 0.55);
+        }
+
+        fragColor = vec4(col, uOpacity);
       }
     `;
 
@@ -8862,6 +9314,1080 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       showToast('Auto-Blended subject lighting, silhouette rim, contact shadow & reflection into 3D scene!');
     }
 
+    // =========================================================================
+    // 9B. PIXEL-PERFECT CAPTURED 3D ENVIRONMENT STAGE BUILDER & LIGHT MATCHER
+    // =========================================================================
+    function createDefaultEnvStage() {
+      return {
+        enabled: false,
+        architecture: 'room_box', // 'room_box' | 'led_volume' | 'dome_360' | 'depth_relief'
+        activeCaptureId: null,
+        activeSlot: 'main',
+        width: 11.4,
+        height: 6.4,
+        depth: 11.0,
+        horizonY: 0.50,
+        floorSplit: 0.72,
+        corners: {
+          tl: [0.18, 0.16],
+          tr: [0.82, 0.16],
+          br: [0.82, 0.72],
+          bl: [0.18, 0.72]
+        },
+        curveArc: 168,
+        curveRadius: 7.4,
+        domeRadius: 15.0,
+        reliefDepth: 2.8,
+        reliefSmooth: 0.35,
+        yaw: 0,
+        yOffset: 0,
+        scale: 1.0,
+        // Optical & post-capture calibration
+        flipX: false,
+        tiltDeg: 0,
+        undistort: 0,
+        keystoneX: 0,
+        keystoneY: 0,
+        cropZoom: 1.0,
+        offsetX: 0,
+        offsetY: 0,
+        // Non-destructive post-capture grading
+        exposure: 1.05,
+        contrast: 1.04,
+        saturation: 1.04,
+        temp: 0.0,
+        tint: 0.0,
+        shadows: 0.0,
+        highlights: 0.0,
+        sharpness: 0.28,
+        vignetteRemove: 0.0,
+        blur: 0.0,
+        // 3D integration
+        shadowCatcher: 0.85,
+        iblReflections: true,
+        iblStrength: 0.78,
+        showCalibGrid: false,
+        hideDefaultFloor: true,
+        // Source lighting matching ('off' | 'captured' | 'realtime')
+        lightMatchMode: 'off',
+        lightMatchStrength: 0.92
+      };
+    }
+
+    function ensureEnvStageState() {
+      if (!project.envStage) project.envStage = createDefaultEnvStage();
+      const es = project.envStage;
+      const def = createDefaultEnvStage();
+      for (const k of Object.keys(def)) {
+        if (es[k] === undefined) es[k] = typeof def[k] === 'object' && def[k] !== null ? JSON.parse(JSON.stringify(def[k])) : def[k];
+      }
+      if (!es.corners || !es.corners.tl) es.corners = JSON.parse(JSON.stringify(def.corners));
+      return es;
+    }
+
+    function rgbToHex(r, g, b) {
+      const c = v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
+      return `#${c(r)}${c(g)}${c(b)}`;
+    }
+
+    const envStageStudio = {
+      captures: [],           // { id, name, w, h, thumbUrl, canvases: { main, left, right, floor, ceiling }, textures: {...}, createdAt }
+      keepAcrossTemplates: true,
+      meshCacheKey: '',
+      meshes: [],             // [{ slot, mesh, isFloor, isMultiWall }]
+      probeCanvas: null,
+      probeCtx: null,
+      realtimeEnvTex: null,
+      lastRealtimeProbeMs: 0,
+      lastProbe: {
+        valid: false,
+        sourceLabel: 'None',
+        keyAzimuth: 38,
+        keyElevation: 44,
+        keyColor: '#fff4e6',
+        keyIntensity: 2.35,
+        rimColor: '#38bdf8',
+        rimIntensity: 1.6,
+        rimAzimuthOffset: 175,
+        fillColor: '#64748b',
+        fillIntensity: 0.6,
+        accentColor: '#f97316',
+        accentIntensity: 1.4,
+        accentPos: [2.4, 1.5, 1.4],
+        ambientSky: [0.22, 0.28, 0.36],
+        ambientGround: [0.12, 0.14, 0.18],
+        ambientIntensity: 1.0,
+        shadowStrength: 0.82,
+        contrastRatio: 2.2,
+        keyUV: [0.72, 0.28],
+        rimUV: [0.18, 0.35],
+        accUV: [0.80, 0.55]
+      },
+
+      getActiveCapture() {
+        const es = ensureEnvStageState();
+        let cap = this.captures.find(c => c.id === es.activeCaptureId);
+        if (!cap && this.captures.length) {
+          cap = this.captures[0];
+          es.activeCaptureId = cap.id;
+        }
+        return cap || null;
+      },
+
+      uploadCanvasPixelPerfect(glCtx, srcCanvas, existingTex = null) {
+        if (!glCtx || !srcCanvas) return null;
+        const tex = existingTex || glCtx.createTexture();
+        glCtx.bindTexture(glCtx.TEXTURE_2D, tex);
+        glCtx.pixelStorei(glCtx.UNPACK_FLIP_Y_WEBGL, true);
+        glCtx.texImage2D(glCtx.TEXTURE_2D, 0, glCtx.RGBA, glCtx.RGBA, glCtx.UNSIGNED_BYTE, srcCanvas);
+        glCtx.generateMipmap(glCtx.TEXTURE_2D);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MIN_FILTER, glCtx.LINEAR_MIPMAP_LINEAR);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_MAG_FILTER, glCtx.LINEAR);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_S, glCtx.CLAMP_TO_EDGE);
+        glCtx.texParameteri(glCtx.TEXTURE_2D, glCtx.TEXTURE_WRAP_T, glCtx.CLAMP_TO_EDGE);
+        const aniso = glCtx.getExtension('EXT_texture_filter_anisotropic');
+        if (aniso) {
+          const maxA = glCtx.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 8;
+          glCtx.texParameterf(glCtx.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, maxA));
+        }
+        return tex;
+      },
+
+      makeThumbDataUrl(srcCanvas) {
+        const c = document.createElement('canvas');
+        c.width = 192; c.height = 108;
+        c.getContext('2d').drawImage(srcCanvas, 0, 0, 192, 108);
+        return c.toDataURL('image/jpeg', 0.82);
+      },
+
+      // Crisp 1600x900 Perspective-Calibrated Architectural Studio Captures (pixel-aligned to 0.18..0.82 / 0.16..0.72 corners!)
+      generateDemoEnvCanvas(style = 'loft') {
+        const W = 1600, H = 900;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Exact back-wall inner rectangle matching default 3D room_box corners
+        const bx0 = W * 0.18, bx1 = W * 0.82, by0 = H * 0.16, by1 = H * 0.72;
+        const bw = bx1 - bx0, bh = by1 - by0;
+
+        const palettes = {
+          loft: {
+            name: 'Sunlit Architectural Loft',
+            backTop: '#334155', backBot: '#1e293b',
+            leftA: '#1e293b', leftB: '#334155',
+            rightA: '#475569', rightB: '#cbd5e1',
+            ceilA: '#334155', ceilB: '#0f172a',
+            floorA: '#3f2e21', floorB: '#6b4f35',
+            winCol: '#fff3d6', accentCol: '#f59e0b', trimCol: 'rgba(255,255,255,0.12)'
+          },
+          neon: {
+            name: 'Neon Broadcast Studio',
+            backTop: '#0b1024', backBot: '#121b38',
+            leftA: '#090d1f', leftB: '#162044',
+            rightA: '#0d0b21', rightB: '#26143f',
+            ceilA: '#070a18', ceilB: '#121833',
+            floorA: '#0a0f1c', floorB: '#162033',
+            winCol: '#22d3ee', accentCol: '#ec4899', trimCol: 'rgba(56,189,248,0.28)'
+          },
+          podcast: {
+            name: 'Warm Podcast Brick Studio',
+            backTop: '#2c1814', backBot: '#1a0f0d',
+            leftA: '#3b1f18', leftB: '#21120e',
+            rightA: '#16222a', rightB: '#0e171e',
+            ceilA: '#181110', ceilB: '#0f0b0a',
+            floorA: '#231914', floorB: '#36261d',
+            winCol: '#ffbe6b', accentCol: '#14b8a6', trimCol: 'rgba(251,191,36,0.22)'
+          },
+          gallery: {
+            name: 'Minimal White Gallery Cyc',
+            backTop: '#e8edf2', backBot: '#cfd7e0',
+            leftA: '#dde4ec', leftB: '#c5ced8',
+            rightA: '#f2f5f8', rightB: '#d9e0e8',
+            ceilA: '#f8fafc', ceilB: '#dce3eb',
+            floorA: '#d4dbe3', floorB: '#eef2f6',
+            winCol: '#ffffff', accentCol: '#38bdf8', trimCol: 'rgba(15,23,42,0.08)'
+          }
+        };
+        const pal = palettes[style] || palettes.loft;
+
+        // 1. Ceiling Trapezoid
+        const cg = ctx.createLinearGradient(0, 0, 0, by0);
+        cg.addColorStop(0, pal.ceilB); cg.addColorStop(1, pal.ceilA);
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(bx1, by0); ctx.lineTo(bx0, by0); ctx.closePath(); ctx.fill();
+
+        // 2. Floor Trapezoid + Perspective Planks/Tiles
+        const fg = ctx.createLinearGradient(0, by1, 0, H);
+        fg.addColorStop(0, pal.floorA); fg.addColorStop(1, pal.floorB);
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.moveTo(bx0, by1); ctx.lineTo(bx1, by1); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+        // Perspective floor lines radiating from horizon center
+        ctx.strokeStyle = style === 'gallery' ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.09)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i <= 12; i++) {
+          const u = i / 12;
+          ctx.beginPath();
+          ctx.moveTo(lerp(bx0, bx1, u), by1);
+          ctx.lineTo(lerp(0, W, u), H);
+          ctx.stroke();
+        }
+        for (let j = 1; j <= 6; j++) {
+          const v = Math.pow(j / 6, 1.55);
+          const y = lerp(by1, H, v);
+          const xl = lerp(bx0, 0, v), xr = lerp(bx1, W, v);
+          ctx.beginPath(); ctx.moveTo(xl, y); ctx.lineTo(xr, y); ctx.stroke();
+        }
+
+        // 3. Left Wall Trapezoid
+        const lg = ctx.createLinearGradient(0, H * 0.5, bx0, H * 0.5);
+        lg.addColorStop(0, pal.leftA); lg.addColorStop(1, pal.leftB);
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bx0, by0); ctx.lineTo(bx0, by1); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+        // 4. Right Wall Trapezoid
+        const rg = ctx.createLinearGradient(bx1, H * 0.5, W, H * 0.5);
+        rg.addColorStop(0, pal.rightA); rg.addColorStop(1, pal.rightB);
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.moveTo(bx1, by0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(bx1, by1); ctx.closePath(); ctx.fill();
+
+        // 5. Back Wall Rectangle
+        const bg = ctx.createLinearGradient(0, by0, 0, by1);
+        bg.addColorStop(0, pal.backTop); bg.addColorStop(1, pal.backBot);
+        ctx.fillStyle = bg;
+        ctx.fillRect(bx0, by0, bw, bh);
+
+        // Architectural detail & real directional light sources per style
+        if (style === 'loft') {
+          // Tall bright warm industrial sunlit windows on Right Wall -> drives strong warm right-side key light!
+          for (let wIdx = 0; wIdx < 2; wIdx++) {
+            const t0 = 0.16 + wIdx * 0.38, t1 = t0 + 0.28;
+            const xA = lerp(bx1, W, t0), xB = lerp(bx1, W, t1);
+            const yTopA = lerp(by0 + 25, 45, t0), yTopB = lerp(by0 + 25, 45, t1);
+            const yBotA = lerp(by1 - 22, H - 70, t0), yBotB = lerp(by1 - 22, H - 70, t1);
+            const wg = ctx.createLinearGradient(xA, yTopA, xB, yBotB);
+            wg.addColorStop(0, '#fff9e8'); wg.addColorStop(0.5, '#ffe6b8'); wg.addColorStop(1, '#ffd494');
+            ctx.fillStyle = wg;
+            ctx.beginPath(); ctx.moveTo(xA, yTopA); ctx.lineTo(xB, yTopB); ctx.lineTo(xB, yBotB); ctx.lineTo(xA, yBotA); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 8; ctx.stroke();
+          }
+          // Warm sunlight pool projected across the oak floor
+          const sunPool = ctx.createRadialGradient(W * 0.66, H * 0.82, 20, W * 0.66, H * 0.82, 340);
+          sunPool.addColorStop(0, 'rgba(255, 224, 166, 0.52)');
+          sunPool.addColorStop(1, 'rgba(255, 224, 166, 0.0)');
+          ctx.fillStyle = sunPool;
+          ctx.fillRect(bx0, by1, W - bx0, H - by1);
+
+          // Back wall acoustic wooden ribs + framed architectural wall panel
+          ctx.fillStyle = 'rgba(15,23,42,0.35)';
+          ctx.fillRect(bx0 + 48, by0 + 46, bw * 0.34, bh - 92);
+          for (let x = bx0 + 58; x < bx0 + 48 + bw * 0.34; x += 18) {
+            ctx.fillStyle = '#5c4028';
+            ctx.fillRect(x, by0 + 52, 9, bh - 104);
+          }
+          // Cool subtle sky bounce accent on left wall
+          const coolGlow = ctx.createLinearGradient(0, by0, bx0, by1);
+          coolGlow.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+          coolGlow.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+          ctx.fillStyle = coolGlow;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bx0, by0); ctx.lineTo(bx0, by1); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        } else if (style === 'neon') {
+          // Architectural dark broadcast bays on back wall
+          for (let i = 0; i < 5; i++) {
+            const px = bx0 + 45 + i * ((bw - 90) / 5);
+            ctx.fillStyle = '#0d152b';
+            ctx.fillRect(px, by0 + 42, (bw - 150) / 5, bh - 84);
+            ctx.strokeStyle = 'rgba(56,189,248,0.35)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(px, by0 + 42, (bw - 150) / 5, bh - 84);
+          }
+          // Electric Cyan vertical light tubes on Left Wall + Ceiling
+          ctx.save();
+          ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 45;
+          ctx.fillStyle = '#a5f3fc';
+          for (const t of [0.28, 0.62]) {
+            const x = lerp(0, bx0, t), yt = lerp(55, by0 + 20, t), yb = lerp(H - 60, by1 - 20, t);
+            ctx.fillRect(x - 10, yt, 20, yb - yt);
+          }
+          // Hot Magenta vertical light tubes on Right Wall
+          ctx.shadowColor = '#ec4899'; ctx.shadowBlur = 48;
+          ctx.fillStyle = '#fbcfe8';
+          for (const t of [0.35, 0.72]) {
+            const x = lerp(bx1, W, t), yt = lerp(by0 + 20, 55, t), yb = lerp(by1 - 20, H - 60, t);
+            ctx.fillRect(x - 10, yt, 20, yb - yt);
+          }
+          // Overhead cyan broadcast strip
+          ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 42;
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(bx0 + 120, by0 * 0.42, bw - 240, 22);
+          ctx.restore();
+          // Floor neon bounce reflection
+          const flCyan = ctx.createRadialGradient(W * 0.25, H * 0.85, 20, W * 0.25, H * 0.85, 340);
+          flCyan.addColorStop(0, 'rgba(34,211,238,0.34)'); flCyan.addColorStop(1, 'rgba(34,211,238,0)');
+          ctx.fillStyle = flCyan; ctx.fillRect(0, by1, W, H - by1);
+          const flMag = ctx.createRadialGradient(W * 0.78, H * 0.85, 20, W * 0.78, H * 0.85, 340);
+          flMag.addColorStop(0, 'rgba(236,72,153,0.34)'); flMag.addColorStop(1, 'rgba(236,72,153,0)');
+          ctx.fillStyle = flMag; ctx.fillRect(0, by1, W, H - by1);
+        } else if (style === 'podcast') {
+          // Warm textured brick pattern on back wall
+          for (let row = 0; row < 18; row++) {
+            const y = by0 + row * (bh / 18);
+            const off = (row % 2) * 32;
+            for (let col = -1; col < 18; col++) {
+              const x = bx0 + col * 64 + off;
+              if (x + 60 < bx0 || x > bx1) continue;
+              const shade = 26 + ((row * 17 + col * 31) % 18);
+              ctx.fillStyle = `rgb(${shade + 42}, ${shade + 14}, ${shade + 6})`;
+              ctx.fillRect(Math.max(bx0, x + 2), y + 2, Math.min(bx1, x + 62) - Math.max(bx0, x + 2), bh / 18 - 4);
+            }
+          }
+          // Warm Edison Pendant Key Lamps (top-left) -> strong warm golden key light!
+          ctx.save();
+          ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 65;
+          for (const lx of [W * 0.28, W * 0.42]) {
+            ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, by0 + 95); ctx.stroke();
+            const bulb = ctx.createRadialGradient(lx, by0 + 108, 6, lx, by0 + 108, 95);
+            bulb.addColorStop(0, '#fffbeb'); bulb.addColorStop(0.28, '#fcd34d'); bulb.addColorStop(1, 'rgba(245,158,11,0)');
+            ctx.fillStyle = bulb;
+            ctx.beginPath(); ctx.arc(lx, by0 + 108, 95, 0, Math.PI * 2); ctx.fill();
+          }
+          // Cool Teal Practical Light Bar on right side -> contrasting rim!
+          ctx.shadowColor = '#14b8a6'; ctx.shadowBlur = 45;
+          ctx.fillStyle = '#99f6e4';
+          ctx.fillRect(bx1 + 90, by0 + 40, 22, bh - 70);
+          ctx.restore();
+        } else {
+          // High-Key White Gallery Skylight Panel on Ceiling
+          ctx.save();
+          ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 40;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(W * 0.22, 22); ctx.lineTo(W * 0.78, 22);
+          ctx.lineTo(bx1 - 60, by0 - 18); ctx.lineTo(bx0 + 60, by0 - 18);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+          // Architectural gallery frames on back wall
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5;
+          ctx.strokeRect(bx0 + 90, by0 + 70, 260, 280);
+          ctx.strokeRect(bx1 - 350, by0 + 70, 260, 280);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(bx0 + 96, by0 + 76, 248, 268);
+          ctx.fillRect(bx1 - 344, by0 + 76, 248, 268);
+        }
+
+        // Crisp room corner seams & baseboards for pixel-perfect visual alignment
+        ctx.strokeStyle = pal.trimCol;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(bx0, by0, bw, bh);
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(bx0, by0);
+        ctx.moveTo(W, 0); ctx.lineTo(bx1, by0);
+        ctx.moveTo(0, H); ctx.lineTo(bx0, by1);
+        ctx.moveTo(W, H); ctx.lineTo(bx1, by1);
+        ctx.stroke();
+
+        return { canvas: c, name: pal.name };
+      },
+
+      createOrUpdateCaptureFromCanvas(srcCanvas, name, targetSlot = 'main', createNew = false) {
+        const es = ensureEnvStageState();
+        // Keep full native pixel resolution up to 2048px
+        const maxDim = 2048;
+        let tw = srcCanvas.naturalWidth || srcCanvas.videoWidth || srcCanvas.width || 1280;
+        let th = srcCanvas.naturalHeight || srcCanvas.videoHeight || srcCanvas.height || 720;
+        if (tw > maxDim || th > maxDim) {
+          const sc = maxDim / Math.max(tw, th);
+          tw = Math.round(tw * sc);
+          th = Math.round(th * sc);
+        }
+        const copy = document.createElement('canvas');
+        copy.width = tw; copy.height = th;
+        copy.getContext('2d').drawImage(srcCanvas, 0, 0, tw, th);
+
+        let cap = (!createNew && targetSlot !== 'main') ? this.getActiveCapture() : null;
+        if (!cap) {
+          cap = {
+            id: makeId('envcap'),
+            name: name || `Captured Stage ${this.captures.length + 1}`,
+            w: tw,
+            h: th,
+            thumbUrl: this.makeThumbDataUrl(copy),
+            canvases: { main: copy, left: null, right: null, floor: null, ceiling: null },
+            textures: { main: null, left: null, right: null, floor: null, ceiling: null },
+            createdAt: Date.now()
+          };
+          if (engine.ok) cap.textures.main = this.uploadCanvasPixelPerfect(gl, copy);
+          this.captures.unshift(cap);
+          if (this.captures.length > 12) this.captures.pop();
+          es.activeCaptureId = cap.id;
+        } else {
+          cap.canvases[targetSlot] = copy;
+          if (targetSlot === 'main') {
+            cap.w = tw; cap.h = th;
+            cap.thumbUrl = this.makeThumbDataUrl(copy);
+          }
+          if (engine.ok) {
+            cap.textures[targetSlot] = this.uploadCanvasPixelPerfect(gl, copy, cap.textures[targetSlot]);
+          }
+        }
+
+        es.enabled = true;
+        if (es.lightMatchMode === 'off') es.lightMatchMode = 'captured';
+        this.meshCacheKey = '';
+        this.analyzeCapturedEnvironment(true);
+        syncEnvStageBadge();
+        renderEnvStageControls();
+        renderEnvCapturesLibrary();
+        drawEnvCalibrationCanvas();
+        if (activeInspectorTab === 'lighting') renderInspector();
+        return cap;
+      },
+
+      loadDemoCapture(style = 'loft') {
+        const es = ensureEnvStageState();
+        const { canvas: demoC, name } = this.generateDemoEnvCanvas(style);
+        const slot = es.activeSlot || 'main';
+        const createNew = (slot === 'main');
+        this.createOrUpdateCaptureFromCanvas(demoC, name, slot, createNew);
+        showToast(`Built 3D Stage: ${name} (${demoC.width}×${demoC.height} · Light Matched)`);
+      },
+
+      async captureFromLiveCamera(withTimer = false) {
+        const es = ensureEnvStageState();
+        const cdEl = document.getElementById('env-calib-countdown');
+        // Ensure a live camera source is available (webcam preferred, crisp demo fallback if headless/no cam)
+        if (!mediaStudio.webcamActive && !mediaStudio.demoActive) {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
+                audio: false
+              });
+              const v = document.createElement('video');
+              v.muted = true; v.playsInline = true; v.srcObject = stream;
+              await v.play();
+              mediaStudio.webcamStream = stream;
+              mediaStudio.webcamEl = v;
+              mediaStudio.webcamActive = true;
+              mediaStudio.demoActive = false;
+            } catch (_) {
+              // No camera hardware in environment — use clean architectural capture fallback
+            }
+          }
+        }
+
+        const doSnap = () => {
+          const slot = es.activeSlot || 'main';
+          const slotLabel = { main: 'Room Capture', left: 'Left Wall', right: 'Right Wall', floor: 'Floor', ceiling: 'Ceiling' }[slot] || 'Capture';
+          if (mediaStudio.webcamActive && mediaStudio.webcamEl && mediaStudio.webcamEl.readyState >= 2) {
+            const v = mediaStudio.webcamEl;
+            this.createOrUpdateCaptureFromCanvas(v, `Live Cam ${slotLabel}`, slot, slot === 'main');
+            showToast(`Captured Live Camera into 3D Stage (${v.videoWidth}×${v.videoHeight})!`);
+          } else {
+            // Fallback to clean architectural room capture if no hardware webcam is attached
+            const { canvas: demoC } = this.generateDemoEnvCanvas('loft');
+            this.createOrUpdateCaptureFromCanvas(demoC, `Studio Room ${slotLabel}`, slot, slot === 'main');
+            showToast(`No hardware webcam detected — captured Studio Loft environment (${demoC.width}×${demoC.height})`);
+          }
+        };
+
+        if (!withTimer) {
+          doSnap();
+          return;
+        }
+        if (cdEl) { cdEl.classList.remove('hidden'); cdEl.textContent = '3'; }
+        showToast('Step out of frame — capturing 3D environment in 3s…');
+        setTimeout(() => { if (cdEl) cdEl.textContent = '2'; }, 900);
+        setTimeout(() => { if (cdEl) cdEl.textContent = '1'; }, 1800);
+        setTimeout(() => {
+          if (cdEl) cdEl.classList.add('hidden');
+          doSnap();
+        }, 2700);
+      },
+
+      uploadEnvironmentFile(file) {
+        if (!file) return;
+        const es = ensureEnvStageState();
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const slot = es.activeSlot || 'main';
+          const label = file.name.replace(/\.[^.]+$/, '').slice(0, 26) || 'Uploaded Env';
+          // Auto-detect 2:1 equirectangular 360° panoramas!
+          if (slot === 'main' && img.naturalWidth / Math.max(1, img.naturalHeight) > 1.88) {
+            es.architecture = 'dome_360';
+          }
+          this.createOrUpdateCaptureFromCanvas(img, label, slot, slot === 'main');
+          URL.revokeObjectURL(url);
+          showToast(`Imported ${file.name} (${img.naturalWidth}×${img.naturalHeight}) into 3D Stage Builder!`);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('Could not read image file');
+        };
+        img.src = url;
+      },
+
+      disposeCachedMeshes() {
+        if (!engine.ok || !this.meshes.length) { this.meshes = []; return; }
+        for (const entry of this.meshes) {
+          const m = entry.mesh;
+          if (!m) continue;
+          if (m.vao) gl.deleteVertexArray(m.vao);
+          if (m.vbo) gl.deleteBuffer(m.vbo);
+          if (m.ibo) gl.deleteBuffer(m.ibo);
+        }
+        this.meshes = [];
+      },
+
+      // Projective-subdivided quad helper (maps 4 3D corners to 4 exact 2D UV corners with zero shear!)
+      buildSubdividedQuad(p00, p10, p11, p01, uv00, uv10, uv11, uv01, nx, ny, nz, segU = 22, segV = 22) {
+        const verts = [], indices = [];
+        const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+        const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+        for (let j = 0; j <= segV; j++) {
+          const v = j / segV;
+          const pL = lerp3(p00, p01, v), pR = lerp3(p10, p11, v);
+          const uL = lerp2(uv00, uv01, v), uR = lerp2(uv10, uv11, v);
+          for (let i = 0; i <= segU; i++) {
+            const u = i / segU;
+            const p = lerp3(pL, pR, u);
+            const tUv = lerp2(uL, uR, u);
+            // WebGL UNPACK_FLIP_Y_WEBGL=true puts image top at V=1, bottom at V=0
+            verts.push(p[0], p[1], p[2], nx, ny, nz, tUv[0], 1.0 - tUv[1]);
+          }
+        }
+        const stride = segU + 1;
+        for (let j = 0; j < segV; j++) {
+          for (let i = 0; i < segU; i++) {
+            const a = j * stride + i, b = a + 1, c = a + stride, d = c + 1;
+            indices.push(a, b, d, a, d, c);
+          }
+        }
+        return uploadMesh({ verts: new Float32Array(verts), indices: new Uint32Array(indices) });
+      },
+
+      ensureStageMeshes(es, cap) {
+        if (!engine.ok || !cap) return;
+        const c = es.corners;
+        const key = JSON.stringify([
+          cap.id, es.architecture, es.width, es.height, es.depth, es.horizonY, es.floorSplit,
+          c.tl, c.tr, c.br, c.bl, es.curveArc, es.curveRadius, es.domeRadius, es.reliefDepth, es.reliefSmooth,
+          !!cap.canvases.left, !!cap.canvases.right, !!cap.canvases.floor, !!cap.canvases.ceiling
+        ]);
+        if (this.meshCacheKey === key && this.meshes.length) return;
+        this.disposeCachedMeshes();
+        this.meshCacheKey = key;
+
+        const W = es.width, H = es.height, D = es.depth;
+        const hw = W * 0.5, zBack = -D * 0.58, zFront = D * 0.42;
+
+        if (es.architecture === 'room_box') {
+          // Inner back-wall corners in image-space (0..1, Y=0 top, Y=1 bottom)
+          const tl = c.tl, tr = c.tr, br = c.br, bl = c.bl;
+          const fullTL = [0, 0], fullTR = [1, 0], fullBR = [1, 1], fullBL = [0, 1];
+
+          // Back Wall
+          this.meshes.push({
+            slot: 'main', isFloor: false, isMultiWall: false,
+            mesh: this.buildSubdividedQuad(
+              [-hw, 0, zBack], [hw, 0, zBack], [hw, H, zBack], [-hw, H, zBack],
+              bl, br, tr, tl, 0, 0, 1, 24, 20
+            )
+          });
+          // Floor (aligned directly at local Y=0, translated to floorY in renderFrame!)
+          const hasFl = !!cap.canvases.floor;
+          this.meshes.push({
+            slot: hasFl ? 'floor' : 'main', isFloor: true, isMultiWall: hasFl,
+            mesh: this.buildSubdividedQuad(
+              [-hw, 0, zFront], [hw, 0, zFront], [hw, 0, zBack], [-hw, 0, zBack],
+              hasFl ? fullBL : [0, 1], hasFl ? fullBR : [1, 1], hasFl ? fullTR : br, hasFl ? fullTL : bl,
+              0, 1, 0, 24, 24
+            )
+          });
+          // Left Wall
+          const hasL = !!cap.canvases.left;
+          this.meshes.push({
+            slot: hasL ? 'left' : 'main', isFloor: false, isMultiWall: hasL,
+            mesh: this.buildSubdividedQuad(
+              [-hw, 0, zFront], [-hw, 0, zBack], [-hw, H, zBack], [-hw, H, zFront],
+              hasL ? fullBL : [0, 1], hasL ? fullBR : bl, hasL ? fullTR : tl, hasL ? fullTL : [0, 0],
+              1, 0, 0, 22, 20
+            )
+          });
+          // Right Wall
+          const hasR = !!cap.canvases.right;
+          this.meshes.push({
+            slot: hasR ? 'right' : 'main', isFloor: false, isMultiWall: hasR,
+            mesh: this.buildSubdividedQuad(
+              [hw, 0, zBack], [hw, 0, zFront], [hw, H, zFront], [hw, H, zBack],
+              hasR ? fullBL : br, hasR ? fullBR : [1, 1], hasR ? fullTR : [1, 0], hasR ? fullTL : tr,
+              -1, 0, 0, 22, 20
+            )
+          });
+          // Ceiling
+          const hasC = !!cap.canvases.ceiling;
+          this.meshes.push({
+            slot: hasC ? 'ceiling' : 'main', isFloor: false, isMultiWall: hasC,
+            mesh: this.buildSubdividedQuad(
+              [-hw, H, zBack], [hw, H, zBack], [hw, H, zFront], [-hw, H, zFront],
+              hasC ? fullBL : tl, hasC ? fullBR : tr, hasC ? fullTR : [1, 0], hasC ? fullTL : [0, 0],
+              0, -1, 0, 20, 20
+            )
+          });
+        } else if (es.architecture === 'led_volume') {
+          // Curved StageCraft LED Volume Wall + Projected Floor Sweep
+          const segU = 68, segV = 22;
+          const arcRad = clamp(es.curveArc, 80, 260) * DEG2RAD;
+          const R = Math.max(3.5, es.curveRadius);
+          const fSplit = clamp(es.floorSplit, 0.45, 0.92);
+          const verts = [], indices = [];
+          for (let j = 0; j <= segV; j++) {
+            const v = j / segV; // 0 bottom -> 1 top
+            const y = v * H;
+            const imgY = lerp(fSplit, 0.0, v);
+            for (let i = 0; i <= segU; i++) {
+              const u = i / segU;
+              const ang = (u - 0.5) * arcRad;
+              const x = Math.sin(ang) * R;
+              const z = -Math.cos(ang) * R + R * 0.25;
+              const nx = -Math.sin(ang), nz = Math.cos(ang);
+              verts.push(x, y, z, nx, 0, nz, u, 1.0 - imgY);
+            }
+          }
+          const st = segU + 1;
+          for (let j = 0; j < segV; j++) {
+            for (let i = 0; i < segU; i++) {
+              const a = j * st + i, b = a + 1, c2 = a + st, d = c2 + 1;
+              indices.push(a, b, d, a, d, c2);
+            }
+          }
+          this.meshes.push({
+            slot: 'main', isFloor: false, isMultiWall: false,
+            mesh: uploadMesh({ verts: new Float32Array(verts), indices: new Uint32Array(indices) })
+          });
+          // Matching circular/trapezoidal LED Volume Floor Sweep
+          const hasFl = !!cap.canvases.floor;
+          const fVerts = [], fIdx = [];
+          const fSegR = 18;
+          for (let j = 0; j <= fSegR; j++) {
+            const rf = j / fSegR; // 0 front/center -> 1 wall rim
+            const rad = lerp(0.15, R, rf);
+            const imgY = hasFl ? (1.0 - rf) : lerp(1.0, fSplit, rf);
+            for (let i = 0; i <= segU; i++) {
+              const u = i / segU;
+              const ang = (u - 0.5) * arcRad;
+              const x = Math.sin(ang) * rad;
+              const z = -Math.cos(ang) * rad + R * 0.25;
+              fVerts.push(x, 0, z, 0, 1, 0, u, 1.0 - imgY);
+            }
+          }
+          for (let j = 0; j < fSegR; j++) {
+            for (let i = 0; i < segU; i++) {
+              const a = j * st + i, b = a + 1, c2 = a + st, d = c2 + 1;
+              fIdx.push(a, b, d, a, d, c2);
+            }
+          }
+          this.meshes.push({
+            slot: hasFl ? 'floor' : 'main', isFloor: true, isMultiWall: hasFl,
+            mesh: uploadMesh({ verts: new Float32Array(fVerts), indices: new Uint32Array(fIdx) })
+          });
+        } else if (es.architecture === 'dome_360') {
+          // 360-degree Equirectangular Panoramic Dome + Grounded Shadow-Catching Floor Plane
+          const segU = 64, segV = 36;
+          const R = Math.max(6.0, es.domeRadius);
+          const verts = [], indices = [];
+          for (let j = 0; j <= segV; j++) {
+            const v = j / segV; // 0 top pole -> 1 bottom pole
+            const phi = v * Math.PI;
+            const y = Math.cos(phi) * R + H * 0.36;
+            const sinP = Math.sin(phi);
+            for (let i = 0; i <= segU; i++) {
+              const u = i / segU;
+              const theta = (u - 0.5) * Math.PI * 2.0;
+              const x = Math.sin(theta) * sinP * R;
+              const z = -Math.cos(theta) * sinP * R;
+              verts.push(x, y, z, -x / R, -Math.cos(phi), -z / R, u, 1.0 - v);
+            }
+          }
+          const st = segU + 1;
+          for (let j = 0; j < segV; j++) {
+            for (let i = 0; i < segU; i++) {
+              const a = j * st + i, b = a + 1, c2 = a + st, d = c2 + 1;
+              indices.push(a, d, b, a, c2, d);
+            }
+          }
+          this.meshes.push({
+            slot: 'main', isFloor: false, isMultiWall: false,
+            mesh: uploadMesh({ verts: new Float32Array(verts), indices: new Uint32Array(indices) })
+          });
+          // Grounded planar floor catcher projecting lower hemisphere cleanly onto Y=0
+          const hasFl = !!cap.canvases.floor;
+          this.meshes.push({
+            slot: hasFl ? 'floor' : 'main', isFloor: true, isMultiWall: hasFl,
+            mesh: this.buildSubdividedQuad(
+              [-hw * 1.1, 0, hw * 1.1], [hw * 1.1, 0, hw * 1.1], [hw * 1.1, 0, -hw * 1.1], [-hw * 1.1, 0, -hw * 1.1],
+              hasFl ? [0, 1] : [0.15, 0.96], hasFl ? [1, 1] : [0.85, 0.96], hasFl ? [1, 0] : [0.85, 0.62], hasFl ? [0, 0] : [0.15, 0.62],
+              0, 1, 0, 20, 20
+            )
+          });
+        } else {
+          // 2.5D Depth-Displaced Relief Stage reconstructed directly from captured pixels!
+          const segU = 72, segV = 42;
+          const sampC = document.createElement('canvas');
+          sampC.width = segU + 1; sampC.height = segV + 1;
+          const sCtx = sampC.getContext('2d', { willReadFrequently: true });
+          sCtx.drawImage(cap.canvases.main, 0, 0, segU + 1, segV + 1);
+          const px = sCtx.getImageData(0, 0, segU + 1, segV + 1).data;
+
+          // Compute luminance-assisted + perspective floor-to-horizon depth map
+          const zGrid = new Float32Array((segU + 1) * (segV + 1));
+          const horiz = clamp(es.horizonY, 0.2, 0.8);
+          const fSplit = clamp(es.floorSplit, 0.45, 0.92);
+          const dScale = es.reliefDepth ?? 2.8;
+
+          for (let j = 0; j <= segV; j++) {
+            const v = j / segV; // 0 top -> 1 bottom
+            for (let i = 0; i <= segU; i++) {
+              const u = i / segU;
+              const idx = (j * (segU + 1) + i) * 4;
+              const lum = (0.299 * px[idx] + 0.587 * px[idx + 1] + 0.114 * px[idx + 2]) / 255;
+              // Side walls curve forward gently toward camera; floor slopes forward below floorSplit
+              const sideCurve = Math.pow(Math.abs(u - 0.5) * 2.0, 2.2) * (D * 0.34);
+              const floorForward = v > fSplit ? Math.pow((v - fSplit) / Math.max(0.08, 1.0 - fSplit), 1.35) * (D * 0.55) : 0;
+              const reliefCue = (1.0 - lum) * dScale * 0.42 + (Math.abs(v - horiz) * 0.45);
+              zGrid[j * (segU + 1) + i] = zBack + sideCurve + floorForward + reliefCue;
+            }
+          }
+          // Smooth depth grid to eliminate jagged noise
+          const passes = Math.max(1, Math.round((es.reliefSmooth ?? 0.35) * 6));
+          for (let pass = 0; pass < passes; pass++) {
+            const tmp = new Float32Array(zGrid);
+            for (let j = 1; j < segV; j++) {
+              for (let i = 1; i < segU; i++) {
+                const k = j * (segU + 1) + i;
+                tmp[k] = (zGrid[k] * 4 + zGrid[k - 1] + zGrid[k + 1] + zGrid[k - (segU + 1)] + zGrid[k + (segU + 1)]) / 8;
+              }
+            }
+            zGrid.set(tmp);
+          }
+
+          const verts = [], indices = [];
+          for (let j = 0; j <= segV; j++) {
+            const v = j / segV;
+            const y = v > fSplit ? 0.0 : lerp(H, 0.0, v / Math.max(0.05, fSplit));
+            for (let i = 0; i <= segU; i++) {
+              const u = i / segU;
+              const x = (u - 0.5) * W * 1.15;
+              const z = zGrid[j * (segU + 1) + i];
+              const isFl = v >= fSplit;
+              verts.push(x, y, z, 0, isFl ? 1 : 0, isFl ? 0 : 1, u, 1.0 - v);
+            }
+          }
+          const st = segU + 1;
+          for (let j = 0; j < segV; j++) {
+            for (let i = 0; i < segU; i++) {
+              const a = j * st + i, b = a + 1, c2 = a + st, d = c2 + 1;
+              indices.push(a, d, b, a, c2, d);
+            }
+          }
+          this.meshes.push({
+            slot: 'main', isFloor: true, isMultiWall: false,
+            mesh: uploadMesh({ verts: new Float32Array(verts), indices: new Uint32Array(indices) })
+          });
+        }
+      },
+
+      // --- SOURCE LIGHTING PROBE ANALYZER (Captured Environment OR Real-Time Live Camera!) ---
+      analyzeSourcePixels(sourceEl, sourceLabel, smooth = false, gradeCfg = null) {
+        if (!sourceEl) return;
+        const PW = 64, PH = 36;
+        if (!this.probeCanvas) {
+          this.probeCanvas = document.createElement('canvas');
+          this.probeCanvas.width = PW; this.probeCanvas.height = PH;
+          this.probeCtx = this.probeCanvas.getContext('2d', { willReadFrequently: true });
+        }
+        const ctx = this.probeCtx;
+        try {
+          ctx.drawImage(sourceEl, 0, 0, PW, PH);
+        } catch (_) {
+          return;
+        }
+        const data = ctx.getImageData(0, 0, PW, PH).data;
+        const es = ensureEnvStageState();
+        const expMul = gradeCfg ? (gradeCfg.exposure ?? 1.0) : 1.0;
+        const tempShift = gradeCfg ? (gradeCfg.temp ?? 0.0) : 0.0;
+        const tintShift = gradeCfg ? (gradeCfg.tint ?? 0.0) : 0.0;
+        const satMul = gradeCfg ? (gradeCfg.saturation ?? 1.0) : 1.0;
+
+        const cells = [];
+        const lums = [];
+        let skyR = 0, skyG = 0, skyB = 0, skyN = 0;
+        let gndR = 0, gndG = 0, gndB = 0, gndN = 0;
+
+        for (let y = 0; y < PH; y++) {
+          const v = (y + 0.5) / PH;
+          for (let x = 0; x < PW; x++) {
+            const u = (x + 0.5) / PW;
+            const idx = (y * PW + x) * 4;
+            let r = data[idx] / 255, g = data[idx + 1] / 255, b = data[idx + 2] / 255;
+            if (gradeCfg) {
+              r = clamp(r + tempShift * 0.12, 0, 1.5);
+              b = clamp(b - tempShift * 0.12, 0, 1.5);
+              g = clamp(g + tintShift * 0.09, 0, 1.5);
+              const lm = 0.299 * r + 0.587 * g + 0.114 * b;
+              r = clamp(lerp(lm, r, satMul) * expMul, 0, 1.5);
+              g = clamp(lerp(lm, g, satMul) * expMul, 0, 1.5);
+              b = clamp(lerp(lm, b, satMul) * expMul, 0, 1.5);
+            }
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+            const sat = maxC > 0.001 ? (maxC - minC) / maxC : 0;
+            lums.push(lum);
+            cells.push({ u, v, r, g, b, lum, sat });
+            if (v < 0.42) { skyR += r; skyG += g; skyB += b; skyN++; }
+            if (v > 0.72) { gndR += r; gndG += g; gndB += b; gndN++; }
+          }
+        }
+
+        // Dynamic range & shadow contrast from 95th percentile vs median luminance
+        const sortedL = [...lums].sort((a, b) => a - b);
+        const medL = sortedL[Math.floor(sortedL.length * 0.5)] || 0.25;
+        const p95L = sortedL[Math.floor(sortedL.length * 0.95)] || 0.7;
+        const contrastRatio = p95L / Math.max(0.08, medL);
+
+        // 1. Dominant Key Light (brightest top 7% pixels biased slightly toward upper 75%)
+        const keyThresh = sortedL[Math.floor(sortedL.length * 0.93)] || 0.6;
+        let kW = 0, kU = 0, kV = 0, kR = 0, kG = 0, kB = 0;
+        for (const c of cells) {
+          if (c.lum >= keyThresh && c.v < 0.82) {
+            const w = (c.lum * c.lum) * (1.15 - c.v * 0.45);
+            kW += w; kU += c.u * w; kV += c.v * w;
+            kR += c.r * w; kG += c.g * w; kB += c.b * w;
+          }
+        }
+        const keyU = kW > 0 ? kU / kW : 0.68;
+        const keyV = kW > 0 ? kV / kW : 0.26;
+        const kMax = Math.max(0.001, Math.max(kR, kG, kB) / Math.max(0.001, kW));
+        const keyColRgb = kW > 0
+          ? [lerp(255, (kR / kW / kMax) * 255, 0.72), lerp(255, (kG / kW / kMax) * 255, 0.72), lerp(255, (kB / kW / kMax) * 255, 0.72)]
+          : [255, 245, 232];
+        const keyAz = clamp((keyU - 0.5) * 165 + (es.yaw || 0), -175, 175);
+        const keyEl = clamp((1.0 - keyV) * 68 + 12, 14, 76);
+        const keyInt = clamp(1.45 + p95L * 1.95, 1.35, 3.6);
+
+        // 2. Secondary Rim / Opposite Light Lobe (brightest region horizontally far from keyU)
+        let rW = 0, rU = 0, rV = 0, rR = 0, rG = 0, rB = 0;
+        for (const c of cells) {
+          if (Math.abs(c.u - keyU) > 0.34 && c.v < 0.78) {
+            const w = c.lum * (0.6 + c.sat * 1.4);
+            if (w > 0.16) {
+              rW += w; rU += c.u * w; rV += c.v * w;
+              rR += c.r * w; rG += c.g * w; rB += c.b * w;
+            }
+          }
+        }
+        const rimU = rW > 0 ? rU / rW : (1.0 - keyU);
+        const rimV = rW > 0 ? rV / rW : 0.32;
+        const rMax = Math.max(0.001, Math.max(rR, rG, rB) / Math.max(0.001, rW));
+        const rimColRgb = rW > 0
+          ? [lerp(220, (rR / rW / rMax) * 255, 0.82), lerp(230, (rG / rW / rMax) * 255, 0.82), lerp(245, (rB / rW / rMax) * 255, 0.82)]
+          : [148, 197, 255];
+        const rimInt = clamp(0.85 + Math.min(1.8, (rW / Math.max(1, cells.length * 0.12)) * 1.6), 0.85, 2.8);
+
+        // 3. Practical / Accent Colorful Light Source (highest saturation * luminance)
+        let aW = 0, aU = 0, aV = 0, aR = 0, aG = 0, aB = 0;
+        for (const c of cells) {
+          const score = c.sat * c.sat * c.lum;
+          if (score > 0.08) {
+            aW += score; aU += c.u * score; aV += c.v * score;
+            aR += c.r * score; aG += c.g * score; aB += c.b * score;
+          }
+        }
+        const accU = aW > 0 ? aU / aW : keyU;
+        const accV = aW > 0 ? aV / aW : 0.45;
+        const aMax = Math.max(0.001, Math.max(aR, aG, aB) / Math.max(0.001, aW));
+        const accColRgb = aW > 0
+          ? [(aR / aW / aMax) * 255, (aG / aW / aMax) * 255, (aB / aW / aMax) * 255]
+          : keyColRgb;
+        const accInt = aW > 0.6 ? clamp(1.1 + Math.min(2.2, aW * 0.045), 1.0, 3.2) : 0.85;
+
+        // 4. Floor Bounce Fill & Hemisphere Ambient
+        const fR = gndN ? (gndR / gndN) : 0.25;
+        const fG = gndN ? (gndG / gndN) : 0.28;
+        const fB = gndN ? (gndB / gndN) : 0.34;
+        const sR = skyN ? (skyR / skyN) : 0.32;
+        const sG = skyN ? (skyG / skyN) : 0.38;
+        const sB = skyN ? (skyB / skyN) : 0.48;
+        const floorLum = 0.299 * fR + 0.587 * fG + 0.114 * fB;
+
+        const target = {
+          valid: true,
+          sourceLabel,
+          keyAzimuth: keyAz,
+          keyElevation: keyEl,
+          keyColor: rgbToHex(keyColRgb[0], keyColRgb[1], keyColRgb[2]),
+          keyIntensity: keyInt,
+          rimColor: rgbToHex(rimColRgb[0], rimColRgb[1], rimColRgb[2]),
+          rimIntensity: rimInt,
+          rimAzimuthOffset: clamp((rimU - keyU) * 180 + 180, 90, 270),
+          fillColor: rgbToHex(Math.min(255, fR * 320), Math.min(255, fG * 320), Math.min(255, fB * 320)),
+          fillIntensity: clamp(0.35 + floorLum * 1.15, 0.3, 1.45),
+          accentColor: rgbToHex(accColRgb[0], accColRgb[1], accColRgb[2]),
+          accentIntensity: accInt,
+          accentPos: [(accU - 0.5) * 6.5, (1.0 - accV) * 3.4 - 0.3, 1.6],
+          ambientSky: [Math.pow(clamp(sR, 0.04, 1), 2.0), Math.pow(clamp(sG, 0.04, 1), 2.0), Math.pow(clamp(sB, 0.04, 1), 2.0)],
+          ambientGround: [Math.pow(clamp(fR, 0.03, 1), 2.0), Math.pow(clamp(fG, 0.03, 1), 2.0), Math.pow(clamp(fB, 0.03, 1), 2.0)],
+          ambientIntensity: clamp(0.65 + medL * 1.25, 0.65, 1.65),
+          shadowStrength: clamp(0.45 + (contrastRatio - 1.2) * 0.22, 0.45, 0.96),
+          contrastRatio,
+          keyUV: [keyU, keyV],
+          rimUV: [rimU, rimV],
+          accUV: [accU, accV]
+        };
+
+        if (!smooth || !this.lastProbe.valid) {
+          this.lastProbe = target;
+        } else {
+          // Smooth exponential temporal filtering so real-time camera lighting never flickers!
+          const a = 0.20;
+          const lp = this.lastProbe;
+          lp.valid = true;
+          lp.sourceLabel = sourceLabel;
+          lp.keyAzimuth = lerp(lp.keyAzimuth, target.keyAzimuth, a);
+          lp.keyElevation = lerp(lp.keyElevation, target.keyElevation, a);
+          lp.keyColor = lerpHexColor(lp.keyColor, target.keyColor, a);
+          lp.keyIntensity = lerp(lp.keyIntensity, target.keyIntensity, a);
+          lp.rimColor = lerpHexColor(lp.rimColor, target.rimColor, a);
+          lp.rimIntensity = lerp(lp.rimIntensity, target.rimIntensity, a);
+          lp.rimAzimuthOffset = lerp(lp.rimAzimuthOffset, target.rimAzimuthOffset, a);
+          lp.fillColor = lerpHexColor(lp.fillColor, target.fillColor, a);
+          lp.fillIntensity = lerp(lp.fillIntensity, target.fillIntensity, a);
+          lp.accentColor = lerpHexColor(lp.accentColor, target.accentColor, a);
+          lp.accentIntensity = lerp(lp.accentIntensity, target.accentIntensity, a);
+          lp.accentPos = [
+            lerp(lp.accentPos[0], target.accentPos[0], a),
+            lerp(lp.accentPos[1], target.accentPos[1], a),
+            lerp(lp.accentPos[2], target.accentPos[2], a)
+          ];
+          lp.ambientSky = lp.ambientSky.map((v, i) => lerp(v, target.ambientSky[i], a));
+          lp.ambientGround = lp.ambientGround.map((v, i) => lerp(v, target.ambientGround[i], a));
+          lp.ambientIntensity = lerp(lp.ambientIntensity, target.ambientIntensity, a);
+          lp.shadowStrength = lerp(lp.shadowStrength, target.shadowStrength, a);
+          lp.contrastRatio = lerp(lp.contrastRatio, target.contrastRatio, a);
+          lp.keyUV = [lerp(lp.keyUV[0], target.keyUV[0], a), lerp(lp.keyUV[1], target.keyUV[1], a)];
+          lp.rimUV = [lerp(lp.rimUV[0], target.rimUV[0], a), lerp(lp.rimUV[1], target.rimUV[1], a)];
+          lp.accUV = [lerp(lp.accUV[0], target.accUV[0], a), lerp(lp.accUV[1], target.accUV[1], a)];
+        }
+        renderLightProbeUI();
+      },
+
+      analyzeCapturedEnvironment(immediate = true) {
+        const cap = this.getActiveCapture();
+        if (!cap || !cap.canvases.main) return;
+        const es = ensureEnvStageState();
+        this.analyzeSourcePixels(cap.canvases.main, `Captured: ${cap.name}`, !immediate, es);
+      },
+
+      tickRealtimeLightMatcher(nowMs, tSec) {
+        const es = ensureEnvStageState();
+        if (es.lightMatchMode !== 'realtime') return;
+        if (nowMs - this.lastRealtimeProbeMs < 85) return; // ~12 Hz smooth update
+        this.lastRealtimeProbeMs = nowMs;
+
+        let srcEl = null;
+        let label = 'Real-Time Camera';
+        if (mediaStudio.webcamActive && mediaStudio.webcamEl && mediaStudio.webcamEl.readyState >= 2) {
+          srcEl = mediaStudio.webcamEl;
+          label = 'Real-Time Webcam Feed';
+        } else {
+          // Use uploaded video or demo studio feed if no hardware webcam is connected
+          const subj = getActiveVideoSubject();
+          if (subj && subj.params.sourceMode === 'footage' && subj.params.mediaId) {
+            const m = mediaStudio.uploads.get(subj.params.mediaId);
+            if (m && m.el) { srcEl = m.el; label = 'Real-Time Footage Source'; }
+          }
+          if (!srcEl) {
+            mediaStudio.paintDemoTalent(tSec);
+            srcEl = mediaStudio.demoCanvas;
+            label = 'Real-Time Demo Camera';
+          }
+        }
+        if (srcEl) {
+          this.analyzeSourcePixels(srcEl, label, true, null);
+          if (engine.ok && es.iblReflections) {
+            this.realtimeEnvTex = this.uploadCanvasPixelPerfect(gl, this.probeCanvas, this.realtimeEnvTex);
+          }
+        }
+      },
+
+      getActiveIBLTexture() {
+        const es = ensureEnvStageState();
+        if (!es.iblReflections) return null;
+        if (es.lightMatchMode === 'realtime' && this.realtimeEnvTex) return this.realtimeEnvTex;
+        const cap = this.getActiveCapture();
+        if (cap && cap.canvases.main && (es.enabled || es.lightMatchMode === 'captured')) {
+          if (!cap.textures.main && engine.ok) {
+            cap.textures.main = this.uploadCanvasPixelPerfect(gl, cap.canvases.main);
+          }
+          return cap.textures.main;
+        }
+        return null;
+      },
+
+      bakeMatchedLightsToRig() {
+        if (!this.lastProbe.valid) {
+          showToast('Capture an environment or enable light matching first');
+          return;
+        }
+        snapshotProject();
+        const lp = this.lastProbe;
+        Object.assign(project.lighting, {
+          keyAzimuth: Math.round(lp.keyAzimuth),
+          keyElevation: Math.round(lp.keyElevation),
+          keyColor: lp.keyColor,
+          keyIntensity: Number(lp.keyIntensity.toFixed(2)),
+          rimColor: lp.rimColor,
+          rimIntensity: Number(lp.rimIntensity.toFixed(2)),
+          rimAzimuthOffset: Math.round(lp.rimAzimuthOffset),
+          fillColor: lp.fillColor,
+          fillIntensity: Number(lp.fillIntensity.toFixed(2)),
+          accentColor: lp.accentColor,
+          accentIntensity: Number(lp.accentIntensity.toFixed(2)),
+          accentPos: lp.accentPos.map(v => Number(v.toFixed(2))),
+          ambientIntensity: Number(lp.ambientIntensity.toFixed(2)),
+          shadowStrength: Number(lp.shadowStrength.toFixed(2))
+        });
+        renderInspector();
+        showToast('Baked matched source lighting directly into 4-Point Studio Rig!');
+      }
+    };
+
+    function syncEnvStageBadge() {
+      const es = ensureEnvStageState();
+      const cap = envStageStudio.getActiveCapture();
+      const dot = document.getElementById('envstage-status-dot');
+      const btn = document.getElementById('btn-open-envstage');
+      const badge = document.getElementById('env-res-badge');
+      const active = !!(es.enabled && cap);
+      if (dot) {
+        dot.className = `w-2 h-2 rounded-full shrink-0 ${active ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]' : 'bg-sky-400/50'}`;
+      }
+      if (btn) {
+        btn.classList.toggle('bg-sky-500/15', active);
+        btn.classList.toggle('border-sky-400', active);
+      }
+      if (badge) {
+        badge.textContent = cap
+          ? `${cap.w}×${cap.h} · ${es.architecture.toUpperCase()} · 16× ANISO`
+          : 'NO CAPTURE';
+      }
+      const pin = document.getElementById('env-pin-templates');
+      if (pin) pin.checked = !!envStageStudio.keepAcrossTemplates;
+    }
+
     function snapshotProject() {
       // Strip non-serializable DOM image references cleanly
       const copy = JSON.parse(JSON.stringify(project, (k, v) => k === '_customImgEl' ? undefined : v));
@@ -8971,26 +10497,57 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     function evaluateLighting(t) {
       ensureGlobalTimelineTracks();
       const base = project.lighting;
-      if (project.trackMuted.lighting || !project.lightingKeyframes.length) return base;
-      const res = evalKeyframes(project.lightingKeyframes, t, base);
-      if (res && res.interp) {
-        const { a, b, e } = res;
-        return {
-          ...base,
-          keyIntensity: lerp(a.keyIntensity ?? base.keyIntensity, b.keyIntensity ?? base.keyIntensity, e),
-          keyAzimuth: lerp(a.keyAzimuth ?? base.keyAzimuth, b.keyAzimuth ?? base.keyAzimuth, e),
-          keyElevation: lerp(a.keyElevation ?? base.keyElevation, b.keyElevation ?? base.keyElevation, e),
-          keyColor: lerpHexColor(a.keyColor || base.keyColor, b.keyColor || base.keyColor, e),
-          rimIntensity: lerp(a.rimIntensity ?? base.rimIntensity, b.rimIntensity ?? base.rimIntensity, e),
-          rimColor: lerpHexColor(a.rimColor || base.rimColor, b.rimColor || base.rimColor, e),
-          accentIntensity: lerp(a.accentIntensity ?? base.accentIntensity, b.accentIntensity ?? base.accentIntensity, e),
-          accentColor: lerpHexColor(a.accentColor || base.accentColor, b.accentColor || base.accentColor, e),
-          fogDensity: lerp(a.fogDensity ?? base.fogDensity, b.fogDensity ?? base.fogDensity, e),
-          floorReflect: lerp(a.floorReflect ?? (base.floorReflect ?? 0.38), b.floorReflect ?? (base.floorReflect ?? 0.38), e),
-          glowIntensity: lerp(a.glowIntensity ?? (base.glowIntensity ?? 1.0), b.glowIntensity ?? (base.glowIntensity ?? 1.0), e)
+      let out = base;
+      if (!project.trackMuted.lighting && project.lightingKeyframes.length) {
+        const res = evalKeyframes(project.lightingKeyframes, t, base);
+        if (res && res.interp) {
+          const { a, b, e } = res;
+          out = {
+            ...base,
+            keyIntensity: lerp(a.keyIntensity ?? base.keyIntensity, b.keyIntensity ?? base.keyIntensity, e),
+            keyAzimuth: lerp(a.keyAzimuth ?? base.keyAzimuth, b.keyAzimuth ?? base.keyAzimuth, e),
+            keyElevation: lerp(a.keyElevation ?? base.keyElevation, b.keyElevation ?? base.keyElevation, e),
+            keyColor: lerpHexColor(a.keyColor || base.keyColor, b.keyColor || base.keyColor, e),
+            rimIntensity: lerp(a.rimIntensity ?? base.rimIntensity, b.rimIntensity ?? base.rimIntensity, e),
+            rimColor: lerpHexColor(a.rimColor || base.rimColor, b.rimColor || base.rimColor, e),
+            accentIntensity: lerp(a.accentIntensity ?? base.accentIntensity, b.accentIntensity ?? base.accentIntensity, e),
+            accentColor: lerpHexColor(a.accentColor || base.accentColor, b.accentColor || base.accentColor, e),
+            fogDensity: lerp(a.fogDensity ?? base.fogDensity, b.fogDensity ?? base.fogDensity, e),
+            floorReflect: lerp(a.floorReflect ?? (base.floorReflect ?? 0.38), b.floorReflect ?? (base.floorReflect ?? 0.38), e),
+            glowIntensity: lerp(a.glowIntensity ?? (base.glowIntensity ?? 1.0), b.glowIntensity ?? (base.glowIntensity ?? 1.0), e)
+          };
+        } else if (res) {
+          out = { ...base, ...res };
+        }
+      }
+
+      const es = ensureEnvStageState();
+      const lp = envStageStudio.lastProbe;
+      if (es.lightMatchMode !== 'off' && lp && lp.valid && (es.lightMatchStrength ?? 0.92) > 0.005) {
+        const w = clamp(es.lightMatchStrength ?? 0.92, 0, 1);
+        const bp = out.accentPos || [2.2, 1.4, 1.8];
+        out = {
+          ...out,
+          keyAzimuth: lerp(out.keyAzimuth, lp.keyAzimuth, w),
+          keyElevation: lerp(out.keyElevation, lp.keyElevation, w),
+          keyColor: lerpHexColor(out.keyColor, lp.keyColor, w),
+          keyIntensity: lerp(out.keyIntensity, lp.keyIntensity, w),
+          rimColor: lerpHexColor(out.rimColor, lp.rimColor, w),
+          rimIntensity: lerp(out.rimIntensity, lp.rimIntensity, w),
+          rimAzimuthOffset: lerp(out.rimAzimuthOffset ?? 180, lp.rimAzimuthOffset, w),
+          fillColor: lerpHexColor(out.fillColor || '#64748b', lp.fillColor, w),
+          fillIntensity: lerp(out.fillIntensity ?? 0.45, lp.fillIntensity, w),
+          accentColor: lerpHexColor(out.accentColor, lp.accentColor, w),
+          accentIntensity: lerp(out.accentIntensity, lp.accentIntensity, w),
+          accentPos: [lerp(bp[0], lp.accentPos[0], w), lerp(bp[1], lp.accentPos[1], w), lerp(bp[2], lp.accentPos[2], w)],
+          ambientIntensity: lerp(out.ambientIntensity ?? 1.0, lp.ambientIntensity, w),
+          shadowStrength: lerp(out.shadowStrength ?? 1.0, lp.shadowStrength, w),
+          _matchedAmbientSky: lp.ambientSky,
+          _matchedAmbientGround: lp.ambientGround,
+          _matchWeight: w
         };
       }
-      return res ? { ...base, ...res } : base;
+      return out;
     }
 
     function evaluatePost(t) {
@@ -9273,7 +10830,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 24);
       gl.bindVertexArray(null);
       const indexType = (data.indices instanceof Uint32Array) ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
-      return { vao, count: data.indices.length, indexType };
+      return { vao, vbo, ibo: ebo, count: data.indices.length, indexType };
     }
 
     function createColorFBO(w, h, depthMode, useFloat) {
@@ -9362,6 +10919,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       engine.progs.sky = createProgram(VS_SKY, FS_SKY);
       engine.progs.pbr = createProgram(VS_PBR, FS_PBR);
       engine.progs.chroma = createProgram(VS_PBR, FS_CHROMA);
+      engine.progs.envStage = createProgram(VS_ENVSTAGE, FS_ENVSTAGE);
       engine.progs.particles = createProgram(VS_PARTICLES, FS_PARTICLES);
       engine.progs.bright = createProgram(VS_POST, FS_BRIGHT);
       engine.progs.blur = createProgram(VS_POST, FS_BLUR);
@@ -9840,6 +11398,17 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.drawElements(gl.TRIANGLES, d.mesh.count, d.mesh.indexType || gl.UNSIGNED_SHORT, 0);
       }
 
+      const es = ensureEnvStageState();
+      const envCap = envStageStudio.getActiveCapture();
+      const envStageActive = !!(es.enabled && envCap && !bd.chroma);
+      const iblTex = envStageStudio.getActiveIBLTexture();
+      const effAmbSky = lg._matchedAmbientSky
+        ? bd.sky.map((v, i) => lerp(v, lg._matchedAmbientSky[i], lg._matchWeight || 0))
+        : bd.sky;
+      const effAmbGround = lg._matchedAmbientGround
+        ? bd.ground.map((v, i) => lerp(v, lg._matchedAmbientGround[i], lg._matchWeight || 0))
+        : bd.ground;
+
       const pbr = engine.progs.pbr;
       const bindCommonPBR = (camPos, kDir, rDir, fDir, pPos, clipSign, reflTexture, vw, vh) => {
         gl.useProgram(pbr.prog);
@@ -9858,8 +11427,8 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform3fv(pbr.u.uPointPos, pPos);
         gl.uniform3fv(pbr.u.uPointColor, hexToRgb(lg.accentColor));
         gl.uniform1f(pbr.u.uPointIntensity, lg.accentIntensity * (1 + audioEngine.level * (lg.accentAudio ?? 0.25)));
-        gl.uniform3fv(pbr.u.uAmbientSky, bd.sky);
-        gl.uniform3fv(pbr.u.uAmbientGround, bd.ground);
+        gl.uniform3fv(pbr.u.uAmbientSky, effAmbSky);
+        gl.uniform3fv(pbr.u.uAmbientGround, effAmbGround);
         gl.uniform1f(pbr.u.uAmbientIntensity, lg.ambientIntensity ?? 1.0);
         gl.uniform1f(pbr.u.uShadowStrength, lg.shadowStrength ?? 1.0);
         gl.uniform1f(pbr.u.uShadowSoftness, lg.shadowSoftness ?? 1.0);
@@ -9875,6 +11444,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform1f(pbr.u.uClipSign, clipSign);
         gl.uniform1f(pbr.u.uFloorReflect, floorReflect);
         gl.uniform2f(pbr.u.uViewportSize, vw, vh);
+        gl.uniform1i(pbr.u.uHasEnvMap, iblTex ? 1 : 0);
+        gl.uniform1f(pbr.u.uEnvMapStrength, iblTex ? (es.iblStrength ?? 0.78) : 0.0);
+        gl.uniform1f(pbr.u.uEnvMapYaw, (es.yaw || 0) * DEG2RAD);
 
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, engine.whiteTex);
@@ -9885,9 +11457,87 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.activeTexture(gl.TEXTURE2);
         gl.bindTexture(gl.TEXTURE_2D, reflTexture);
         gl.uniform1i(pbr.u.uReflTex, 2);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, iblTex || engine.whiteTex);
+        gl.uniform1i(pbr.u.uEnvMapTex, 3);
       };
 
       const cleanFeed = exportMode || mediaStudio.liveRecActive;
+      const drawCapturedEnvStage = (clipSign = 0.0, mirrorMat = null) => {
+        if (!envStageActive || !engine.progs.envStage) return;
+        envStageStudio.ensureStageMeshes(es, envCap);
+        if (!envStageStudio.meshes.length) return;
+
+        const ep = engine.progs.envStage;
+        const sc = es.scale ?? 1.0;
+        const baseM = mat4TRS([0, floorY + (es.yOffset || 0) - 0.004, 0], [0, es.yaw || 0, 0], [sc, sc, sc]);
+        const M = mirrorMat ? mat4Multiply(mirrorMat, baseM) : baseM;
+
+        gl.useProgram(ep.prog);
+        gl.uniformMatrix4fv(ep.u.uModel, false, M);
+        gl.uniformMatrix4fv(ep.u.uViewProj, false, viewProj);
+        gl.uniformMatrix4fv(ep.u.uLightVP, false, lightVP);
+        gl.uniformMatrix3fv(ep.u.uNormalMat, false, mat3NormalFromMat4(M));
+        gl.uniform2f(ep.u.uTexelSize, 1 / Math.max(1, envCap.w), 1 / Math.max(1, envCap.h));
+        gl.uniform1i(ep.u.uFlipX, es.flipX ? 1 : 0);
+        gl.uniform2f(ep.u.uOffsetUV, es.offsetX || 0, es.offsetY || 0);
+        gl.uniform1f(ep.u.uTiltRad, (es.tiltDeg || 0) * DEG2RAD);
+        gl.uniform2f(ep.u.uKeystone, es.keystoneX || 0, es.keystoneY || 0);
+        gl.uniform1f(ep.u.uUndistort, es.undistort || 0);
+        gl.uniform1f(ep.u.uCropZoom, es.cropZoom ?? 1.0);
+        gl.uniform1f(ep.u.uExposure, es.exposure ?? 1.05);
+        gl.uniform1f(ep.u.uContrast, es.contrast ?? 1.04);
+        gl.uniform1f(ep.u.uSaturation, es.saturation ?? 1.04);
+        gl.uniform1f(ep.u.uTemp, es.temp || 0);
+        gl.uniform1f(ep.u.uTint, es.tint || 0);
+        gl.uniform1f(ep.u.uShadows, es.shadows || 0);
+        gl.uniform1f(ep.u.uHighlights, es.highlights || 0);
+        gl.uniform1f(ep.u.uSharpness, es.sharpness ?? 0.28);
+        gl.uniform1f(ep.u.uVignetteRemove, es.vignetteRemove || 0);
+        gl.uniform1f(ep.u.uBlur, es.blur || 0);
+        gl.uniform1f(ep.u.uShadowStrength, lg.shadowStrength ?? 1.0);
+        gl.uniform1f(ep.u.uShadowSoftness, lg.shadowSoftness ?? 1.0);
+        gl.uniform3fv(ep.u.uKeyDir, keyDir);
+        gl.uniform3fv(ep.u.uAmbientGround, effAmbGround);
+        gl.uniform3fv(ep.u.uFogColor, bd.fog);
+        gl.uniform1f(ep.u.uFogDensity, lg.fogDensity);
+        gl.uniform3fv(ep.u.uCamPos, eye);
+        gl.uniform1f(ep.u.uOpacity, 1.0);
+        gl.uniform1f(ep.u.uClipPlaneY, floorY);
+        gl.uniform1f(ep.u.uClipSign, clipSign);
+        gl.uniform1i(ep.u.uShowCalibGrid, (!cleanFeed && es.showCalibGrid) ? 1 : 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, engine.shadowTex);
+        gl.uniform1i(ep.u.uShadowMap, 1);
+
+        gl.disable(gl.CULL_FACE);
+        gl.disable(gl.BLEND);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+
+        for (const part of envStageStudio.meshes) {
+          let tex = envCap.textures[part.slot];
+          if (!tex && envCap.canvases[part.slot]) {
+            tex = envStageStudio.uploadCanvasPixelPerfect(gl, envCap.canvases[part.slot]);
+            envCap.textures[part.slot] = tex;
+          }
+          if (!tex) {
+            if (!envCap.textures.main && envCap.canvases.main) {
+              envCap.textures.main = envStageStudio.uploadCanvasPixelPerfect(gl, envCap.canvases.main);
+            }
+            tex = envCap.textures.main || engine.whiteTex;
+          }
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.uniform1i(ep.u.uTex, 0);
+          gl.uniform1i(ep.u.uIsMultiWall, part.isMultiWall ? 1 : 0);
+          gl.uniform1f(ep.u.uShadowCatcher, part.isFloor ? (es.shadowCatcher ?? 0.85) : (es.shadowCatcher ?? 0.85) * 0.45);
+
+          gl.bindVertexArray(part.mesh.vao);
+          gl.drawElements(gl.TRIANGLES, part.mesh.count, part.mesh.indexType || gl.UNSIGNED_SHORT, 0);
+        }
+      };
       const drawMeshItem = (d, overrideM = null, flipCull = false) => {
         const m = d.mat;
         const df = d.deform || {};
@@ -9986,7 +11636,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         gl.uniform3fv(chromaP.u.uAccentLightCol, hexToRgb(lg.accentColor));
         gl.uniform3fv(chromaP.u.uKeyDir, keyDir);
         gl.uniform3fv(chromaP.u.uRimDir, rimDir);
-        gl.uniform3fv(chromaP.u.uAmbientGround, bd.ground);
+        gl.uniform3fv(chromaP.u.uAmbientGround, effAmbGround);
         gl.uniform3fv(chromaP.u.uFogColor, bd.fog);
         gl.uniform1f(chromaP.u.uFogDensity, lg.fogDensity);
         gl.uniform1i(chromaP.u.uIsChromaStage, bd.chroma ? 1 : 0);
@@ -10081,6 +11731,11 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       gl.bindVertexArray(engine.emptyVAO);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
+      // 2a-bis. Captured 3D Environment Stage Geometry (writes depth for 3D occlusion, shadows & DoF)
+      if (envStageActive) {
+        drawCapturedEnvStage(0.0, null);
+      }
+
       // 2b. PBR Meshes + Planar Mirror Floor
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
@@ -10100,14 +11755,14 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       gl.depthMask(true);
 
       // Stage Floor (receives shadows & blends live planar mirror reflection)
-      if (floorModeInt !== 0) {
+      if (floorModeInt !== 0 && !(envStageActive && es.hideDefaultFloor)) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
         drawMeshItem({
           mesh: engine.meshes.floor,
           M: mat4TRS([0, floorY, 0], [0, 0, 0], [1, 1, 1]),
-          mat: { color: bd.floorCol, metallic: 0.2, roughness: lg.floorRoughness ?? 0.42, emissive: '#000', emissiveStrength: 0, opacity: 0.94, pattern: 0 },
+          mat: { color: bd.floorCol, metallic: 0.2, roughness: lg.floorRoughness ?? 0.42, emissive: '#000', emissiveStrength: 0, opacity: envStageActive ? 0.35 : 0.94, pattern: 0 },
           isFloor: true,
           doubleSided: true
         });
@@ -10890,8 +12545,14 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const carriedSubjects = mediaStudio.keepAcrossTemplates
         ? project.objects.filter(o => o.type === 'video_subject').map(o => JSON.parse(JSON.stringify(o)))
         : [];
+      const carriedEnvStage = (envStageStudio.keepAcrossTemplates && project.envStage && (project.envStage.enabled || project.envStage.lightMatchMode !== 'off'))
+        ? JSON.parse(JSON.stringify(project.envStage))
+        : null;
       activeTemplateId = id;
       project = buildTemplate(id);
+      if (carriedEnvStage) {
+        project.envStage = carriedEnvStage;
+      }
       if (carriedSubjects.length) {
         const floorY = project.lighting.floorY ?? -1.05;
         for (const subj of carriedSubjects) {
@@ -10910,8 +12571,11 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       if (sel) sel.value = id;
       updateCamDirtyBadge();
       syncAllUI();
-      showToast(carriedSubjects.length
-        ? `Loaded ${project.meta.title} (Live Camera kept on 3D stage)`
+      const notes = [];
+      if (carriedSubjects.length) notes.push('Live Cam');
+      if (carriedEnvStage) notes.push('3D Env Stage');
+      showToast(notes.length
+        ? `Loaded ${project.meta.title} (${notes.join(' + ')} kept on stage)`
         : `Loaded template: ${project.meta.title}`);
     }
 
@@ -11992,6 +13656,442 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       document.getElementById('greenscreen-modal').classList.add('hidden');
     }
 
+    // --- CAPTURED 3D ENVIRONMENT STAGE BUILDER & POST-CAPTURE EDITOR UI ---
+    let envCalibDragHandle = null;
+
+    function drawEnvCalibrationCanvas() {
+      const c = document.getElementById('env-calib-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      const es = ensureEnvStageState();
+      const cap = envStageStudio.getActiveCapture();
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#090d14';
+      ctx.fillRect(0, 0, W, H);
+
+      const slot = es.activeSlot || 'main';
+      const src = cap ? (cap.canvases[slot] || cap.canvases.main) : null;
+
+      if (!src) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Capture Live Camera, Upload Photo/360°, or Pick a Studio Below', W * 0.5, H * 0.46);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px sans-serif';
+        ctx.fillText('Your environment becomes a pixel-perfect editable 3D stage with automatic lighting matching', W * 0.5, H * 0.54);
+        return;
+      }
+
+      // Draw captured environment with live preview of flip/tilt/exposure/temp!
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.5);
+      if (es.flipX) ctx.scale(-1, 1);
+      if (es.tiltDeg) ctx.rotate((es.tiltDeg || 0) * DEG2RAD);
+      const zm = es.cropZoom ?? 1.0;
+      ctx.scale(zm, zm);
+      ctx.filter = `brightness(${clamp(es.exposure ?? 1.05, 0.3, 2.2)}) contrast(${clamp(es.contrast ?? 1.04, 0.4, 2.0)}) saturate(${clamp(es.saturation ?? 1.04, 0, 2.2)})`;
+      ctx.drawImage(src, -W * 0.5 - (es.offsetX || 0) * W, -H * 0.5 + (es.offsetY || 0) * H, W, H);
+      ctx.restore();
+      ctx.filter = 'none';
+
+      // Draw pixel-perfect calibration guides
+      if (es.architecture === 'room_box' && slot === 'main') {
+        const cn = es.corners;
+        const pTL = [cn.tl[0] * W, cn.tl[1] * H];
+        const pTR = [cn.tr[0] * W, cn.tr[1] * H];
+        const pBR = [cn.br[0] * W, cn.br[1] * H];
+        const pBL = [cn.bl[0] * W, cn.bl[1] * H];
+
+        // Perspective projection rays to outer edges
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(pTL[0], pTL[1]);
+        ctx.moveTo(W, 0); ctx.lineTo(pTR[0], pTR[1]);
+        ctx.moveTo(W, H); ctx.lineTo(pBR[0], pBR[1]);
+        ctx.moveTo(0, H); ctx.lineTo(pBL[0], pBL[1]);
+        ctx.stroke();
+
+        // Horizon reference line
+        const hy = es.horizonY * H;
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(W, hy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Back wall quad outline
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pTL[0], pTL[1]); ctx.lineTo(pTR[0], pTR[1]);
+        ctx.lineTo(pBR[0], pBR[1]); ctx.lineTo(pBL[0], pBL[1]);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Surface labels
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.textAlign = 'center';
+        ctx.fillText('BACK WALL', (pTL[0] + pTR[0]) * 0.5, (pTL[1] + pBL[1]) * 0.5);
+        ctx.fillText('3D FLOOR (SHADOW CATCHER)', (pBL[0] + pBR[0]) * 0.5, (pBL[1] + H) * 0.5);
+
+        // Draggable Corner Handles
+        const handles = [['tl', pTL, 'TL'], ['tr', pTR, 'TR'], ['br', pBR, 'BR'], ['bl', pBL, 'BL']];
+        for (const [key, pt, lbl] of handles) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 10, 0, Math.PI * 2);
+          ctx.fillStyle = envCalibDragHandle === key ? '#f97316' : '#0284c7';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 9px ui-monospace, monospace';
+          ctx.fillText(lbl, pt[0], pt[1] + 3);
+        }
+      } else {
+        // Horizon & Floor Split lines for LED Volume / 360 Dome / 2.5D Relief
+        const hy = es.horizonY * H;
+        const fy = es.floorSplit * H;
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(W, hy); ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+        ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W, fy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`HORIZON (${Math.round(es.horizonY * 100)}%)`, 14, hy - 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(`3D FLOOR SPLIT (${Math.round(es.floorSplit * 100)}%)`, 14, fy - 6);
+      }
+
+      // Draw Extracted Directional Light-Probe Markers over the captured environment
+      const lp = envStageStudio.lastProbe;
+      if (lp && lp.valid) {
+        const drawMarker = (uv, color, tag) => {
+          const mx = clamp(uv[0], 0.04, 0.96) * W;
+          const my = clamp(uv[1], 0.06, 0.94) * H;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(mx, my, 14, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.55)';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(mx, my, 5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText(tag, mx, my - 18);
+          ctx.restore();
+        };
+        drawMarker(lp.keyUV, lp.keyColor, 'KEY LIGHT');
+        drawMarker(lp.rimUV, lp.rimColor, 'RIM');
+        drawMarker(lp.accUV, lp.accentColor, 'ACCENT');
+      }
+    }
+
+    function renderLightProbeUI() {
+      const es = ensureEnvStageState();
+      const lp = envStageStudio.lastProbe;
+
+      document.querySelectorAll('.env-light-mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lightMatch === es.lightMatchMode);
+      });
+      const strEl = document.getElementById('env-light-strength');
+      const strVal = document.getElementById('env-light-strength-val');
+      if (strEl) strEl.value = es.lightMatchStrength ?? 0.92;
+      if (strVal) strVal.textContent = `${Math.round((es.lightMatchStrength ?? 0.92) * 100)}%`;
+
+      const swBox = document.getElementById('env-probe-swatches');
+      const readout = document.getElementById('env-probe-readout');
+      if (swBox && lp.valid) {
+        swBox.innerHTML = `
+          <div class="flex items-center gap-1.5"><span class="env-swatch" style="background:${lp.keyColor}"></span><span>Key ${lp.keyIntensity.toFixed(1)}×</span></div>
+          <div class="flex items-center gap-1.5"><span class="env-swatch" style="background:${lp.rimColor}"></span><span>Rim ${lp.rimIntensity.toFixed(1)}×</span></div>
+          <div class="flex items-center gap-1.5"><span class="env-swatch" style="background:${lp.fillColor}"></span><span>Bounce ${lp.fillIntensity.toFixed(1)}×</span></div>
+          <div class="flex items-center gap-1.5"><span class="env-swatch" style="background:${lp.accentColor}"></span><span>Accent ${lp.accentIntensity.toFixed(1)}×</span></div>
+        `;
+      }
+      if (readout) {
+        readout.textContent = lp.valid
+          ? `${lp.sourceLabel} · Az ${Math.round(lp.keyAzimuth)}° El ${Math.round(lp.keyElevation)}° · Shadow ${Math.round(lp.shadowStrength * 100)}%`
+          : 'Capture an environment or switch to Real-Time Cam to extract live directional lighting';
+      }
+
+      // Draw 2D Light-Probe Hemisphere Map
+      const pc = document.getElementById('env-light-probe-canvas');
+      if (!pc) return;
+      const pctx = pc.getContext('2d');
+      const pw = pc.width, ph = pc.height;
+      pctx.clearRect(0, 0, pw, ph);
+      if (envStageStudio.probeCanvas) {
+        pctx.drawImage(envStageStudio.probeCanvas, 0, 0, pw, ph);
+        pctx.fillStyle = 'rgba(0,0,0,0.22)';
+        pctx.fillRect(0, 0, pw, ph);
+      } else {
+        pctx.fillStyle = '#0f172a';
+        pctx.fillRect(0, 0, pw, ph);
+      }
+      // Subtle horizon grid
+      pctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      pctx.lineWidth = 1;
+      pctx.beginPath();
+      pctx.moveTo(0, ph * 0.5); pctx.lineTo(pw, ph * 0.5);
+      pctx.moveTo(pw * 0.5, 0); pctx.lineTo(pw * 0.5, ph);
+      pctx.stroke();
+
+      if (lp.valid) {
+        const dot = (uv, col, r) => {
+          pctx.beginPath();
+          pctx.arc(clamp(uv[0], 0.05, 0.95) * pw, clamp(uv[1], 0.08, 0.92) * ph, r, 0, Math.PI * 2);
+          pctx.fillStyle = col;
+          pctx.fill();
+          pctx.lineWidth = 1.8;
+          pctx.strokeStyle = '#ffffff';
+          pctx.stroke();
+        };
+        dot(lp.keyUV, lp.keyColor, 6.5);
+        dot(lp.rimUV, lp.rimColor, 4.8);
+        dot(lp.accUV, lp.accentColor, 4.5);
+      }
+    }
+
+    function renderEnvCapturesLibrary() {
+      const box = document.getElementById('env-captures-list');
+      if (!box) return;
+      const es = ensureEnvStageState();
+      const cap = envStageStudio.getActiveCapture();
+
+      // Update multi-wall slot indicators
+      document.querySelectorAll('[data-env-slot]').forEach(btn => {
+        const s = btn.dataset.envSlot;
+        btn.classList.toggle('active', s === (es.activeSlot || 'main'));
+        btn.classList.toggle('has-tex', !!(cap && cap.canvases[s]));
+      });
+
+      box.innerHTML = '';
+      if (!envStageStudio.captures.length) {
+        box.innerHTML = `<div class="col-span-4 text-[10px] text-[var(--muted-foreground)] py-1.5 text-center">No captured environments yet — capture live cam, upload a photo/360°, or click a Studio above.</div>`;
+        return;
+      }
+
+      envStageStudio.captures.forEach((c) => {
+        const isAct = c.id === es.activeCaptureId;
+        const card = document.createElement('div');
+        card.className = `env-capture-card relative group ${isAct ? 'active' : ''}`;
+        card.innerHTML = `
+          <img src="${c.thumbUrl}" alt="${escapeHtml(c.name)}" class="env-cap-thumb" />
+          <div class="px-1.5 py-1 flex items-center justify-between gap-1 bg-[var(--card)]">
+            <span class="text-[10px] font-medium truncate text-[var(--foreground)]">${escapeHtml(c.name)}</span>
+            <button type="button" data-del-cap="1" class="text-[10px] text-[var(--muted-foreground)] hover:text-[var(--error)] shrink-0" title="Remove capture">×</button>
+          </div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-del-cap]')) return;
+          es.activeCaptureId = c.id;
+          es.enabled = true;
+          envStageStudio.meshCacheKey = '';
+          if (es.lightMatchMode === 'captured') envStageStudio.analyzeCapturedEnvironment(true);
+          syncEnvStageBadge();
+          renderEnvCapturesLibrary();
+          renderEnvStageControls();
+          drawEnvCalibrationCanvas();
+          if (activeInspectorTab === 'lighting') renderInspector();
+          showToast(`Switched 3D Stage to: ${c.name}`);
+        });
+        card.querySelector('[data-del-cap]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          envStageStudio.captures = envStageStudio.captures.filter(x => x.id !== c.id);
+          if (es.activeCaptureId === c.id) {
+            es.activeCaptureId = envStageStudio.captures[0] ? envStageStudio.captures[0].id : null;
+            if (!es.activeCaptureId) es.enabled = false;
+          }
+          envStageStudio.meshCacheKey = '';
+          syncEnvStageBadge();
+          renderEnvCapturesLibrary();
+          renderEnvStageControls();
+          drawEnvCalibrationCanvas();
+        });
+        box.appendChild(card);
+      });
+    }
+
+    function renderEnvStageControls() {
+      const box = document.getElementById('envstage-controls');
+      if (!box) return;
+      box.innerHTML = '';
+      const es = ensureEnvStageState();
+      const cap = envStageStudio.getActiveCapture();
+
+      const triggerMesh = () => {
+        envStageStudio.meshCacheKey = '';
+        syncEnvStageBadge();
+        drawEnvCalibrationCanvas();
+      };
+      const triggerGrade = () => {
+        drawEnvCalibrationCanvas();
+        if (es.lightMatchMode === 'captured') envStageStudio.analyzeCapturedEnvironment(false);
+      };
+
+      // 1. 3D Stage Architecture Card
+      const archCard = sectionCard('1. 3D Stage Architecture & Integration');
+      const archBtns = document.createElement('div');
+      archBtns.className = 'grid grid-cols-2 gap-1.5';
+      const modes = [
+        ['room_box', '3D Room Box'],
+        ['led_volume', 'Curved LED Volume'],
+        ['dome_360', '360° Panoramic Dome'],
+        ['depth_relief', '2.5D Depth Relief']
+      ];
+      for (const [mId, lbl] of modes) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `env-mode-btn text-center ${es.architecture === mId ? 'active' : ''}`;
+        b.textContent = lbl;
+        b.addEventListener('click', () => {
+          es.architecture = mId;
+          if (cap) es.enabled = true;
+          triggerMesh();
+          renderEnvStageControls();
+          showToast(`3D Stage Architecture: ${lbl}`);
+        });
+        archBtns.appendChild(b);
+      }
+      archCard.appendChild(archBtns);
+      archCard.appendChild(toggleRow('Enable Captured 3D Stage', !!es.enabled, v => {
+        es.enabled = v;
+        if (v && !cap) envStageStudio.loadDemoCapture('loft');
+        syncEnvStageBadge();
+        if (activeInspectorTab === 'lighting') renderInspector();
+      }));
+      archCard.appendChild(toggleRow('Live IBL Reflections on 3D Objects', !!es.iblReflections, v => { es.iblReflections = v; }));
+      archCard.appendChild(sliderRow('IBL Reflection Strength', es.iblStrength ?? 0.78, 0, 1.0, 0.02, v => { es.iblStrength = v; }));
+      archCard.appendChild(sliderRow('3D Floor Shadow Catcher', es.shadowCatcher ?? 0.85, 0, 1.0, 0.02, v => { es.shadowCatcher = v; }));
+      archCard.appendChild(toggleRow('Use Captured Floor (Hide Grid)', es.hideDefaultFloor !== false, v => { es.hideDefaultFloor = v; }));
+      archCard.appendChild(toggleRow('Show 3D Alignment Grid', !!es.showCalibGrid, v => { es.showCalibGrid = v; }));
+      box.appendChild(archCard);
+
+      // 2. 3D Geometry & Perspective Projection Calibration
+      const geoCard = sectionCard('2. 3D Geometry & Projection (Post-Capture)');
+      geoCard.appendChild(sliderRow('Stage Width', es.width ?? 11.4, 5, 24, 0.2, v => { es.width = v; triggerMesh(); }));
+      geoCard.appendChild(sliderRow('Stage Height', es.height ?? 6.4, 3, 14, 0.2, v => { es.height = v; triggerMesh(); }));
+      geoCard.appendChild(sliderRow('Stage Depth', es.depth ?? 11.0, 4, 24, 0.2, v => { es.depth = v; triggerMesh(); }));
+      geoCard.appendChild(sliderRow('Horizon Line Y', es.horizonY ?? 0.50, 0.18, 0.82, 0.01, v => { es.horizonY = v; triggerMesh(); }));
+      geoCard.appendChild(sliderRow('Floor Split Height', es.floorSplit ?? 0.72, 0.45, 0.92, 0.01, v => {
+        es.floorSplit = v;
+        if (es.architecture === 'room_box') { es.corners.bl[1] = v; es.corners.br[1] = v; }
+        triggerMesh();
+      }));
+      if (es.architecture === 'led_volume') {
+        geoCard.appendChild(sliderRow('LED Wall Arc Angle', es.curveArc ?? 168, 85, 250, 2, v => { es.curveArc = v; triggerMesh(); }, '°'));
+        geoCard.appendChild(sliderRow('LED Wall Radius', es.curveRadius ?? 7.4, 4.0, 15.0, 0.2, v => { es.curveRadius = v; triggerMesh(); }));
+      } else if (es.architecture === 'dome_360') {
+        geoCard.appendChild(sliderRow('360° Dome Radius', es.domeRadius ?? 15.0, 8, 28, 0.5, v => { es.domeRadius = v; triggerMesh(); }));
+      } else if (es.architecture === 'depth_relief') {
+        geoCard.appendChild(sliderRow('2.5D Relief Depth', es.reliefDepth ?? 2.8, 0.0, 6.5, 0.1, v => { es.reliefDepth = v; triggerMesh(); }));
+        geoCard.appendChild(sliderRow('Relief Smoothness', es.reliefSmooth ?? 0.35, 0.0, 1.0, 0.05, v => { es.reliefSmooth = v; triggerMesh(); }));
+      }
+      geoCard.appendChild(sliderRow('Stage Rotation Yaw', es.yaw || 0, -180, 180, 1, v => {
+        es.yaw = v;
+        if (es.lightMatchMode === 'captured') envStageStudio.analyzeCapturedEnvironment(false);
+      }, '°'));
+      geoCard.appendChild(sliderRow('Vertical Offset Y', es.yOffset || 0, -2.5, 2.5, 0.05, v => { es.yOffset = v; }));
+      geoCard.appendChild(sliderRow('Stage Master Scale', es.scale ?? 1.0, 0.5, 2.2, 0.02, v => { es.scale = v; }, '×'));
+      box.appendChild(geoCard);
+
+      // 3. Pixel-Perfect Optical Calibration
+      const optCard = sectionCard('3. Pixel-Perfect Optical Calibration');
+      optCard.appendChild(toggleRow('Mirror Flip Horizontal', !!es.flipX, v => { es.flipX = v; drawEnvCalibrationCanvas(); }));
+      optCard.appendChild(sliderRow('Straighten Tilt', es.tiltDeg || 0, -15, 15, 0.2, v => { es.tiltDeg = v; drawEnvCalibrationCanvas(); }, '°'));
+      optCard.appendChild(sliderRow('Lens Undistort (k1)', es.undistort || 0, -0.35, 0.35, 0.01, v => { es.undistort = v; }));
+      optCard.appendChild(sliderRow('Keystone Horizontal', es.keystoneX || 0, -0.45, 0.45, 0.01, v => { es.keystoneX = v; }));
+      optCard.appendChild(sliderRow('Keystone Vertical', es.keystoneY || 0, -0.45, 0.45, 0.01, v => { es.keystoneY = v; }));
+      optCard.appendChild(sliderRow('Pixel Crop Zoom', es.cropZoom ?? 1.0, 0.85, 1.65, 0.01, v => { es.cropZoom = v; drawEnvCalibrationCanvas(); }, '×'));
+      optCard.appendChild(sliderRow('Pan Offset X', es.offsetX || 0, -0.25, 0.25, 0.005, v => { es.offsetX = v; drawEnvCalibrationCanvas(); }));
+      optCard.appendChild(sliderRow('Pan Offset Y', es.offsetY || 0, -0.25, 0.25, 0.005, v => { es.offsetY = v; drawEnvCalibrationCanvas(); }));
+      box.appendChild(optCard);
+
+      // 4. Non-Destructive Post-Capture Color & Sharpness Grading
+      const grCard = sectionCard('4. Post-Capture Color, Clarity & DoF');
+      grCard.appendChild(sliderRow('Pixel Sharpness / Clarity', es.sharpness ?? 0.28, 0, 1.2, 0.02, v => { es.sharpness = v; }));
+      grCard.appendChild(sliderRow('Lens Vignette Removal', es.vignetteRemove || 0, 0, 1.0, 0.02, v => { es.vignetteRemove = v; }));
+      grCard.appendChild(sliderRow('Backdrop Defocus Blur', es.blur || 0, 0, 1.0, 0.02, v => { es.blur = v; }));
+      grCard.appendChild(sliderRow('Exposure', es.exposure ?? 1.05, 0.35, 2.2, 0.02, v => { es.exposure = v; triggerGrade(); }));
+      grCard.appendChild(sliderRow('Contrast', es.contrast ?? 1.04, 0.5, 1.8, 0.02, v => { es.contrast = v; triggerGrade(); }));
+      grCard.appendChild(sliderRow('Saturation', es.saturation ?? 1.04, 0.0, 2.0, 0.02, v => { es.saturation = v; triggerGrade(); }));
+      grCard.appendChild(sliderRow('Color Temperature', es.temp || 0, -0.6, 0.6, 0.02, v => { es.temp = v; triggerGrade(); }));
+      grCard.appendChild(sliderRow('Green / Magenta Tint', es.tint || 0, -0.6, 0.6, 0.02, v => { es.tint = v; triggerGrade(); }));
+      grCard.appendChild(sliderRow('Lift Shadows', es.shadows || 0, -0.6, 0.6, 0.02, v => { es.shadows = v; }));
+      grCard.appendChild(sliderRow('Highlights Recovery', es.highlights || 0, -0.6, 0.6, 0.02, v => { es.highlights = v; }));
+      box.appendChild(grCard);
+
+      // 5. Quick 3D Set Extensions
+      const extCard = sectionCard('5. 3D Stage Set Extensions');
+      const extGrid = document.createElement('div');
+      extGrid.className = 'grid grid-cols-2 gap-1.5';
+      extGrid.innerHTML = `
+        <button type="button" data-ext="podium" class="mini-action-btn text-center">+ Reflective Podium</button>
+        <button type="button" data-ext="desk" class="mini-action-btn text-center">+ Broadcast Desk</button>
+        <button type="button" data-ext="blend_subj" class="mini-action-btn text-center border-sky-400/70">Auto-Blend Subject</button>
+        <button type="button" data-ext="key_lights" class="mini-action-btn text-center">+ Key Matched Lights</button>
+      `;
+      extGrid.querySelector('[data-ext="podium"]').addEventListener('click', () => {
+        snapshotProject();
+        const fy = project.lighting.floorY ?? -1.05;
+        const obj = createDefaultObject('cylinder', {
+          name: 'Stage Podium', pos: [0, Number((fy + 0.16).toFixed(2)), 0.1], scale: [1.75, 0.32, 1.75],
+          material: { color: '#1e293b', metallic: 0.72, roughness: 0.18, clearcoat: 0.85, clearcoatRough: 0.08, emissive: '#000000', emissiveStrength: 0, opacity: 1 }
+        });
+        project.objects.push(obj); selectedObjId = obj.id; syncAllUI();
+        showToast('Added Reflective Stage Podium inside captured 3D environment');
+      });
+      extGrid.querySelector('[data-ext="desk"]').addEventListener('click', () => {
+        snapshotProject();
+        const fy = project.lighting.floorY ?? -1.05;
+        const obj = createDefaultObject('box', {
+          name: 'Virtual Studio Desk', pos: [0, Number((fy + 0.44).toFixed(2)), 0.9], scale: [2.6, 0.82, 0.78],
+          material: { color: '#27303f', metallic: 0.45, roughness: 0.25, clearcoat: 0.65, clearcoatRough: 0.12, emissive: '#38bdf8', emissiveStrength: 0.12, opacity: 1 }
+        });
+        project.objects.push(obj); selectedObjId = obj.id; syncAllUI();
+        showToast('Added Virtual Studio Desk inside captured 3D environment');
+      });
+      extGrid.querySelector('[data-ext="blend_subj"]').addEventListener('click', () => autoBlendSubjectToScene());
+      extGrid.querySelector('[data-ext="key_lights"]').addEventListener('click', () => {
+        envStageStudio.bakeMatchedLightsToRig();
+        addLightingKeyframe(currentTime);
+      });
+      extCard.appendChild(extGrid);
+      box.appendChild(extCard);
+    }
+
+    function openEnvStageBuilder() {
+      ensureEnvStageState();
+      syncEnvStageBadge();
+      renderEnvCapturesLibrary();
+      renderEnvStageControls();
+      renderLightProbeUI();
+      drawEnvCalibrationCanvas();
+      document.getElementById('envstage-modal').classList.remove('hidden');
+    }
+
+    function closeEnvStageBuilder() {
+      document.getElementById('envstage-modal').classList.add('hidden');
+    }
+
     function renderInspector() {
       document.querySelectorAll('.insp-tab').forEach(btn => {
         const active = btn.dataset.tab === activeInspectorTab;
@@ -12623,7 +14723,43 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
       if (activeInspectorTab === 'lighting') {
         ensureGlobalTimelineTracks();
+        const es = ensureEnvStageState();
+        const cap = envStageStudio.getActiveCapture();
         const lg = project.lighting;
+
+        const envCard = sectionCard('Captured 3D Environment & Source Lighting');
+        const envTop = document.createElement('div');
+        envTop.className = 'flex items-center justify-between gap-1.5';
+        envTop.innerHTML = `
+          <span class="text-[11px] truncate ${cap && es.enabled ? 'text-sky-400 font-semibold' : 'text-[var(--muted-foreground)]'}">${cap ? escapeHtml(cap.name) + ' (' + cap.w + '×' + cap.h + ')' : 'No captured 3D stage'}</span>
+          <button type="button" data-es="open" class="px-2 py-1 rounded bg-sky-500/20 border border-sky-400 hover:bg-sky-500 hover:text-slate-950 text-[11px] font-semibold shrink-0 transition-colors">Edit 3D Stage</button>
+        `;
+        envTop.querySelector('[data-es="open"]').addEventListener('click', openEnvStageBuilder);
+        envCard.appendChild(envTop);
+        envCard.appendChild(toggleRow('Captured 3D Stage Active', !!es.enabled, v => {
+          es.enabled = v;
+          if (v && !cap) envStageStudio.loadDemoCapture('loft');
+          syncEnvStageBadge();
+          renderInspector();
+        }));
+        envCard.appendChild(selectRow('Source Light Matching', es.lightMatchMode || 'off', [
+          ['off', 'Off (Manual Studio Rig)'],
+          ['captured', 'Match Captured Environment'],
+          ['realtime', 'Match Real-Time Live Camera']
+        ], v => {
+          es.lightMatchMode = v;
+          if (v === 'captured') {
+            if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+            else envStageStudio.analyzeCapturedEnvironment(true);
+          } else if (v === 'realtime') {
+            envStageStudio.lastRealtimeProbeMs = 0;
+          }
+          renderLightProbeUI();
+          showToast(`Source Light Matching: ${v === 'realtime' ? 'Real-Time Live Feed' : (v === 'captured' ? 'Captured Environment' : 'Off')}`);
+        }));
+        envCard.appendChild(sliderRow('Light Match Strength', es.lightMatchStrength ?? 0.92, 0, 1, 0.02, v => { es.lightMatchStrength = v; renderLightProbeUI(); }));
+        envCard.appendChild(sliderRow('Captured Floor Shadow', es.shadowCatcher ?? 0.85, 0, 1, 0.02, v => { es.shadowCatcher = v; }));
+        body.appendChild(envCard);
 
         const lKfCard = sectionCard(`Stage & Lighting Timeline (${project.lightingKeyframes.length} keys)`);
         const lKfRow = document.createElement('div');
@@ -13030,6 +15166,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       updateUndoButtons();
       updateAudioUI();
       syncLiveCamDock();
+      syncEnvStageBadge();
       resizeViewportBox();
     }
 
@@ -13781,6 +15918,181 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       });
     });
 
+    // 3D Environment Stage Builder & Source Lighting Matcher Wiring
+    document.getElementById('btn-open-envstage').addEventListener('click', openEnvStageBuilder);
+    document.getElementById('btn-close-envstage').addEventListener('click', closeEnvStageBuilder);
+    document.getElementById('envstage-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'envstage-modal') closeEnvStageBuilder();
+    });
+    document.getElementById('env-pin-templates').addEventListener('change', (e) => {
+      envStageStudio.keepAcrossTemplates = e.target.checked;
+      showToast(e.target.checked ? 'Captured 3D Stage will stay pinned across templates' : 'Template switch will clear captured 3D stage');
+    });
+    document.getElementById('btn-env-capture-cam').addEventListener('click', () => envStageStudio.captureFromLiveCamera(false));
+    document.getElementById('btn-env-capture-timer').addEventListener('click', () => envStageStudio.captureFromLiveCamera(true));
+    document.getElementById('btn-env-upload').addEventListener('click', () => document.getElementById('input-env-upload').click());
+    document.getElementById('input-env-upload').addEventListener('change', (e) => {
+      if (e.target.files[0]) envStageStudio.uploadEnvironmentFile(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.querySelectorAll('.env-demo-btn').forEach(btn => {
+      btn.addEventListener('click', () => envStageStudio.loadDemoCapture(btn.dataset.envDemo));
+    });
+    document.querySelectorAll('[data-env-slot]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const es = ensureEnvStageState();
+        es.activeSlot = btn.dataset.envSlot;
+        renderEnvCapturesLibrary();
+        drawEnvCalibrationCanvas();
+        showToast(`Active capture slot: ${btn.textContent}`);
+      });
+    });
+    document.getElementById('btn-env-clear-slot').addEventListener('click', () => {
+      const es = ensureEnvStageState();
+      const cap = envStageStudio.getActiveCapture();
+      const slot = es.activeSlot || 'main';
+      if (!cap || slot === 'main') {
+        showToast('Select a side wall / floor / ceiling slot to reset');
+        return;
+      }
+      cap.canvases[slot] = null;
+      cap.textures[slot] = null;
+      envStageStudio.meshCacheKey = '';
+      renderEnvCapturesLibrary();
+      drawEnvCalibrationCanvas();
+      showToast(`Reset ${slot} wall to inherit main capture`);
+    });
+    document.getElementById('btn-env-dup-capture').addEventListener('click', () => {
+      const cap = envStageStudio.getActiveCapture();
+      if (!cap || !cap.canvases.main) {
+        showToast('Capture an environment first');
+        return;
+      }
+      envStageStudio.createOrUpdateCaptureFromCanvas(cap.canvases.main, `${cap.name} Copy`, 'main', true);
+      showToast(`Duplicated capture: ${cap.name}`);
+    });
+    document.querySelectorAll('.env-light-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const es = ensureEnvStageState();
+        const mode = btn.dataset.lightMatch;
+        es.lightMatchMode = mode;
+        if (mode === 'captured') {
+          if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+          else envStageStudio.analyzeCapturedEnvironment(true);
+        } else if (mode === 'realtime') {
+          envStageStudio.lastRealtimeProbeMs = 0;
+          envStageStudio.tickRealtimeLightMatcher(performance.now() + 200, currentTime);
+        }
+        renderLightProbeUI();
+        drawEnvCalibrationCanvas();
+        if (activeInspectorTab === 'lighting') renderInspector();
+        const names = { off: 'Off (Manual Studio Rig)', captured: 'Matched to Captured Environment', realtime: 'Matched to Real-Time Live Camera Feed' };
+        showToast(`Source Lighting: ${names[mode] || mode}`);
+      });
+    });
+    document.getElementById('env-light-strength').addEventListener('input', (e) => {
+      const es = ensureEnvStageState();
+      es.lightMatchStrength = parseFloat(e.target.value);
+      const valEl = document.getElementById('env-light-strength-val');
+      if (valEl) valEl.textContent = `${Math.round(es.lightMatchStrength * 100)}%`;
+    });
+    document.getElementById('btn-env-reanalyze').addEventListener('click', () => {
+      const es = ensureEnvStageState();
+      if (es.lightMatchMode === 'realtime') {
+        envStageStudio.lastRealtimeProbeMs = 0;
+        envStageStudio.tickRealtimeLightMatcher(performance.now() + 200, currentTime);
+        showToast('Re-analyzed real-time live source lighting!');
+      } else {
+        if (!envStageStudio.getActiveCapture()) { showToast('Capture an environment first'); return; }
+        es.lightMatchMode = 'captured';
+        envStageStudio.analyzeCapturedEnvironment(true);
+        drawEnvCalibrationCanvas();
+        showToast('Re-analyzed captured environment lighting!');
+      }
+    });
+    document.getElementById('btn-env-bake-lights').addEventListener('click', () => envStageStudio.bakeMatchedLightsToRig());
+    document.getElementById('btn-env-reset').addEventListener('click', () => {
+      const es = ensureEnvStageState();
+      const keepCap = es.activeCaptureId;
+      const keepEnabled = es.enabled;
+      const keepMatch = es.lightMatchMode;
+      project.envStage = createDefaultEnvStage();
+      project.envStage.activeCaptureId = keepCap;
+      project.envStage.enabled = keepEnabled;
+      project.envStage.lightMatchMode = keepMatch;
+      envStageStudio.meshCacheKey = '';
+      if (keepMatch === 'captured') envStageStudio.analyzeCapturedEnvironment(true);
+      renderEnvStageControls();
+      renderLightProbeUI();
+      drawEnvCalibrationCanvas();
+      syncEnvStageBadge();
+      showToast('Reset 3D stage calibration & post-capture grading');
+    });
+    document.getElementById('btn-env-apply').addEventListener('click', () => {
+      const es = ensureEnvStageState();
+      if (!envStageStudio.getActiveCapture()) {
+        envStageStudio.loadDemoCapture('loft');
+      } else {
+        es.enabled = true;
+      }
+      closeEnvStageBuilder();
+      syncAllUI();
+      showToast('Captured 3D Stage active — orbit camera to inspect true 3D depth & matched lighting!');
+    });
+
+    // Interactive Pixel-Perfect Corner & Horizon Drag Calibration on #env-calib-canvas
+    const envCalibCanvas = document.getElementById('env-calib-canvas');
+    if (envCalibCanvas) {
+      envCalibCanvas.addEventListener('pointerdown', (e) => {
+        const es = ensureEnvStageState();
+        const cap = envStageStudio.getActiveCapture();
+        if (!cap) return;
+        const rect = envCalibCanvas.getBoundingClientRect();
+        const u = clamp((e.clientX - rect.left) / rect.width, 0.02, 0.98);
+        const v = clamp((e.clientY - rect.top) / rect.height, 0.02, 0.98);
+
+        if (es.architecture === 'room_box' && (es.activeSlot || 'main') === 'main') {
+          let best = null, bestD = 0.065;
+          for (const key of ['tl', 'tr', 'br', 'bl']) {
+            const pt = es.corners[key];
+            const d = Math.hypot(pt[0] - u, pt[1] - v);
+            if (d < bestD) { bestD = d; best = key; }
+          }
+          if (!best && Math.abs(v - es.horizonY) < 0.045) best = 'horizon';
+          if (!best) return;
+          envCalibDragHandle = best;
+        } else {
+          envCalibDragHandle = Math.abs(v - es.floorSplit) < Math.abs(v - es.horizonY) ? 'floorSplit' : 'horizon';
+        }
+
+        const onMove = (me) => {
+          const mu = clamp((me.clientX - rect.left) / rect.width, 0.03, 0.97);
+          const mv = clamp((me.clientY - rect.top) / rect.height, 0.03, 0.97);
+          if (envCalibDragHandle === 'horizon') {
+            es.horizonY = clamp(mv, 0.15, 0.85);
+          } else if (envCalibDragHandle === 'floorSplit') {
+            es.floorSplit = clamp(mv, 0.45, 0.94);
+          } else if (es.corners[envCalibDragHandle]) {
+            es.corners[envCalibDragHandle] = [Number(mu.toFixed(3)), Number(mv.toFixed(3))];
+            // Keep floor split synced with average of bottom corners
+            es.floorSplit = Number(((es.corners.bl[1] + es.corners.br[1]) * 0.5).toFixed(3));
+          }
+          envStageStudio.meshCacheKey = '';
+          drawEnvCalibrationCanvas();
+        };
+        const onUp = () => {
+          envCalibDragHandle = null;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          drawEnvCalibrationCanvas();
+          renderEnvStageControls();
+        };
+        onMove(e);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    }
+
     // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
@@ -13788,6 +16100,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         closeTemplateGallery();
         closePresetVault();
         closeGreenScreenStudio();
+        closeEnvStageBuilder();
         closeTakeReadyModal();
         closeRenderModal();
         return;
@@ -13803,6 +16116,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       else if (k === 't' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openTemplateGallery(); }
       else if (k === 'p' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openPresetVault(); }
       else if (k === 'v' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openGreenScreenStudio(); }
+      else if (k === 'm' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openEnvStageBuilder(); }
       else if (k === 'l' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleStageLiveCam(); }
       else if (k === 'a' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleAutoKey(); }
       else if (k === 'q' && !e.ctrlKey && !e.metaKey) { setGizmoMode('orbit'); }
@@ -13868,6 +16182,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           updatePlayheadVisual();
           if (activeInspectorTab === 'camera') drawCameraRadar();
         }
+        envStageStudio.tickRealtimeLightMatcher(now, currentTime);
         renderFrame(currentTime, false);
         mediaStudio.renderPreviewModal(currentTime);
         mediaStudio.updateLiveRecTimer();
