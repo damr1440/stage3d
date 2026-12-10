@@ -2447,32 +2447,46 @@ body.clean-feed-mode #set-obj-quick-bar {
           <button id="btn-gemini-hero-place" type="button" class="w-full py-2.5 px-3 rounded-lg gemini-hero-btn text-xs">✨ Put Me In 3D Video Set (Gemini Auto-Key + Blend + Live Lighting)</button>
         </div>
 
-        <!-- 2. Google Gemini API Key & Model Setup -->
+        <!-- 2. Free Google Gemini API Key (30s Setup) & Shared Proxy Option -->
         <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Google Gemini API Connection (Stored Locally in Your Browser)</span>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 hover:underline font-medium">Get Free Gemini API Key ↗</a>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Free Google Gemini Setup (No Credit Card · Stored Locally)</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400 text-[11px] text-sky-400 hover:bg-sky-500 hover:text-slate-950 font-semibold transition-colors">1. Get Free Gemini Key ↗</a>
+          </div>
+          <div class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">
+            <strong>30-Second Free Setup:</strong> Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-sky-400 underline">Google AI Studio</a> → click <strong>Create API key</strong> (free tier includes <code class="font-mono">gemini-2.5-flash</code>) → click <strong>Paste Key</strong> below. <em>No key yet? Built-in Local Vision AI already works free right now!</em>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <input id="gemini-api-key" type="password" placeholder="Paste Google Gemini API key (AIza…)" autocomplete="off" class="flex-1 min-w-[200px] bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+            <input id="gemini-api-key" type="password" placeholder="Paste your free Google Gemini API key (AIza…)" autocomplete="off" class="flex-1 min-w-[180px] bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+            <button id="btn-gemini-paste" type="button" class="px-2 py-1.5 rounded-md border border-sky-400/70 bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 text-[11px] font-semibold" title="Paste API key from clipboard, save locally & test connection">📋 Paste Key</button>
             <button id="btn-gemini-toggle-vis" type="button" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[11px] font-medium">Show</button>
             <select id="gemini-model-select" class="bg-[var(--content)] border border-[var(--border)] rounded-md px-2 py-1.5 text-xs text-[var(--foreground)]">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Fast Vision)</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Free Tier · Fast)</option>
               <option value="gemini-2.5-pro">gemini-2.5-pro (Deep 3D Architect)</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (Free Tier)</option>
             </select>
           </div>
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5">
               <button id="btn-gemini-save" type="button" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Save &amp; Connect</button>
               <button id="btn-gemini-test" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-xs font-semibold">Test Connection</button>
-              <button id="btn-gemini-clear" type="button" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)] text-xs font-medium">Clear</button>
+              <button id="btn-gemini-clear" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)] text-xs font-medium">Clear</button>
             </div>
             <label class="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] cursor-pointer" title="Periodically re-analyze your webcam frame with Gemini Vision every 7s to keep background removal & lighting locked">
               <input id="gemini-live-assist" type="checkbox" class="accent-[var(--primary)]" />
               <span>Continuous Live Assist (7s)</span>
             </label>
           </div>
+          <details class="pt-1 border-t border-[var(--border)] text-[11px]">
+            <summary class="cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">Host Shared Free Gemini Access for All Visitors (Optional Cloudflare Proxy)</summary>
+            <div class="pt-2 space-y-1.5">
+              <p class="text-[10.5px] text-[var(--muted-foreground)]">Never commit an API key directly into public GitHub HTML (Google auto-revokes leaked keys). To give all visitors zero-key free Gemini access, deploy <a href="https://github.com/damr1440/stage3d/blob/main/gemini-proxy-worker.js" target="_blank" rel="noopener" class="text-sky-400 underline font-mono">gemini-proxy-worker.js</a> on Cloudflare Workers (free 100k req/day), store <code class="font-mono">GEMINI_API_KEY</code> as a Worker Secret, and paste your Worker URL below:</p>
+              <div class="flex items-center gap-1.5">
+                <input id="gemini-proxy-url" type="url" placeholder="https://stage3d-gemini.yourname.workers.dev" class="flex-1 bg-[var(--content)] border border-[var(--border)] rounded px-2 py-1 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+                <button id="btn-gemini-save-proxy" type="button" class="px-2.5 py-1 rounded border border-sky-400/70 bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 text-[11px] font-semibold shrink-0">Save Proxy</button>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- 3. Direct Gemini Multimodal Studio Workflows -->
@@ -13036,25 +13050,63 @@ body.clean-feed-mode #set-obj-quick-bar {
     //     Real-Time AI Background Removal, Seamless Camera-to-3D Placement,
     //     2-Frame 3D Room Architect, Vision Pixel-Match & Creative Set Director
     // =========================================================================
+    // Optional shared Cloudflare Worker proxy URL (see gemini-proxy-worker.js) so visitors need zero API key setup
+    const DEFAULT_GEMINI_PROXY_URL = '';
+
     const geminiStudio = {
       apiKey: '',
+      proxyUrl: DEFAULT_GEMINI_PROXY_URL,
       model: 'gemini-2.5-flash',
       busy: false,
       liveAssist: false,
       lastAssistMs: 0,
       lastLogLines: [],
 
+      importFromHash() {
+        try {
+          if (window.location.hash && /gemini_(key|proxy)=/i.test(window.location.hash)) {
+            const hp = new URLSearchParams(window.location.hash.slice(1));
+            const hKey = (hp.get('gemini_key') || '').trim();
+            const hProxy = (hp.get('gemini_proxy') || '').trim();
+            if (hKey && hKey.length >= 16) {
+              this.apiKey = hKey;
+              localStorage.setItem('stage3d_gemini_key', hKey);
+              this.log('Imported free Google Gemini API key from setup link (stored locally).');
+            }
+            if (hProxy && /^https?:\/\//i.test(hProxy)) {
+              this.proxyUrl = hProxy;
+              localStorage.setItem('stage3d_gemini_proxy_url', hProxy);
+              this.log(`Connected shared Gemini proxy (${hProxy}).`);
+            }
+            try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+            this.syncUI();
+          }
+        } catch (_) {}
+      },
+
       init() {
         try {
           this.apiKey = (localStorage.getItem('stage3d_gemini_key') || '').trim();
+          const savedProxy = (localStorage.getItem('stage3d_gemini_proxy_url') || '').trim();
+          this.proxyUrl = savedProxy || DEFAULT_GEMINI_PROXY_URL;
           const m = localStorage.getItem('stage3d_gemini_model');
           if (m) this.model = m;
         } catch (_) {}
+        this.importFromHash();
+        window.addEventListener('hashchange', () => this.importFromHash());
         this.syncUI();
       },
 
-      isConnected() {
+      hasPersonalKey() {
         return !!(this.apiKey && this.apiKey.length >= 16);
+      },
+
+      hasProxy() {
+        return !!(this.proxyUrl && /^https?:\/\/.+/i.test(this.proxyUrl));
+      },
+
+      isConnected() {
+        return this.hasPersonalKey() || this.hasProxy();
       },
 
       log(msg) {
@@ -13074,12 +13126,14 @@ body.clean-feed-mode #set-obj-quick-bar {
 
       syncUI() {
         const conn = this.isConnected();
+        const viaProxy = !this.hasPersonalKey() && this.hasProxy();
         const btn = document.getElementById('btn-open-gemini');
         const dot = document.getElementById('gemini-status-dot');
         const mDot = document.getElementById('gemini-modal-dot');
         const cBadge = document.getElementById('gemini-conn-badge');
         const dirBadge = document.getElementById('dir-ai-badge');
         const keyInp = document.getElementById('gemini-api-key');
+        const proxyInp = document.getElementById('gemini-proxy-url');
         const modSel = document.getElementById('gemini-model-select');
 
         if (btn) btn.classList.toggle('connected', conn);
@@ -13090,7 +13144,7 @@ body.clean-feed-mode #set-obj-quick-bar {
           cBadge.className = `gemini-pill ${conn ? 'connected' : ''}`;
           cBadge.textContent = this.busy
             ? 'GEMINI THINKING…'
-            : (conn ? `LIVE · ${this.model.toUpperCase()}` : 'LOCAL VISION · ADD KEY');
+            : (viaProxy ? `SHARED PROXY · ${this.model.toUpperCase()}` : (conn ? `LIVE · ${this.model.toUpperCase()}` : 'LOCAL VISION · FREE KEY'));
         }
         if (dirBadge) {
           dirBadge.className = `gemini-pill shrink-0 ${conn ? 'connected' : ''}`;
@@ -13098,6 +13152,9 @@ body.clean-feed-mode #set-obj-quick-bar {
         }
         if (keyInp && document.activeElement !== keyInp && keyInp.value !== this.apiKey) {
           keyInp.value = this.apiKey;
+        }
+        if (proxyInp && document.activeElement !== proxyInp && proxyInp.value !== this.proxyUrl) {
+          proxyInp.value = this.proxyUrl;
         }
         if (modSel && modSel.value !== this.model) {
           modSel.value = this.model;
@@ -13114,12 +13171,57 @@ body.clean-feed-mode #set-obj-quick-bar {
           localStorage.setItem('stage3d_gemini_model', this.model);
         } catch (_) {}
         this.syncUI();
-        if (this.isConnected()) {
+        if (this.hasPersonalKey()) {
           this.log(`Connected Google Gemini (${this.model}). Multimodal Vision & 3D Set Direction active.`);
           showToast(`Google Gemini connected (${this.model})!`);
+        } else if (this.hasProxy()) {
+          this.log(`Personal key cleared — using Shared Gemini Proxy (${this.proxyUrl}).`);
+          showToast('Switched to Shared Gemini Proxy');
         } else {
           this.log('Cleared Gemini API key — using built-in Local Vision AI.');
           showToast('Gemini API key cleared (Local Vision AI active)');
+        }
+      },
+
+      saveProxyUrl(url) {
+        const clean = (url || '').trim();
+        if (clean && !/^https?:\/\/.+/i.test(clean)) {
+          showToast('Enter a valid https:// Worker URL (or leave blank to clear)');
+          return;
+        }
+        this.proxyUrl = clean || DEFAULT_GEMINI_PROXY_URL;
+        try {
+          if (clean) localStorage.setItem('stage3d_gemini_proxy_url', clean);
+          else localStorage.removeItem('stage3d_gemini_proxy_url');
+        } catch (_) {}
+        this.syncUI();
+        if (clean) {
+          this.log(`Saved Shared Gemini Proxy URL: ${clean}`);
+          showToast('Shared Gemini Proxy saved! Click Test Connection to verify.');
+        } else {
+          this.log('Cleared Shared Gemini Proxy URL.');
+          showToast('Cleared Shared Gemini Proxy URL');
+        }
+      },
+
+      async pasteAndConnectFromClipboard() {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.readText) {
+            throw new Error('Clipboard read unavailable');
+          }
+          const txt = (await navigator.clipboard.readText() || '').trim();
+          if (!txt || txt.length < 16) {
+            showToast('Copy your free AIza… key from Google AI Studio first, then click Paste Key!');
+            return;
+          }
+          const inp = document.getElementById('gemini-api-key');
+          if (inp) inp.value = txt;
+          this.saveConfig(txt, document.getElementById('gemini-model-select')?.value || this.model);
+          await this.testConnection();
+        } catch (_) {
+          const inp = document.getElementById('gemini-api-key');
+          if (inp) { inp.focus(); }
+          showToast('Press Ctrl+V / Cmd+V in the API key box, then click Save & Connect!');
         }
       },
 
@@ -13160,21 +13262,25 @@ body.clean-feed-mode #set-obj-quick-bar {
         return null;
       },
 
-      // Official Google Gemini REST API (generativelanguage.googleapis.com/v1beta)
+      // Official Google Gemini REST API (direct user free key OR optional shared Cloudflare Worker proxy)
       async callGemini({ prompt, images = [], jsonMode = true, timeoutMs = 15000 }) {
         if (!this.isConnected()) return null;
         const parts = [{ text: prompt }];
         for (const b64 of images) {
           if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
         }
-        const body = {
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.25,
-            ...(jsonMode ? { responseMimeType: 'application/json' } : {})
-          }
+        const genCfg = {
+          temperature: 0.25,
+          ...(jsonMode ? { responseMimeType: 'application/json' } : {})
         };
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+        const useDirect = this.hasPersonalKey();
+        const url = useDirect
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent?key=${encodeURIComponent(this.apiKey)}`
+          : this.proxyUrl;
+        const body = useDirect
+          ? { contents: [{ parts }], generationConfig: genCfg }
+          : { model: this.model, contents: [{ parts }], generationConfig: genCfg };
+
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeoutMs);
         this.setBusy(true);
@@ -13203,13 +13309,23 @@ body.clean-feed-mode #set-obj-quick-bar {
 
       async testConnection() {
         const keyInp = document.getElementById('gemini-api-key');
+        const proxyInp = document.getElementById('gemini-proxy-url');
         const modSel = document.getElementById('gemini-model-select');
-        if (keyInp) this.saveConfig(keyInp.value, modSel ? modSel.value : this.model);
+        const enteredKey = (keyInp?.value || '').trim();
+        const enteredModel = modSel ? modSel.value : this.model;
+        if (enteredKey !== this.apiKey || enteredModel !== this.model) {
+          this.saveConfig(enteredKey, enteredModel);
+        }
+        const enteredProxy = (proxyInp?.value || '').trim();
+        if (enteredProxy && enteredProxy !== this.proxyUrl && /^https?:\/\/.+/i.test(enteredProxy)) {
+          this.saveProxyUrl(enteredProxy);
+        }
         if (!this.isConnected()) {
-          showToast('Paste a Google Gemini API key first (or use Local Vision AI without a key)');
+          showToast('Click "1. Get Free Gemini Key" (30s, free) or use built-in Local Vision AI!');
           return;
         }
-        this.log(`Testing live connection to ${this.model}…`);
+        const via = this.hasPersonalKey() ? this.model : `${this.model} via Shared Proxy`;
+        this.log(`Testing live connection to ${via}…`);
         try {
           const out = await this.callGemini({
             prompt: 'Reply with JSON: {"ok": true, "greeting": "Gemini 3D Studio online"}',
@@ -20219,6 +20335,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
     document.getElementById('gemini-modal').addEventListener('click', (e) => {
       if (e.target.id === 'gemini-modal') closeGeminiModal();
     });
+    document.getElementById('btn-gemini-paste').addEventListener('click', () => geminiStudio.pasteAndConnectFromClipboard());
     document.getElementById('btn-gemini-toggle-vis').addEventListener('click', () => {
       const inp = document.getElementById('gemini-api-key');
       const btn = document.getElementById('btn-gemini-toggle-vis');
@@ -20227,10 +20344,22 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       inp.type = isPwd ? 'text' : 'password';
       btn.textContent = isPwd ? 'Hide' : 'Show';
     });
-    document.getElementById('btn-gemini-save').addEventListener('click', () => {
+    const saveGeminiKeyFromInput = () => {
       const key = document.getElementById('gemini-api-key')?.value || '';
       const model = document.getElementById('gemini-model-select')?.value || 'gemini-2.5-flash';
       geminiStudio.saveConfig(key, model);
+    };
+    document.getElementById('btn-gemini-save').addEventListener('click', saveGeminiKeyFromInput);
+    document.getElementById('gemini-api-key').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); saveGeminiKeyFromInput(); }
+    });
+    const saveGeminiProxyFromInput = () => {
+      const url = document.getElementById('gemini-proxy-url')?.value || '';
+      geminiStudio.saveProxyUrl(url);
+    };
+    document.getElementById('btn-gemini-save-proxy').addEventListener('click', saveGeminiProxyFromInput);
+    document.getElementById('gemini-proxy-url').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); saveGeminiProxyFromInput(); }
     });
     document.getElementById('gemini-model-select').addEventListener('change', (e) => {
       geminiStudio.model = e.target.value;
@@ -20241,7 +20370,11 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
     document.getElementById('btn-gemini-test').addEventListener('click', () => geminiStudio.testConnection());
     document.getElementById('btn-gemini-clear').addEventListener('click', () => {
       const inp = document.getElementById('gemini-api-key');
+      const proxyInp = document.getElementById('gemini-proxy-url');
       if (inp) inp.value = '';
+      if (proxyInp) proxyInp.value = DEFAULT_GEMINI_PROXY_URL;
+      geminiStudio.proxyUrl = DEFAULT_GEMINI_PROXY_URL;
+      try { localStorage.removeItem('stage3d_gemini_proxy_url'); } catch (_) {}
       geminiStudio.saveConfig('', geminiStudio.model);
     });
     document.getElementById('gemini-live-assist').addEventListener('change', (e) => {
