@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-10",
+  "base_commit": "5560b769d0bd57b4e9040eabd3206d3c01b08ddb",
+  "command": "node --test --test-reporter=tap tests/*.test.mjs",
+  "npm_test_also_passed": true,
+  "exit_code": 0,
+  "counts": {
+    "tests": 355,
+    "suites": 0,
+    "pass": 355,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "node": "v24.22.3",
+  "native_blender": "4.3.2",
+  "native_blender_assertions": 26,
+  "provider_requests": 0,
+  "syntax_checks": [
+    "npm run check",
+    "complete inline script parsed with vm.Script"
+  ],
+  "test_files": [
+    "tests/blender-export.test.mjs",
+    "tests/blender-integration.test.mjs",
+    "tests/client-studio.test.mjs",
+    "tests/client-transport.test.mjs",
+    "tests/deployment.test.mjs",
+    "tests/end-to-end.test.mjs",
+    "tests/frame-ingestion.test.mjs",
+    "tests/refinement.test.mjs",
+    "tests/video-director.test.mjs",
+    "tests/video-import-wizard.test.mjs",
+    "tests/video-lighting.test.mjs",
+    "tests/video-recording.test.mjs",
+    "tests/video-tools.test.mjs",
+    "tests/worker.test.mjs"
+  ],
+  "unchanged_backend": [
+    {
+      "path": "gemini-proxy-worker.js",
+      "unchanged": true,
+      "sha256": "ff5c2b8748ea82c297608c1389fd7cd4a9415a1354ec7b43f241c7ad7ac9ed74"
+    },
+    {
+      "path": "gemini-transport.js",
+      "unchanged": true,
+      "sha256": "9c317ce84da70cff29e27266f72fa907019bd09190388fbc7d13cb1dcb2ccc83"
+    },
+    {
+      "path": "worker-entry.js",
+      "unchanged": true,
+      "sha256": "89051bedd48bf9c4eec8ed119e7fc9fd7677d85978d5c96294b597da9467cc38"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "unchanged": true,
+      "sha256": "dee1f3df95e25c851ba2e27445a752929b3e611c64017cd65285c77f792063e2"
+    }
+  ],
+  "credential_pattern_scan": {
+    "files": 20,
+    "findings": []
+  }
+}

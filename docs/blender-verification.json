@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-10",
+  "scope": "Validation executed in the isolated Stage3D checkout before publication",
+  "node_version": "v24.22.3",
+  "blender_version": "4.3.2",
+  "syntax_check": {
+    "command": "node --check stage3d-blender-export.js",
+    "status": "passed"
+  },
+  "tests": {
+    "command": "node --test tests/blender-export.test.mjs tests/blender-integration.test.mjs",
+    "total": 23,
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "bridge_tests": 15,
+    "real_studio_integration_tests": 8
+  },
+  "native_blender": {
+    "executed": true,
+    "mode": "background --factory-startup --python-exit-code 1 --python",
+    "assertions": 26,
+    "checks": [
+      "Existing scene and sentinel object retained",
+      "Three editable mesh objects",
+      "Shared geometry with independent object materials",
+      "UV coordinates and custom vertex normals",
+      "Packed PNG dimensions and decoded pixel color",
+      "Camera world pose, vertical FOV and projection matrix",
+      "Native DOF focus distance and aperture",
+      "Camera animation evaluated at two frames",
+      "Room and light collections",
+      "No automatic .blend save or external image file access"
+    ],
+    "render_pixel_equivalence_tested": false,
+    "later_blender_versions_tested": false
+  },
+  "privacy": {
+    "live_presenter_and_video_subjects_excluded": true,
+    "generated_subject_contact_shadows_excluded": true,
+    "selected_room_and_prop_images_included": true,
+    "credential_and_unrelated_project_fields_omitted": true,
+    "network_provider_calls_or_camera_permission_requests": 0,
+    "scene_text_evaluated_as_python": false
+  }
+}

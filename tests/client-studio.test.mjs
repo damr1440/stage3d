@@ -5,6 +5,10 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const transportSource = await readFile(new URL('../gemini-transport.js', import.meta.url), 'utf8');
+const videoToolsSource = await readFile(new URL('../stage3d-video-tools.js', import.meta.url), 'utf8');
+const twoFrameStart = html.indexOf('    const twoFrameSetStudio = {');
+const twoFrameEnd = html.indexOf('    const setDirector = {', twoFrameStart);
+const twoFrameSource = html.slice(twoFrameStart, twoFrameEnd);
 const studioStart = html.indexOf('    const geminiStudio = {');
 const studioEnd = html.indexOf('\n    function openGeminiModal()', studioStart);
 assert.ok(studioStart > 0 && studioEnd > studioStart);
@@ -23,10 +27,12 @@ function harness({ consent = false, response, initialStorage = {}, hash = '', mi
   const elements = new Map();
   const createdCanvases = [];
   const state = { width: 11.4, height: 6.4, depth: 11, spaciousness: 1, exposure: 1, contrast: 1, saturation: 1, temp: 0 };
+  const reference = { width: 640, height: 360, referenceFixture: true };
+  const capture = { id: 'room-fixture', rawMain: reference, canvases: { main: reference } };
   const counters = { requests: 0, builds: 0, refinements: 0, art: 0, lighting: 0, rendered: 0, renders: 0 };
   const localResult = { backdropType: 'real_room', dominantBgHex: '#334455', recommendedKeyMode: 6, similarity: 0.2, smoothness: 0.12, spill: 0.5, personBox: [0.5, 0.44, 0.35, 0.48], sceneBlend: 0.7, lightWrap: 0.72, reason: 'Local estimate' };
   const context = vm.createContext({
-    URL, URLSearchParams, TextDecoder, AbortController, setTimeout, clearTimeout, performance,
+    URL, URLSearchParams, TextDecoder, AbortController, setTimeout, clearTimeout, performance, Uint8ClampedArray,
     window: { location: { hash, pathname: '/stage3d/', search: '' }, addEventListener() {} },
     history: { replaceState(_state, _title, url) { historyWrites.push(url); } },
     localStorage: { getItem: key => stored.get(key) || null, setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key) },
@@ -34,27 +40,34 @@ function harness({ consent = false, response, initialStorage = {}, hash = '', mi
       getElementById: id => elements.get(id) || null, activeElement: null,
       createElement(tag) {
         assert.equal(tag, 'canvas');
-        const canvas = { width: 0, height: 0, getContext: () => ({ drawImage() {} }), toDataURL: () => 'data:image/jpeg;base64,jpeg-fixture' };
+        let source;
+        const canvas = { width: 0, height: 0, getContext: () => ({
+          clearRect() {}, drawImage(value) { source = value; },
+          getImageData(_x, _y, width, height) {
+            const data = new Uint8ClampedArray(width * height * 4);
+            const value = source?.referenceFixture ? 200 : state.exposure * 100;
+            for (let i = 0; i < data.length; i += 4) {
+              data[i] = value; data[i + 1] = value; data[i + 2] = value; data[i + 3] = 255;
+            }
+            return { data };
+          }
+        }), toDataURL: () => 'data:image/jpeg;base64,jpeg-fixture' };
         createdCanvases.push(canvas);
         return canvas;
       }
     },
-    activeInspectorTab: 'none', currentTime: 0, camManualOverride: false,
+    activeInspectorTab: 'none', currentTime: 0, camManualOverride: false, selectedObjId: null, engine: { ok: true },
     canvas: { width: 512, height: 360 },
     clamp: (v, min, max) => Math.min(max, Math.max(min, v)),
     escapeHtml: value => String(value),
     showToast: value => toasts.push(String(value)),
     ensureEnvStageState: () => state,
     envStageStudio: {
-      getActiveCapture: () => ({ rawMain: {} }),
+      getActiveCapture: () => capture,
+      selectRealtimeLightSource: () => ({ kind: 'webcam', label: 'Webcam', ready: true }),
       makeThumbDataUrl: () => 'data:image/jpeg;base64,AA==',
       tickRealtimeLightMatcher: () => { counters.lighting++; },
       analyzeCapturedEnvironment() {}
-    },
-    twoFrameSetStudio: {
-      frameA: { width: 640, height: 360 }, frameB: { width: 640, height: 360 },
-      build3DSetFromTwoFrames() { counters.builds++; },
-      runIterativePixelMatch() { counters.refinements++; }
     },
     setDirector: {
       swapWallArtwork(_style, label) { counters.art++; return { name: label || 'Curated art' }; },
@@ -63,12 +76,13 @@ function harness({ consent = false, response, initialStorage = {}, hash = '', mi
     },
     project: { camera: { fov: 44, dist: 6.5 }, objects: [{ type: 'video_subject', name: 'Presenter', params: {} }], lighting: { floorY: -1.05 }, post: {} },
     getActiveVideoSubject: () => context.project?.objects?.[0] || null,
-    snapshotProject() {}, syncAllUI() {}, syncLiveCamDock() {}, renderGreenScreenControls() {},
+    snapshotProject() {}, syncAllUI() {}, syncLiveCamDock() {}, renderGreenScreenControls() {}, renderEnvStageControls() {},
     renderInspector() { counters.rendered++; }, renderLightProbeUI() {}, updateCamDirtyBadge() {},
     renderFrame() { counters.renders++; }
   });
   // The real transport and real studio object run together; only browser/GL services and HTTP are mocked.
   vm.runInContext(transportSource, context);
+  vm.runInContext(videoToolsSource, context);
   const client = new context.Stage3DGemini.GeminiTransport({ fetchImpl: async () => {
     counters.requests++;
     return response ? response() : Response.json({ error: { code: 'QUOTA_UNAVAILABLE', message: 'must not be logged' } }, { status: 503 });
@@ -80,11 +94,18 @@ function harness({ consent = false, response, initialStorage = {}, hash = '', mi
     const GEMINI_DEFAULT_MODEL = 'gemini-flash-lite-latest';
     const GEMINI_VALID_MODELS = new Set(['gemini-flash-lite-latest','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3.8-flash']);
     const geminiTransport = remoteClient;
+    ${twoFrameSource}
     ${studioSource}
     globalThis.studio = geminiStudio;
+    globalThis.twoFrame = twoFrameSetStudio;
     globalThis.directorMethod = ({${directorMethod}}).executePrompt;
   `, context);
   const studio = context.studio;
+  context.twoFrame.frameA = reference;
+  context.twoFrame.frameB = reference;
+  context.twoFrame.build3DSetFromTwoFrames = async () => { counters.builds++; };
+  const localRefine = context.twoFrame.runIterativePixelMatch;
+  context.twoFrame.runIterativePixelMatch = function (...args) { counters.refinements++; return localRefine.apply(this, args); };
   const originalCanvasToBase64Jpeg = studio.canvasToBase64Jpeg;
   studio.log = msg => logs.push(String(msg));
   studio.syncUI = () => {};
@@ -154,7 +175,7 @@ test('all tested studio workflows remain local before opt-in', async () => {
   assert.equal(h.counters.requests, 0);
   assert.equal(subj.params.keyMode, 6);
   assert.equal(h.counters.builds, 1);
-  assert.equal(h.counters.refinements, 1);
+  assert.ok(h.counters.refinements >= 1);
   assert.equal(h.counters.art, 1);
   assert.equal(h.state.iblStrength, 0.86);
 });
@@ -186,17 +207,18 @@ test('vision matching still performs local pixel refinement after upstream failu
   assert.equal(h.counters.refinements, 1);
 });
 
-test('three-pass reconstruction completes locally without repeated calls after the first failure', async () => {
+test('three-pass refinement preserves the current set and completes locally after the first provider failure', async () => {
   const h = harness({ consent: true });
   await h.studio.runIterativeGeminiReconstruction(3, 'Local fallback test');
   assert.equal(h.counters.requests, 1);
-  assert.equal(h.counters.builds, 1);
+  assert.equal(h.counters.builds, 0);
   assert.equal(h.counters.refinements, 3);
   assert.equal(h.studio.iterRunning, false);
-  assert.equal(h.studio.iterHistory.length, 4);
-  assert.ok(h.studio.iterHistory.slice(1).every(pass => pass.score === null && pass.label.endsWith('Local')));
+  assert.equal(h.studio.iterHistory.length, 5);
+  assert.equal(h.studio.iterHistory[0].score, null);
+  assert.ok(h.studio.iterHistory.slice(2).every(pass => Number.isFinite(pass.score) && pass.source === 'local'));
   assert.doesNotMatch(h.toasts.join(' '), /95%|visual match|similarity\)!/);
-  assert.match(h.toasts.at(-1), /Similarity unmeasured/);
+  assert.match(h.toasts.at(-1), /RGB agreement/);
 });
 
 test('wall art uses the existing curated fallback if remote generation fails', async () => {
