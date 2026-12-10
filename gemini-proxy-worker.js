@@ -22,9 +22,11 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 const ALLOWED_MODELS = new Set([
-  'gemini-2.5-flash',
-  'gemini-2.5-pro',
-  'gemini-2.0-flash'
+  'gemini-flash-lite-latest',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-flash-latest'
 ]);
 
 // Simple in-memory per-IP burst limiter (20 requests / minute per isolate)
@@ -96,7 +98,7 @@ export default {
       });
     }
 
-    const model = ALLOWED_MODELS.has(payload?.model) ? payload.model : 'gemini-2.5-flash';
+    const model = ALLOWED_MODELS.has(payload?.model) ? payload.model : 'gemini-flash-lite-latest';
     const upstreamBody = {
       contents: payload.contents,
       generationConfig: payload.generationConfig || { temperature: 0.25 }
