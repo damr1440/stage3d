@@ -1,21 +1,31 @@
 {
   "date": "2026-12-10",
-  "command": "npm test",
+  "baseRevision": "791f087043232594aacbe30dcf942c78a1cd2b06",
+  "command": "node --test tests/*.test.mjs",
   "exitCode": 0,
   "counts": {
-    "tests": 412,
-    "pass": 412,
+    "tests": 471,
+    "pass": 471,
     "fail": 0,
     "skipped": 0,
     "cancelled": 0
   },
-  "newWorkspaceTests": 53,
+  "baselineFullSuiteTests": 412,
+  "newRegressionsThisUpgrade": 59,
+  "workspaceAndMediaRegressionTests": 112,
+  "suiteBreakdown": {
+    "workspaceAdapter": 58,
+    "workspaceDOM": 38,
+    "actualCameraMethods": 6,
+    "sourceOwnershipPlaybackAndArtworkUndo": 10
+  },
   "node": "v24.22.3",
-  "scope": "Mocked regression tests plus installed native Blender integration; no live Gemini calls or camera permissions.",
-  "durationMs": 2084.459775,
+  "scope": "Actual application methods and DOM with mocked media/provider services, plus installed native Blender importer integration. No live provider call or camera permission requested.",
+  "durationMs": 2261.592194,
   "syntaxChecks": [
     "npm run check",
-    "node --check main inline application script"
+    "node --check for every nonempty inline script in index.html",
+    "git diff --check"
   ],
   "unchangedFiles": [
     "gemini-proxy-worker.js",
@@ -25,5 +35,7 @@
     "stage3d-video-tools.js",
     "stage3d-blender-export.js"
   ],
-  "modeToggleChecks": "Preference persistence, blocked storage, keyboard isolation/focus, original DOM preservation, mobile pane state and backwards-compatible full-mode links."
+  "modeToggleChecks": "Preference persistence, blocked storage, keyboard isolation/focus, original DOM and listeners, mobile pane state, retained drafts and backwards-compatible full-mode links.",
+  "newWorkflowChecks": "Independent references, bounded refinement/wipe, Simple calibration, exact transforms, selected-source matte/clean plates, asynchronous media ownership, SVG artwork validation, texture-preserving Undo/Redo, unused-clip pause, dictation consent/draft/cancellation, touch walkthrough, framing/target/blur status and playback.",
+  "browserLimits": "The review browser has no WebGL2. Mocked tests do not certify GPU visuals, camera quality, actual recording, speech service availability or meeting-app routing."
 }

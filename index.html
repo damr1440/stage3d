@@ -9553,6 +9553,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
       bgRefCtx: null,
       bgRefTex: null,
       hasBgRef: false,
+      bgRefOwner: null,
       bgRefDirty: false,
       sampleCanvas: null,
       sampleCtx: null,
@@ -9941,6 +9942,19 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
         return subj;
       },
 
+      rememberBackgroundFor(subject) {
+        const p = subject?.params || {};
+        this.bgRefOwner = { project, sourceMode: p.sourceMode, mediaId: p.mediaId || null, webcamSequence: this.webcamRequestSequence };
+      },
+
+      hasBackgroundFor(subject) {
+        const owner = this.bgRefOwner, p = subject?.params || {};
+        if (!this.hasBgRef || !owner || owner.project !== project || owner.sourceMode !== p.sourceMode) return false;
+        if (p.sourceMode === 'webcam') return this.webcamActive && owner.webcamSequence === this.webcamRequestSequence;
+        if (p.sourceMode === 'footage') return !!p.mediaId && owner.mediaId === p.mediaId;
+        return p.sourceMode === 'demo';
+      },
+
       captureCleanPlate(withCountdown = false) {
         const subj = ensureVideoSubjectOnStage(this.webcamActive ? 'webcam' : 'demo');
         const doCapture = () => {
@@ -9959,6 +9973,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           }
           this.hasBgRef = true;
           this.bgRefDirty = true;
+          this.rememberBackgroundFor(subj);
           subj.params.keyMode = 4;
           if ((subj.params.similarity ?? 0.25) > 0.32 || (subj.params.similarity ?? 0.25) < 0.08) {
             subj.params.similarity = 0.20;
@@ -10064,9 +10079,13 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
       },
 
       syncFootagePlayback(t, playing) {
-        for (const entry of this.uploadedMap.values()) {
-          if (entry.kind !== 'video' || !entry.el || entry.el.readyState < 2) continue;
+        const used = new Set(project.objects.filter(o => o.type === 'video_subject' && o.params?.sourceMode === 'footage').map(o => o.params.mediaId));
+        for (const [mediaId, entry] of this.uploadedMap) {
+          if (entry.kind !== 'video' || !entry.el) continue;
           const v = entry.el;
+          // Keep assets available for undo, but never play replaced/deleted clips in the background.
+          if (!used.has(mediaId)) { if (!v.paused) v.pause(); continue; }
+          if (v.readyState < 2) continue;
           if (playing) {
             if (v.paused) v.play().catch(() => {});
             v.playbackRate = playbackSpeed;
@@ -13380,7 +13399,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           envStageStudio.loadDemoCapture('loft');
           cap = envStageStudio.getActiveCapture();
         }
-        let artCanvas = null;
+        let artCanvas = null, artStyle = null;
         let label = customLabel;
         if (styleOrCanvas && typeof styleOrCanvas !== 'string') {
           // Custom uploaded Image/Canvas wrapped in museum frame
@@ -13400,7 +13419,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           const found = this.artStyles.find(s => s.id === sid) || this.artStyles[0];
           artCanvas = this.createArtworkCanvas(found.id);
           label = label || found.label;
-          es.wallArtStyle = found.id;
+          artStyle = found.id;
         }
 
         // Find existing wall-mounted art prop or create a new framed 3D wall picture on the back wall
@@ -13408,13 +13427,16 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           || project.objects.find(o => o.type === 'captured_prop' && o.params?.onWall);
 
         snapshotProject();
+        if (artStyle) es.wallArtStyle = artStyle;
         if (target && target.params?.propKey) {
           const asset = roomObjectScanner.propAssets.get(target.params.propKey);
           if (asset) {
-            asset.canvas = artCanvas;
-            asset.tex = engine.ok ? envStageStudio.uploadCanvasPixelPerfect(gl, artCanvas, asset.tex) : null;
-            asset.thumbUrl = envStageStudio.makeThumbDataUrl(artCanvas);
-            asset.meshCacheKey = '';
+            // The old texture remains referenced by undo snapshots. Never overwrite it in place.
+            const replacementKey = makeId('rprop');
+            roomObjectScanner.propAssets.set(replacementKey, { ...asset, canvas: artCanvas,
+              tex: engine.ok ? envStageStudio.uploadCanvasPixelPerfect(gl, artCanvas) : null,
+              thumbUrl: envStageStudio.makeThumbDataUrl(artCanvas), meshCacheKey: '', mesh: null });
+            target.params.propKey = replacementKey;
             target.params.modelShape = 'box_3d';
             target.params.depth = 0.14;
             target.name = `Wall Art · ${label}`;
@@ -16989,7 +17011,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
 
         const ap = d.animProps || {};
         gl.uniform1i(chromaP.u.uKeyMode, p.keyMode ?? 0);
-        gl.uniform1i(chromaP.u.uHasBgRef, mediaStudio.hasBgRef ? 1 : 0);
+        gl.uniform1i(chromaP.u.uHasBgRef, mediaStudio.hasBackgroundFor(d.obj || { params: p }) ? 1 : 0);
         gl.uniform3fv(chromaP.u.uKeyColor, hexToSrgb(p.keyColor || '#00b140'));
         const pb = Array.isArray(p.personBox) && p.personBox.length === 4 ? p.personBox : [0.50, 0.44, 0.32, 0.48];
         if (chromaP.u.uPersonBox) gl.uniform4f(chromaP.u.uPersonBox, pb[0], pb[1], pb[2], pb[3]);
@@ -21203,6 +21225,10 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       let capturePending = false;
       let cameraPending = false;
       let cameraSequence = 0;
+      let refinementPasses = 3;
+      let artworkSequence = 0, artworkController = null;
+      let presenterSequence = 0, presenterController = null, presenterLoading = false;
+      let recognition = null, finishDictation = null, listening = false;
       const refresh = () => { if (typeof simpleWorkspace !== 'undefined') simpleWorkspace?.refresh(); };
       const notify = message => { showToast(String(message)); refresh(); };
       const rendererReady = () => !!(engine.ok && canvas.width > 0 && canvas.height > 0);
@@ -21235,6 +21261,77 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
         try { return await action(); } finally { refresh(); }
       };
       const legacyClick = id => document.getElementById(id)?.click();
+      const photoTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/avif'];
+      const videoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+      const presenterLimits = { similarity: [0.04, 0.72], smoothness: [0.01, 0.45], spill: [0, 1],
+        choke: [-0.25, 0.25], sceneBlend: [0, 1], lightWrap: [0, 1.4], exposure: [0.4, 1.8],
+        saturation: [0, 1.8], width: [0.8, 7], height: [0.5, 5] };
+      const presenterFlags = ['groundShadow', 'billboard', 'flipX', 'matteView'];
+      const validPhoto = file => !!file && photoTypes.includes(file.type) && Number.isFinite(file.size)
+        && file.size > 0 && file.size <= 20 * 1024 * 1024;
+      const recordValues = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+      const realPresenterSource = subject => {
+        const p = subject?.params || {};
+        if (p.sourceMode === 'webcam' && mediaStudio.webcamActive && mediaStudio.webcamVideo?.readyState >= 2
+            && mediaStudio.webcamVideo.videoWidth > 0 && mediaStudio.webcamVideo.videoHeight > 0) return mediaStudio.webcamVideo;
+        const entry = p.sourceMode === 'footage' && mediaStudio.uploadedMap?.get(p.mediaId);
+        if (entry?.kind === 'video' && entry.el?.readyState >= 2 && entry.el.videoWidth > 0 && entry.el.videoHeight > 0) return entry.el;
+        if (entry?.kind === 'image' && entry.el?.complete && entry.el.naturalWidth > 0 && entry.el.naturalHeight > 0) return entry.el;
+        return null;
+      };
+      const roomOwnership = () => {
+        const owner = project, capture = activeCapture(), revision = twoFrameSetStudio.frameRevision;
+        const objects = JSON.stringify(project.objects), selection = selectedObjId;
+        return () => project === owner && activeCapture() === capture && hasRoom()
+          && revision === twoFrameSetStudio.frameRevision && selectedObjId === selection
+          && JSON.stringify(project.objects) === objects;
+      };
+      const waitForAsset = (element, event, ready, signal) => new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = error => {
+          if (settled) return; settled = true; clearTimeout(timer);
+          element.removeEventListener(event, loaded); element.removeEventListener('error', failed);
+          signal?.removeEventListener('abort', aborted);
+          error ? reject(error) : resolve(element);
+        };
+        const loaded = () => finish();
+        const failed = () => finish(new Error('The media could not be decoded.'));
+        const aborted = () => finish(new Error('Media import cancelled.'));
+        const timer = setTimeout(() => finish(new Error('Media decoding timed out. Try a smaller file.')), 10000);
+        element.addEventListener(event, loaded, { once: true }); element.addEventListener('error', failed, { once: true });
+        signal?.addEventListener('abort', aborted, { once: true });
+        if (signal?.aborted) aborted(); else if (ready()) loaded();
+      });
+      // SVG is accepted only as a bounded, static drawing; no scripts, links, images, CSS or animation.
+      const rasterizeArtwork = async (svg, signal) => {
+        if (typeof svg !== 'string' || svg.length > 100000 || /<!DOCTYPE|<!ENTITY/i.test(svg)) throw new Error('AI artwork was not a supported drawing.');
+        const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        const root = doc.documentElement;
+        if (doc.querySelector('parsererror') || root?.localName !== 'svg') throw new Error('AI artwork was not a valid SVG drawing.');
+        const tags = new Set(['svg', 'g', 'defs', 'linearGradient', 'radialGradient', 'stop', 'rect', 'circle', 'ellipse', 'path', 'polygon', 'polyline', 'line', 'text', 'tspan']);
+        const attrs = new Set(['id', 'viewBox', 'xmlns', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'd', 'points',
+          'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'fill-rule', 'opacity', 'fill-opacity', 'stroke-opacity',
+          'transform', 'gradientTransform', 'gradientUnits', 'offset', 'stop-color', 'stop-opacity', 'fx', 'fy', 'font-size', 'font-weight', 'text-anchor']);
+        const nodes = [root, ...root.querySelectorAll('*')];
+        if (nodes.length > 3000) throw new Error('AI artwork was too complex. Try a simpler description.');
+        for (const node of nodes) {
+          if (!tags.has(node.localName) || (node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/2000/svg')) throw new Error('AI artwork contained unsupported elements.');
+          for (const attr of [...node.attributes]) {
+            if (!attrs.has(attr.name) || /(?:https?:|data:|javascript:|\/\/|\\)/i.test(attr.value)
+                || (/url\s*\(/i.test(attr.value) && !/^url\(#[a-zA-Z][\w-]*\)$/.test(attr.value))) node.removeAttribute(attr.name);
+          }
+        }
+        root.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); root.setAttribute('width', '512'); root.setAttribute('height', '360');
+        if (!root.hasAttribute('viewBox')) root.setAttribute('viewBox', '0 0 512 360');
+        const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' }));
+        const img = new Image();
+        try {
+          const loaded = waitForAsset(img, 'load', () => img.complete && img.naturalWidth > 0, signal);
+          img.src = url; await loaded;
+          const output = document.createElement('canvas'); output.width = 512; output.height = 360;
+          output.getContext('2d').drawImage(img, 0, 0, 512, 360); return output;
+        } finally { img.src = ''; URL.revokeObjectURL(url); }
+      };
 
       return {
         getState() {
@@ -21253,26 +21350,59 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
             referenceLabel: twoFrameSetStudio.getFramePairDescription(),
             matching: !!(geminiStudio.iterRunning || twoFrameSetStudio.isMatching),
             score: Number.isFinite(twoFrameSetStudio.lastMatchPct) ? twoFrameSetStudio.lastMatchPct : null,
-            history: (geminiStudio.iterHistory || []).slice(-4).map(h => ({ label: h.label || 'Comparison', thumb: h.thumb || '' })),
+            history: (geminiStudio.iterHistory || []).slice(-4).map(h => ({ label: h.label || 'Comparison', thumb: h.thumb || '',
+              score: Number.isFinite(h.score) ? h.score : null, critique: String(h.critique || '').slice(0, 1200),
+              source: h.source === 'remote' ? 'remote' : 'local', accepted: h.accepted !== false })),
+            compareActive: !!twoFrameSetStudio.refCompareActive, comparePosition: twoFrameSetStudio.refComparePos ?? 0.5,
+            refinePasses: refinementPasses,
             canUndo: undoStack.length > 0, canRedo: redoStack.length > 0,
             objects: project.objects.map(o => ({ id: o.id, name: o.name || 'Object', type: o.type, visible: o.visible !== false })),
             selectedId: selected?.id || null, selectedName: selected?.name || '',
+            selection: selected ? { id: selected.id, name: selected.name || '', type: selected.type,
+              pos: [...(selected.pos || [0, 0, 0])], rot: [...(selected.rot || [0, 0, 0])], scale: [...(selected.scale || [1, 1, 1])],
+              color: selected.material?.color || '#ffffff', roughness: selected.material?.roughness ?? 0.5,
+              metallic: selected.material?.metallic ?? 0, opacity: selected.material?.opacity ?? 1, visible: selected.visible !== false } : null,
             walkActive: !!walkMode.active, playing: !!isPlaying, aspect: project.meta?.aspect || '16:9',
+            walkBounds: es.walkBounds !== false,
             spaciousness: es.spaciousness ?? 1,
             camera: { fov: c.fov ?? 40, yaw: c.yaw ?? 0, pitch: c.pitch ?? 0, roll: c.roll ?? 0, dist: c.dist ?? 6,
-              focusDist: p.focusDist ?? 6, focusRange: p.focusRange ?? 2, dofStrength: p.dofStrength ?? 0 },
+              focusDist: p.focusDist ?? 6, focusRange: p.focusRange ?? 2, dofStrength: p.dofStrength ?? 0,
+              target: [...(c.target || [0, 0, 0])], autoFocus: !!p.autoFocus },
+            blurStatus: cameraCalibrationStudio.blurStatus || '', blurRunning: !!cameraCalibrationStudio.blurRunning,
             lighting: { keyAzimuth: l.keyAzimuth ?? 35, keyElevation: l.keyElevation ?? 45, keyIntensity: l.keyIntensity ?? 2,
               keyColor: l.keyColor || '#fff4e8', fillIntensity: l.fillIntensity ?? 0.5, rimIntensity: l.rimIntensity ?? 1.5,
               shadowSoftness: l.shadowSoftness ?? 1 },
             webcamActive: !!mediaStudio.webcamActive, cameraPending, capturePending,
             microphoneActive: !!mediaStudio.webcamStream?.getAudioTracks?.().some(t => t.readyState === 'live' && t.enabled !== false),
-            presenterMode: presenter?.params?.keyMode === 3 ? 'original' : presenter?.params?.keyMode === 0 ? 'green' : 'adaptive',
+            presenterMode: !presenter || presenter.params?.keyMode === 6 ? 'adaptive' : presenter.params?.keyMode === 3 ? 'original' : presenter.params?.keyMode === 0 ? 'green' : 'custom',
+            presenter: presenter ? { id: presenter.id, source: presenter.params?.sourceMode || 'demo',
+              hasCleanPlate: !!mediaStudio.hasBackgroundFor?.(presenter),
+              keyMode: presenter.params?.keyMode ?? 0, keyColor: presenter.params?.keyColor || '#00b140',
+              ...Object.fromEntries(Object.entries(presenterLimits).map(([key, range]) => [key, presenter.params?.[key] ?? range[0]])),
+              ...Object.fromEntries(presenterFlags.map(key => [key, !!presenter.params?.[key]])) } : null,
+            presenterLoading, listening, voiceSupported: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
             recording, recordTime: `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`,
             followLighting: es.lightMatchMode === 'realtime', lightStatus: light?.label || 'Local light matching is off',
             remoteReady: geminiStudio.isConnected(), status: document.getElementById('toast')?.textContent || ''
           };
         },
         importFiles(files) { return withRefresh(() => roomSetWizard.handleFiles(files)); },
+        async importFrame(slot, file) {
+          if (!['A', 'B'].includes(slot) || !validPhoto(file)) { notify('Choose a PNG, JPEG, WebP or AVIF image up to 20 MB.'); return false; }
+          roomSetWizard.loadController?.abort(); twoFrameSetStudio.cancelReferenceWork();
+          const controller = new AbortController(); roomSetWizard.loadController = controller;
+          const owner = project, revision = twoFrameSetStudio.frameRevision, sequence = twoFrameSetStudio.frameLoadSequence;
+          try {
+            const decoded = await roomSetWizard.decodePhoto(file, controller.signal);
+            if (controller.signal.aborted || project !== owner || revision !== twoFrameSetStudio.frameRevision || sequence !== twoFrameSetStudio.frameLoadSequence) return false;
+            const sources = [...(twoFrameSetStudio.frameProvenance?.frameSources || ['unknown', 'unknown'])];
+            sources[slot === 'A' ? 0 : 1] = 'photo';
+            twoFrameSetStudio.setReferenceFrames(slot === 'A' ? decoded : twoFrameSetStudio.frameA,
+              slot === 'B' ? decoded : twoFrameSetStudio.frameB, { source: 'photo', label: 'Selected room views', frameSources: sources });
+            notify(`Frame ${slot} replaced. The other reference view is preserved.`); return true;
+          } catch (error) { if (!controller.signal.aborted) notify(`Room image: ${error.message}`); return false; }
+          finally { if (roomSetWizard.loadController === controller) roomSetWizard.loadController = null; refresh(); }
+        },
         async captureFrame(slot) {
           if (!['A', 'B'].includes(slot) || capturePending) return;
           capturePending = true;
@@ -21320,17 +21450,26 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
         build() {
           if (!requireRenderer() || geminiStudio.iterRunning || twoFrameSetStudio.isMatching) return;
           if (!twoFrameSetStudio.frameA || !twoFrameSetStudio.frameB) { notify('Add two reference views before building.'); return; }
-          return withRefresh(() => geminiStudio.runIterativeGeminiReconstruction(3, '', { rebuild: true }));
+          return withRefresh(() => geminiStudio.runIterativeGeminiReconstruction(refinementPasses, '', { rebuild: true }));
         },
         refine() {
           if (!requireRenderer() || geminiStudio.iterRunning || twoFrameSetStudio.isMatching) return;
           if (!hasRoom()) { notify('Build your room first, then refine the current set.'); return; }
-          return withRefresh(() => geminiStudio.runIterativeGeminiReconstruction(3));
+          return withRefresh(() => geminiStudio.runIterativeGeminiReconstruction(refinementPasses));
         },
-        cancel() { geminiStudio.iterController?.abort(); twoFrameSetStudio.cancelPixelMatch(); refresh(); },
+        refinePasses(value) { if (Number.isInteger(value) && value >= 1 && value <= 3) { refinementPasses = value; refresh(); } },
+        cancel() { geminiStudio.iterController?.abort(); artworkController?.abort(); twoFrameSetStudio.cancelPixelMatch(); refresh(); },
         compare() {
           if (!requireRenderer() || !twoFrameSetStudio.frameA || !hasRoom()) { notify('Build a room from reference views before comparing.'); return; }
           twoFrameSetStudio.toggleRefCompare(); refresh();
+        },
+        comparePosition(value) {
+          if (!Number.isFinite(value) || value < 0.05 || value > 0.95 || !twoFrameSetStudio.refCompareActive) return;
+          twoFrameSetStudio.refComparePos = value; twoFrameSetStudio.updateRefCompareClip(); refresh();
+        },
+        calibrateRoom() {
+          if (!requireRenderer() || !hasRoom()) { notify('Build your room before aligning its corners.'); return; }
+          openEnvStageBuilder();
         },
         direct(text) {
           const prompt = String(text || '').trim();
@@ -21338,6 +21477,33 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           if (Stage3DVideoTools.requestsCameraActivation(prompt)) return this.startCamera({ audio: false });
           return withRefresh(() => setDirector.executePrompt(prompt, true));
         },
+        dictate() {
+          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRecognition) { notify('Speech input is unavailable in this browser. Type your edit instead.'); return Promise.resolve(''); }
+          if (listening) return Promise.resolve('');
+          return new Promise(resolve => {
+            let result = '', settled = false, timer;
+            const speech = new SpeechRecognition(); recognition = speech; listening = true;
+            const finish = (cancel = false) => {
+              if (settled) return; settled = true; clearTimeout(timer);
+              speech.onresult = null; speech.onerror = null; speech.onend = null;
+              if (recognition === speech) { recognition = null; listening = false; finishDictation = null; }
+              try { speech.abort(); } catch (_) { /* Already stopped. */ }
+              refresh(); resolve(cancel ? '' : result.trim().slice(0, 1500));
+            };
+            finishDictation = () => finish(true);
+            speech.lang = navigator.language || 'en-US'; speech.continuous = false; speech.interimResults = false; speech.maxAlternatives = 1;
+            speech.onresult = event => {
+              result = Array.from(event.results || []).map(item => String(item[0]?.transcript || '')).join(' ');
+              finish();
+            };
+            speech.onerror = () => { notify('Speech input stopped. You can type your edit instead.'); finish(true); };
+            speech.onend = () => finish();
+            timer = setTimeout(() => finish(true), 30000);
+            try { speech.start(); refresh(); } catch (_) { notify('Speech input could not start. Type your edit instead.'); finish(true); }
+          });
+        },
+        stopDictation() { finishDictation?.(); },
         addProp(kind) {
           if (!['plant', 'lamp', 'sofa', 'bookshelf', 'table', 'neon'].includes(kind)) return;
           setDirector.addSetDecorProp(kind); refresh();
@@ -21349,7 +21515,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
         objectCommand(command) {
           const obj = project.objects.find(o => o.id === selectedObjId);
           if (!obj) { notify('Choose an object first.'); return; }
-          if (!['moveLeft', 'moveRight', 'moveUp', 'moveDown', 'scaleUp', 'scaleDown', 'rotateLeft', 'rotateRight', 'remove', 'duplicate', 'focus'].includes(command)) return;
+          if (!['moveLeft', 'moveRight', 'moveUp', 'moveDown', 'moveForward', 'moveBack', 'scaleUp', 'scaleDown', 'rotateLeft', 'rotateRight', 'remove', 'duplicate', 'focus'].includes(command)) return;
           snapshotProject();
           if (command === 'focus') {
             project.camera.target = [...evaluateObjectTransform(obj, currentTime).pos];
@@ -21366,14 +21532,72 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
             project.objects.push(copy); selectedObjId = copy.id;
           } else {
             if (command.startsWith('move')) {
-              const axis = ['moveLeft', 'moveRight'].includes(command) ? 0 : 1;
-              const delta = ['moveLeft', 'moveDown'].includes(command) ? -0.25 : 0.25;
+              const axis = ['moveLeft', 'moveRight'].includes(command) ? 0 : ['moveForward', 'moveBack'].includes(command) ? 2 : 1;
+              const delta = ['moveLeft', 'moveDown', 'moveForward'].includes(command) ? -0.25 : 0.25;
               obj.pos[axis] = clamp(obj.pos[axis] + delta, -50, 50);
             } else if (command.startsWith('rotate')) obj.rot[1] = ((obj.rot[1] + (command === 'rotateLeft' ? -15 : 15)) % 360 + 360) % 360;
             else obj.scale = obj.scale.map(v => clamp(v * (command === 'scaleUp' ? 1.1 : 1 / 1.1), 0.05, 12));
             project.trackMuted = project.trackMuted || {}; project.trackMuted[obj.id] = true;
           }
           syncAllUI();
+        },
+        objectSettings(values) {
+          const obj = project.objects.find(o => o.id === selectedObjId);
+          if (!obj || !recordValues(values)) return false;
+          const edits = [], entries = Object.entries(values);
+          for (const [key, value] of entries) {
+            const pose = /^(pos|rot|scale)(X|Y|Z)$/.exec(key);
+            if (pose) {
+              const range = { pos: [-50, 50], rot: [-180, 180], scale: [0.05, 12] }[pose[1]];
+              if (!Number.isFinite(value) || value < range[0] || value > range[1]) return false;
+              edits.push(() => { obj[pose[1]]['XYZ'.indexOf(pose[2])] = value; });
+            } else if (key === 'name' && typeof value === 'string' && value.trim() && value.trim().length <= 100 && !/[\u0000-\u001f]/.test(value)) edits.push(() => { obj.name = value.trim(); });
+            else if (key === 'visible' && typeof value === 'boolean') edits.push(() => { obj.visible = value; });
+            else if (key === 'color' && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) edits.push(() => { (obj.material ||= {}).color = value; });
+            else if (['roughness', 'metallic', 'opacity'].includes(key) && Number.isFinite(value) && value >= 0 && value <= 1) edits.push(() => { (obj.material ||= {})[key] = value; });
+            else return false;
+          }
+          if (!edits.length) return false;
+          snapshotProject(); edits.forEach(apply => apply());
+          if (entries.some(([key]) => /^(pos|rot|scale)/.test(key))) (project.trackMuted ||= {})[obj.id] = true;
+          syncAllUI(); return true;
+        },
+        wallArt(style) {
+          if (!['bauhaus', 'ocean', 'tokyo', 'botanical', 'mono', 'gold'].includes(style)) return false;
+          if (!hasRoom()) { notify('Build your room before changing wall artwork.'); return false; }
+          artworkController?.abort(); artworkSequence++;
+          setDirector.swapWallArtwork(style); refresh(); return true;
+        },
+        async uploadArtwork(file) {
+          if (!validPhoto(file)) { notify('Choose a PNG, JPEG, WebP or AVIF image up to 20 MB.'); return false; }
+          if (!hasRoom()) { notify('Build your room before adding wall artwork.'); return false; }
+          artworkController?.abort(); const controller = new AbortController(); artworkController = controller;
+          const request = ++artworkSequence, ownsRoom = roomOwnership();
+          try {
+            const decoded = await roomSetWizard.decodePhoto(file, controller.signal);
+            if (controller.signal.aborted || request !== artworkSequence || !ownsRoom()) return false;
+            setDirector.swapWallArtwork(decoded, String(file.name || 'Uploaded artwork').slice(0, 80));
+            notify('Your artwork is now on the wall.'); return true;
+          } catch (error) { if (!controller.signal.aborted) notify(`Artwork: ${error.message}`); return false; }
+          finally { if (artworkController === controller) artworkController = null; refresh(); }
+        },
+        async customArtwork(text) {
+          const description = typeof text === 'string' ? text.trim() : '';
+          if (!description || description.length > 800) { notify('Describe the artwork in 1–800 characters.'); return false; }
+          if (!hasRoom()) { notify('Build your room before creating wall artwork.'); return false; }
+          if (!geminiStudio.isConnected()) { notify('AI artwork needs remote processing enabled in AI settings. Your art is unchanged; you can use a local preset or upload an image.'); return false; }
+          artworkController?.abort(); const controller = new AbortController(); artworkController = controller;
+          const request = ++artworkSequence, ownsRoom = roomOwnership();
+          try {
+            const output = await geminiStudio.callGemini({ prompt: `Draw gallery artwork depicting: ${description}\nReturn JSON with a short title and svg string, viewBox="0 0 512 360". Use only svg, g, defs, linearGradient, radialGradient, stop, rect, circle, ellipse, path, polygon, polyline, line, text, tspan and static presentation attributes. No CSS, scripts, links, images, external resources, animation or event handlers.`, jsonMode: true, timeoutMs: 16000, signal: controller.signal });
+            if (controller.signal.aborted || request !== artworkSequence || !ownsRoom()) return false;
+            const drawing = await rasterizeArtwork(output?.svg, controller.signal);
+            if (controller.signal.aborted || request !== artworkSequence || !ownsRoom()) return false;
+            const label = typeof output?.title === 'string' ? output.title.trim().slice(0, 80) : 'Generated artwork';
+            setDirector.swapWallArtwork(drawing, label || 'Generated artwork');
+            notify('Generated artwork added to your wall.'); return true;
+          } catch (error) { if (!controller.signal.aborted) notify(`AI artwork was not applied: ${error.message}. Your existing art is unchanged.`); return false; }
+          finally { if (artworkController === controller) artworkController = null; refresh(); }
         },
         spaciousness(value) {
           if (!Number.isFinite(value) || value < 0.8 || value > 2.2) return;
@@ -21385,6 +21609,16 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           const valid = Stage3DVideoTools.normalizeCameraCalibration(values);
           cameraCalibrationStudio.apply({ ...evaluateCamera(currentTime), ...valid }, true);
           refresh();
+        },
+        lens(mm) {
+          if (![24, 35, 50, 85].includes(mm)) return;
+          const [width, height] = (project.meta?.aspect || '16:9').split(':').map(Number);
+          this.camera({ fov: Stage3DVideoTools.verticalFov(mm, width / height) });
+        },
+        focusSelected() {
+          if (!project.objects.some(o => o.id === selectedObjId)) { notify('Select an object to follow its focus.'); return false; }
+          snapshotProject(); project.post.autoFocus = true; (project.trackMuted ||= {}).post = true;
+          notify('Focus follows the selected object.'); return true;
         },
         light(values) {
           const limits = { keyAzimuth: [-180, 180], keyElevation: [12, 80], keyIntensity: [0, 4.5], fillIntensity: [0, 3], rimIntensity: [0, 4], shadowSoftness: [0.2, 4] };
@@ -21398,12 +21632,69 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           snapshotProject(); Object.assign(project.lighting, valid);
           ensureEnvStageState().lightMatchMode = 'off'; project.trackMuted.lighting = true; refresh();
         },
-        mood(value) { if (['daylight', 'sunset', 'night', 'gallery'].includes(value)) { setDirector.applyLightingMood(value); refresh(); } },
+        mood(value) { if (['daylight', 'sunset', 'night', 'gallery', 'neon', 'dramatic'].includes(value)) { setDirector.applyLightingMood(value); refresh(); } },
         saveCamera() { cameraCalibrationStudio.saveReferenceCamera(); refresh(); },
         recallCamera() { cameraCalibrationStudio.restoreReferenceCamera(); refresh(); },
         matchBlur() { return withRefresh(() => cameraCalibrationStudio.matchReferenceBlur()); },
+        async uploadPresenter(file) {
+          const video = !!file && videoTypes.includes(file.type);
+          if ((!video && !validPhoto(file)) || (video && (!Number.isFinite(file.size) || file.size < 1 || file.size > 128 * 1024 * 1024))) {
+            notify('Choose a PNG, JPEG, WebP or AVIF up to 20 MB, or MP4, WebM or MOV up to 128 MB and 10 minutes.'); return false;
+          }
+          if (!requireRenderer() || cameraPending) return false;
+          presenterController?.abort(); const controller = new AbortController(); presenterController = controller;
+          const request = ++presenterSequence, owner = project, subject = getActiveVideoSubject();
+          const original = subject ? JSON.stringify(subject) : null, selection = selectedObjId;
+          const element = video ? document.createElement('video') : new Image();
+          const url = URL.createObjectURL(file); let committed = false;
+          presenterLoading = true; refresh();
+          try {
+            if (video) {
+              element.muted = true; element.loop = true; element.playsInline = true; element.preload = 'auto';
+              const metadata = waitForAsset(element, 'loadedmetadata', () => element.readyState >= 1, controller.signal);
+              element.src = url; element.load(); await metadata;
+              if (!Number.isFinite(element.duration) || element.duration <= 0 || element.duration > 600) throw new Error('Presenter clips must be at most 10 minutes long.');
+              const width = element.videoWidth, height = element.videoHeight;
+              if (!(width > 0 && height > 0) || width > 8192 || height > 8192 || width * height > 16777216) throw new Error('Use video frames up to 16 megapixels and 8192 pixels per side.');
+              await waitForAsset(element, 'loadeddata', () => element.readyState >= 2, controller.signal);
+            } else {
+              const decoded = waitForAsset(element, 'load', () => element.complete && element.naturalWidth > 0, controller.signal);
+              element.src = url; await decoded;
+              const width = element.naturalWidth, height = element.naturalHeight;
+              if (!(width > 0 && height > 0) || width > 8192 || height > 8192 || width * height > 16777216) throw new Error('Use an image up to 16 megapixels and 8192 pixels per side.');
+            }
+            if (controller.signal.aborted || request !== presenterSequence || project !== owner || selectedObjId !== selection || cameraPending
+                || (subject ? (!project.objects.includes(subject) || JSON.stringify(subject) !== original) : getActiveVideoSubject())) return false;
+            const candidate = subject || createDefaultObject('video_subject', {
+              name: 'Uploaded presenter', pos: [0, (project.lighting.floorY ?? -1.05) + 1.075, 0.55], params: { sourceMode: 'footage' }
+            });
+            const aspect = video ? element.videoWidth / element.videoHeight : element.naturalWidth / element.naturalHeight;
+            const mediaId = makeId('simple_media');
+            snapshotProject();
+            mediaStudio.uploadedMap.set(mediaId, { kind: video ? 'video' : 'image', el: element, tex: null, aspect,
+              name: String(file.name || 'Presenter').slice(0, 100), url });
+            candidate.params ||= {}; candidate.params.sourceMode = 'footage'; candidate.params.mediaId = mediaId;
+            candidate.params.mediaName = String(file.name || 'Uploaded presenter').slice(0, 80);
+            candidate.name = String(file.name || 'Uploaded presenter').replace(/\.[^.]+$/, '').slice(0, 100);
+            candidate.params.height = clamp(candidate.params.height || 2.15, 0.5, 5);
+            candidate.params.width = clamp(candidate.params.height * aspect, 0.8, 7);
+            candidate.params.keyMode = 3; // Start with the real full frame; keying remains an explicit choice.
+            if (!subject) project.objects.push(candidate);
+            selectedObjId = candidate.id; committed = true;
+            if (mediaStudio.webcamActive && !project.objects.some(o => o.type === 'video_subject' && o.params?.sourceMode === 'webcam')) this.stopCamera();
+            mediaStudio.hasBgRef = false; mediaStudio.bgRefDirty = true; mediaStudio.bgRefOwner = null;
+            virtualCamStudio.active = true; virtualCamStudio.syncButtons(); syncAllUI();
+            notify(video ? 'Presenter clip added locally with audio muted. Play the scene to preview it.' : 'Presenter image added locally. Choose a background removal mode if needed.');
+            return true;
+          } catch (error) { if (!controller.signal.aborted) notify(`Presenter upload: ${error.message}`); return false; }
+          finally {
+            if (!committed) { if (video) element.pause(); element.removeAttribute('src'); if (video) element.load(); URL.revokeObjectURL(url); }
+            if (presenterController === controller) { presenterController = null; presenterLoading = false; refresh(); }
+          }
+        },
         async startCamera(options = {}) {
           if (cameraPending || mediaStudio.webcamActive || !requireRenderer()) return false;
+          presenterController?.abort(); presenterSequence++; presenterLoading = false;
           cameraPending = true; refresh();
           const request = ++cameraSequence;
           const originalProject = project;
@@ -21423,7 +21714,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
             const hasFrame = ok && await mediaStudio.waitForVideoFrame(mediaStudio.webcamVideo, 4500);
             if (!ownsCamera()) return false;
             if (!hasFrame) {
-              mediaStudio.stopWebcam(true); notify('Camera did not start. Your set is unchanged; try again or use an uploaded presenter in Full editor.'); return false;
+              mediaStudio.stopWebcam(true); notify('Camera did not start. Your set is unchanged; try again or upload a presenter below.'); return false;
             }
             if (project !== originalProject || (existing && (!project.objects.includes(existing) || JSON.stringify(existing) !== originalObject))) {
               mediaStudio.stopWebcam(true); notify('Camera setup stopped because the scene changed. Start it again when ready.'); return false;
@@ -21431,6 +21722,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
             snapshotProject();
             candidate.params.keyMode = 6; candidate.params.sourceMode = 'webcam';
             candidate.params.similarity = 0.16; candidate.params.smoothness = 0.12;
+            mediaStudio.hasBgRef = false; mediaStudio.bgRefDirty = true; mediaStudio.bgRefOwner = null;
             if (existing) Object.assign(existing, candidate); else project.objects.push(candidate);
             selectedObjId = candidate.id; virtualCamStudio.active = true;
             virtualCamStudio.syncButtons(); syncAllUI();
@@ -21453,6 +21745,64 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           if (mode === 'green') { subject.params.keyColor = '#00b140'; subject.params.similarity = 0.25; subject.params.spill = 0.78; }
           syncLiveCamDock(); refresh();
         },
+        presenterSettings(values) {
+          const subject = getActiveVideoSubject();
+          if (!subject || !recordValues(values)) return false;
+          const valid = {};
+          for (const [key, value] of Object.entries(values)) {
+            if (key === 'keyMode' && Number.isInteger(value) && value >= 0 && value <= 6) valid[key] = value;
+            else if (key === 'keyColor' && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) valid[key] = value;
+            else if (presenterFlags.includes(key) && typeof value === 'boolean') valid[key] = value;
+            else if (presenterLimits[key] && Number.isFinite(value) && value >= presenterLimits[key][0] && value <= presenterLimits[key][1]) valid[key] = value;
+            else return false;
+          }
+          if (!Object.keys(valid).length) return false;
+          if (valid.keyMode === 4 && !mediaStudio.hasBackgroundFor?.(subject)) { notify('Step out of view and capture an empty-room frame from this presenter first.'); return false; }
+          snapshotProject(); Object.assign(subject.params ||= {}, valid); syncLiveCamDock(); refresh(); return true;
+        },
+        presenterAction(action) {
+          const subject = getActiveVideoSubject();
+          if (!subject || !['sampleKey', 'cleanPlate', 'autoBlend', 'frame'].includes(action)) { notify('Add a presenter before using cleanup tools.'); return false; }
+          const source = realPresenterSource(subject);
+          if (['sampleKey', 'cleanPlate'].includes(action) && !source) { notify('A ready camera or uploaded presenter frame is needed. No demo frame was used.'); return false; }
+          if (action === 'sampleKey') {
+            // Sample the verified source directly: the legacy helper can substitute a demo.
+            try {
+              const sample = document.createElement('canvas'); sample.width = 64; sample.height = 36;
+              const ctx = sample.getContext('2d'); ctx.drawImage(source, 0, 0, 64, 36);
+              const points = [[4, 4], [60, 4], [4, 16], [60, 16], [32, 2]];
+              const average = [0, 1, 2].map(channel => Math.round(points.reduce((sum, [x, y]) => sum + ctx.getImageData(x, y, 1, 1).data[channel], 0) / points.length));
+              const color = '#' + average.map(v => v.toString(16).padStart(2, '0')).join('');
+              snapshotProject(); subject.params.keyColor = color; subject.params.keyMode = 0;
+              notify(`Sampled backdrop color ${color}.`);
+            } catch (_) { notify('This presenter frame could not be sampled. Your settings are unchanged.'); return false; }
+          } else if (action === 'cleanPlate') {
+            try {
+              const plate = document.createElement('canvas'); plate.width = 640; plate.height = 360;
+              plate.getContext('2d').drawImage(source, 0, 0, 640, 360);
+              mediaStudio.ensureBgRefCanvas();
+              snapshotProject(); mediaStudio.bgRefCtx.clearRect(0, 0, 640, 360); mediaStudio.bgRefCtx.drawImage(plate, 0, 0);
+              mediaStudio.hasBgRef = true; mediaStudio.bgRefDirty = true;
+              mediaStudio.rememberBackgroundFor(subject);
+              subject.params.keyMode = 4; subject.params.similarity = 0.20; subject.params.smoothness = 0.12;
+              notify('Empty-background frame captured from this presenter source. Step back in to check the result.');
+            } catch (_) { notify('The background frame could not be captured.'); return false; }
+          } else if (action === 'frame') {
+            snapshotProject(); frameCameraForPresenterInSet(subject);
+            // The legacy framing helper assumes a webcam; use uploaded aspect when available.
+            const entry = subject.params.sourceMode === 'footage' && mediaStudio.uploadedMap?.get(subject.params.mediaId);
+            if (Number.isFinite(entry?.aspect)) subject.params.width = clamp(subject.params.height * entry.aspect, 0.8, 7);
+            (project.trackMuted ||= {})[subject.id] = true;
+            notify('Presenter size, placement and camera framing reset to fit the set.');
+          } else {
+            snapshotProject(); const p = subject.params;
+            Object.assign(p, { sceneBlend: 0.68, lightWrap: 0.72, groundShadow: true, billboard: true, spill: Math.max(p.spill ?? 0.72, 0.78) });
+            subject.pos[1] = Number(((project.lighting.floorY ?? -1.05) + (p.height || 1.75) * 0.5 * (subject.scale[1] || 1)).toFixed(2));
+            (project.trackMuted ||= {})[subject.id] = true;
+            notify('Presenter edge lighting and contact shadow blended with the set.');
+          }
+          syncAllUI(); return true;
+        },
         followLighting(enabled) {
           ensureEnvStageState().lightMatchMode = enabled === true ? 'realtime' : 'off';
           envStageStudio.lastRealtimeProbeMs = 0;
@@ -21460,6 +21810,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           refresh();
         },
         matchLight() { return withRefresh(() => geminiStudio.matchLightingFromWebcamWithGemini()); },
+        playback() { legacyClick('btn-play'); refresh(); },
         record() { return withRefresh(() => mediaStudio.toggleLiveRecord()); },
         cleanFeed() { if (requireRenderer()) virtualCamStudio.toggleCleanFeedMode(true); },
         exportBlender() { exportSceneToBlender(); refresh(); },
@@ -21479,6 +21830,28 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
         walk(enabled) {
           if (enabled && (!requireRenderer() || !hasRoom())) { notify('Build a room first to walk through your set.'); return; }
           setGizmoMode(enabled ? 'walk' : 'orbit'); refresh();
+        },
+        walkBounds(enabled) {
+          if (typeof enabled !== 'boolean' || !hasRoom() || enabled === (project.envStage.walkBounds !== false)) return;
+          snapshotProject(); project.envStage.walkBounds = enabled; refresh();
+        },
+        walkStep(direction) {
+          if (!['forward', 'back', 'left', 'right', 'up', 'down', 'lookLeft', 'lookRight'].includes(direction)
+              || !walkMode.active || !rendererReady() || !hasRoom()) return false;
+          if (direction.startsWith('look')) walkMode.yaw += direction === 'lookLeft' ? -8 : 8;
+          else {
+            // A single bounded tap never writes held keyboard state or leaves a movement key stuck.
+            const yaw = walkMode.yaw * Math.PI / 180, step = 0.24, position = [...walkMode.pos];
+            if (direction === 'forward' || direction === 'back') { const sign = direction === 'forward' ? 1 : -1; position[0] += Math.sin(yaw) * step * sign; position[2] -= Math.cos(yaw) * step * sign; }
+            if (direction === 'left' || direction === 'right') { const sign = direction === 'right' ? 1 : -1; position[0] += Math.cos(yaw) * step * sign; position[2] += Math.sin(yaw) * step * sign; }
+            if (direction === 'up' || direction === 'down') position[1] += direction === 'up' ? step : -step;
+            const es = project.envStage, floor = project.lighting.floorY ?? -1.05;
+            if (es.architecture === 'room_box' && es.walkBounds !== false) walkMode.pos = Stage3DVideoTools.boundWalkPosition(position, es, floor);
+            else walkMode.pos = [clamp(position[0], -Math.max(8, (es.width || 11.4) * 0.65), Math.max(8, (es.width || 11.4) * 0.65)),
+              clamp(position[1], floor + (es.yOffset || 0) + 0.38, floor + (es.yOffset || 0) + Math.max(6, (es.height || 6.4) * 0.92)),
+              clamp(position[2], -Math.max(9, (es.depth || 11) * 0.72), Math.max(9, (es.depth || 11) * 0.72))];
+          }
+          refresh(); return true;
         },
         gizmo(mode) { if (['orbit', 'move', 'rotate', 'scale', 'walk'].includes(mode)) { setGizmoMode(mode); refresh(); } },
         setAspect(value) {
@@ -21784,7 +22157,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       btn.addEventListener('click', () => {
         const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
         const mode = parseInt(btn.dataset.dockKey, 10);
-        if (mode === 4 && !mediaStudio.hasBgRef) {
+        if (mode === 4 && !mediaStudio.hasBackgroundFor(subj)) {
           mediaStudio.captureCleanPlate(false);
           return;
         }

@@ -17,6 +17,8 @@ Stage3D now opens with four steps around one large scene preview. The workflow i
 
 The visible **Simple / Advanced** toggle keeps both designs available. **Simple** is the focused four-step workspace; **Advanced** restores the original editor with its full toolbar, templates, presets, timeline, materials, imported media, and detailed tools. The same toggle stays available in both layouts and remembers your selection on this browser. Switching back to **Simple** returns to the same scene and step. Switching layouts does not reload or reset the project. Your prompt draft stays in place across step changes and rejected edits.
 
+The complete video-set workflow is now accessible inside **Simple**, with expandable controls for comparison and room alignment, wall art, exact object placement, touch walkthrough, camera and lighting, presenter cleanup, and Blender handoff. Presenter photos and clips can be imported locally. Optional dictation fills a draft for review; it never applies an edit automatically. See the [Simple video workflow guide](docs/SIMPLE-VIDEO-WORKFLOW.md).
+
 Camera access starts only after an explicit capture or presenter action. The microphone is off by default in the simplified workspace. Stop controls stay above the preview while presenter setup, the camera, or recording is active. Advanced camera permissions can be cancelled safely; a late result cannot replace a newer camera request.
 
 ## Video Set Studio capabilities
@@ -38,6 +40,7 @@ For meeting software, use **Clean Feed** with OBS Window Capture and OBS Virtual
 ## Documentation
 
 - [Simplified workspace design and verification](docs/SIMPLE-WORKSPACE.md)
+- [Complete video workflow inside Simple](docs/SIMPLE-VIDEO-WORKFLOW.md)
 - [Video workflow, feature mapping and limitations](docs/VIDEO-WORKFLOW-UPGRADE.md)
 - [Blender export guide and verified native tests](docs/BLENDER-EXPORT.md)
 - [Upgrade regression results](docs/VIDEO-UPGRADE-VERIFICATION.md)

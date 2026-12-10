@@ -12,10 +12,10 @@ The redesign uses the existing Stage3D scene and rendering engine. It preserves 
 
 | Step | Main tools | Further controls |
 | --- | --- | --- |
-| Room | Photo/video import, two reference views, build, refine, compare | Camera capture, synthetic examples, corner calibration |
-| Edit | One persistent edit prompt, props, room size, object selection | Gizmos, nudges, focus, duplicate, remove, full object controls |
-| Camera | Shot width, distance, focus, blur, lighting moods | Exact camera angles, field of view, key/fill/rim lights, color, shadows, saved camera |
-| Record | Explicit presenter setup, optional microphone, record/stop | Local lighting follow, one-frame AI analysis, clean feed, still export, Blender, animation export |
+| Room | Photo/video import, independent reference A/B replacement, build, refine, compare | Camera capture, examples, comparison wipe, AI pass limit, critique history, corner alignment without leaving Simple |
+| Edit | Persistent edit draft, optional dictation, all six props, room size, object selection | Wall art presets/upload/optional AI, XYZ transforms, materials, visibility, duplicate/remove, touch walkthrough and bounds |
+| Camera | Framing presets, distance, focus, blur, lighting moods | Exact pose and target, selected-object autofocus, key/fill/rim lights, color, shadows, saved camera and blur status |
+| Record | Explicit live or uploaded presenter, optional microphone, play/pause, record/stop | Seven matte methods, verified-source key/plate capture, edge/lighting/placement controls, local light follow, clean feed, still/video/Blender export |
 
 The header provides Undo, a Project menu for Save/Open/Redo, AI settings, and a **Simple / Advanced** toggle. **Advanced** restores the original editor, including its full toolbar, templates, presets, hierarchy, inspector, timeline, materials, imports and exports. A dedicated top bar keeps the same toggle visible without crowding the original toolbar. **Simple** returns to the same simple-workspace step. The selected layout is remembered on this browser; storage restrictions do not prevent switching. Orbit/Walk stays above the preview. Camera and recording stop controls remain reachable when changing steps.
 
@@ -29,7 +29,7 @@ This interface follows the capture, reconstruction, iteration, direction, camera
 - Original editor elements and event bindings remain mounted. The simplified layout hides them with a scoped body class. Missing workspace initialization falls back to the original editor.
 - Metadata reads do not create a room, select an example or mutate the project. The adapter reads the current project binding after undo/import replaces it.
 - User-provided labels use text nodes. Image previews are limited to inline image data URLs. The workspace module adds no network calls. It stores only the selected layout under `stage3d.workspace-mode.v1`; no scene, prompt, media or credentials are stored by the toggle.
-- Default animation playback pauses for set editing. The full timeline remains available, and Space can toggle playback when a text field or control does not own the key.
+- Default animation playback pauses for set editing. Simple includes a Play/Pause scene control for imported clips. The full timeline remains available, and Space can toggle playback when a text field or control does not own the key.
 - Clean feed hides all new chrome while retaining the existing exit control.
 
 ## Camera and privacy behavior
@@ -42,15 +42,18 @@ The shared camera method checks ownership after permission, playback, frame deco
 
 Continuous lighting matching remains local. Optional one-frame AI analysis follows existing consent settings. No Worker bindings, quota limits, secrets, provider configuration or Cloudflare deployment are changed by this redesign.
 
+The [Simple video workflow guide](SIMPLE-VIDEO-WORKFLOW.md) details the expanded controls, file validation, stale-result protection, source-specific empty-room plates and honest AI-art failure behavior.
+
 ## Verification
 
-See [machine-readable results](simple-workspace-test-results.json) and [complete test output](simple-workspace-tests.txt). **412 tests passed, with zero failures, cancellations or skipped tests.** The final automated checks include the existing security, quotas, consent, import, renderer integration, director, recording and Blender export suites, plus 53 new workspace tests:
+See [machine-readable results](simple-workspace-test-results.json) and [complete test output](simple-workspace-tests.txt). **471 tests passed, with zero failures, cancellations or skipped tests.** This release adds **59 regressions** to the previous 412-test suite. Existing security, quotas, consent, import, renderer integration, director, recording and native Blender export coverage remains included.
 
-| Suite | New tests | What it exercises |
+| Workspace/media suite | Tests | What it exercises |
 | --- | ---: | --- |
-| Actual workspace adapter | 27 | State reads, current-project replacement, scene preservation, action routing, validation, room snapshots, undo and camera races |
-| Actual workspace DOM module | 20 | Four panels, full-editor return, retained drafts/focus, safe text/images, prerequisites, sliders, camera/microphone choices and cancellation |
-| Actual camera methods | 6 | Permission/playback/frame/device-enumeration cancellation and disposal of only the stale request's stream |
+| Actual workspace adapter | 58 | State/ownership, bounded edits, imports and races, camera guards, SVG artwork, dictation and routing |
+| Actual workspace DOM module | 38 | Four steps, original-editor preservation, drafts/focus, all new controls, prerequisites, playback, dictation cancellation and safe labels |
+| Actual camera methods | 6 | Permission/playback/frame/device-enumeration cancellation and disposal of only stale request streams |
+| Actual media and artwork state methods | 10 | Source-specific plates, unused-video pause, actual Undo/Redo and preservation of previous art textures |
 
 The toggle tests verify remembered selection, blocked storage, keyboard focus, existing full-editor links, mobile pane state, and preservation of every original element and existing sample listeners using the actual application HTML. Switching modes does not alter scene or hardware state.
 

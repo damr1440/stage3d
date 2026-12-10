@@ -42,7 +42,7 @@
     if (doc.getElementById('s3d-workspace-header')) throw new Error('Stage3D workspace is already mounted.');
 
     let step = 'room', simple = true, destroyed = false, latest = {}, sequence = 0;
-    let historySignature = '', objectSignature = '';
+    let historySignature = '', objectSignature = '', promptRevision = 0;
     const pending = new Set(), pendingOwners = new Map(), bindings = [], owned = [], objectRows = new Map();
     const refs = {};
 
@@ -106,10 +106,10 @@
     function format(value, precision, unit) {
       return Number.isFinite(Number(value)) ? Number(value).toFixed(precision || 0) + (unit || '') : '—';
     }
-    function range(host, label, min, max, increment, read, write, precision, unit) {
+    function range(host, label, min, max, increment, read, write, precision, unit, controlId) {
       const wrap = node('div', 's3d-range-field');
       const top = node('div', 's3d-field-top');
-      const id = 's3d-field-' + (++sequence);
+      const id = controlId || 's3d-field-' + (++sequence);
       const name = node('label', '', label); name.htmlFor = id;
       const output = node('output', 's3d-field-output'); output.setAttribute('for', id);
       top.append(name, output);
@@ -123,6 +123,29 @@
         const value = Number(read(state));
         if (doc.activeElement !== input && Number.isFinite(value)) { input.value = String(Math.max(min, Math.min(max, value))); putText(output, format(value, precision, unit)); }
       });
+      return input;
+    }
+    function numberField(host, label, id, min, max, increment, read, write) {
+      const wrap = node('label', 's3d-number-field'); wrap.appendChild(node('span', '', label));
+      const input = node('input', 's3d-number'); input.id = id; input.type = 'number';
+      input.min = String(min); input.max = String(max); input.step = String(increment); input.setAttribute('aria-label', label);
+      input.addEventListener('change', () => {
+        const value = Number(input.value);
+        if (input.value.trim() && Number.isFinite(value) && value >= min && value <= max) write(value);
+        else { if (adapter.notify) adapter.notify('Enter a value between ' + min + ' and ' + max + '.'); refresh(); }
+      });
+      input.addEventListener('keydown', event => event.stopPropagation());
+      wrap.appendChild(input); host.appendChild(wrap);
+      bindings.push(state => { const value = read(state); if (doc.activeElement !== input && Number.isFinite(value)) input.value = String(Number(value.toFixed(3))); });
+      return input;
+    }
+    function colorField(host, label, read, write, id) {
+      const wrap = node('label', 's3d-color-field'); wrap.appendChild(node('span', '', label));
+      const input = node('input'); input.type = 'color'; if (id) input.id = id; input.setAttribute('aria-label', label);
+      input.addEventListener('change', () => write(input.value));
+      input.addEventListener('keydown', event => event.stopPropagation());
+      wrap.appendChild(input); host.appendChild(wrap);
+      bindings.push(state => { const value = read(state); if (doc.activeElement !== input && /^#[a-f0-9]{6}$/i.test(value || '')) input.value = value; });
       return input;
     }
     function select(host, label, options, read, write) {
@@ -149,7 +172,7 @@
     async function run(action, ...args) {
       if (destroyed) return false;
       if (typeof adapter[action] !== 'function') { if (adapter.notify) adapter.notify('This control is unavailable in the current studio.'); return false; }
-      const serial = ['build', 'refine', 'direct', 'startCamera', 'record', 'exportBlender', 'exportVideo', 'matchBlur'];
+      const serial = ['build', 'refine', 'direct', 'startCamera', 'record', 'exportBlender', 'exportVideo', 'matchBlur', 'customArtwork', 'presenterAction', 'uploadPresenter'];
       if (serial.includes(action) && pending.has(action)) return false;
       // Cancelling permission setup must not leave the UI locked until a browser prompt settles.
       if (action === 'stopCamera') { pending.delete('startCamera'); pendingOwners.delete('startCamera'); }
@@ -167,6 +190,10 @@
       }
     }
     function resize() { if (!destroyed && typeof adapter.resize === 'function') adapter.resize(); }
+    function cancelDictation() {
+      if (destroyed || (!pending.has('dictate') && !latest.listening)) return;
+      pendingOwners.delete('dictate'); pending.delete('dictate'); run('stopDictation');
+    }
 
     const header = node('header', 's3d-workspace-chrome s3d-header'); header.id = 's3d-workspace-header'; owned.push(header);
     const brand = node('div', 's3d-brand');
@@ -281,6 +308,13 @@
       frame.append(image, empty, node('span', 's3d-frame-letter', letter), node('figcaption', '', label)); references.appendChild(frame); refs[key] = { frame, image, empty };
     }
     refs.referenceLabel = note('Two overlapping views work best.', 's3d-reference-note'); panels.room.appendChild(refs.referenceLabel);
+    const replaceRow = row(panels.room, 's3d-reference-replace');
+    for (const slot of ['A', 'B']) {
+      const input = node('input'); input.type = 'file'; input.accept = 'image/png,image/jpeg,image/webp,image/avif'; input.hidden = true;
+      input.id = 's3d-frame-' + slot.toLowerCase() + '-input'; input.setAttribute('aria-label', 'Choose reference view ' + slot);
+      input.addEventListener('change', () => { const file = input.files && input.files[0]; input.value = ''; if (file) run('importFrame', slot, file); });
+      replaceRow.append(textButton('Replace ' + slot, 's3d-text-button', () => input.click(), 'photo'), input);
+    }
     const sourceMore = disclosure(panels.room, 'Use a camera or example');
     const captureRow = row(sourceMore); captureRow.append(actionButton('Capture view A', 'captureFrame', ['A'], 's3d-outline', 'camera'), actionButton('Capture view B', 'captureFrame', ['B'], 's3d-outline', 'camera'));
     sourceMore.appendChild(note('Move the camera before the second capture. Camera permission is requested only when you choose capture.'));
@@ -295,8 +329,15 @@
     refs.cancel = actionButton('Stop comparison', 'cancel', [], 's3d-stop s3d-wide', 'stop'); refs.cancel.id = 's3d-cancel'; refs.cancel.hidden = true; buildBlock.appendChild(refs.cancel);
     refs.buildNote = note('Add room references to begin.'); buildBlock.appendChild(refs.buildNote);
     refs.score = node('p', 's3d-score'); buildBlock.appendChild(refs.score);
-    refs.history = node('div', 's3d-history'); buildBlock.appendChild(refs.history);
-    const calibrationLink = actionButton('Corner calibration', 'advanced', ['calibration'], 's3d-text-button'); buildBlock.appendChild(calibrationLink);
+    const historyBody = disclosure(buildBlock, 'Recent comparisons'); refs.historyDetails = historyBody.parentElement;
+    refs.history = node('div', 's3d-history'); historyBody.appendChild(refs.history);
+    historyBody.appendChild(note('Scores measure sampled RGB visual agreement with the reference. They do not measure geometric accuracy.'));
+    const compareTools = disclosure(panels.room, 'Comparison & room alignment');
+    refs.compareWipe = range(compareTools, 'Reference / 3D wipe', 5, 95, 1, s => (s.comparePosition ?? 0.5) * 100, value => run('comparePosition', value / 100), 0, '%', 's3d-compare-wipe');
+    refs.compareWipeNote = note('Turn on Compare to move the divider between the reference and your rendered set.'); compareTools.appendChild(refs.compareWipeNote);
+    refs.refinePasses = select(compareTools, 'Maximum AI refinement passes', [['1', '1 pass · lowest usage'], ['2', '2 passes'], ['3', '3 passes · more comparisons']], s => s.refinePasses ?? 3, value => run('refinePasses', Number(value))); refs.refinePasses.id = 's3d-refine-passes';
+    compareTools.appendChild(note('Local matching works independently. Optional AI passes use your existing consent and quota settings.'));
+    refs.calibrateRoom = actionButton('Align room corners', 'calibrateRoom', [], 's3d-outline s3d-wide', 'room'); refs.calibrateRoom.id = 's3d-calibrate-room'; compareTools.appendChild(refs.calibrateRoom);
 
     // EDIT — one directorial prompt and a concise, contextual object toolset.
     heading(panels.edit, '02 / ART DIRECTION', 'Make it your set.', 'Change the room, place an object, or describe the shot you have in mind.');
@@ -306,22 +347,65 @@
     const promptFoot = node('div', 's3d-prompt-foot'); promptFoot.appendChild(node('span', '', 'Enter to apply · Shift+Enter for a new line'));
     refs.apply = textButton('Apply edit', 's3d-primary', null, 'arrow'); refs.apply.type = 'submit'; refs.apply.id = 's3d-apply-edit'; promptFoot.appendChild(refs.apply);
     promptBox.append(promptLabel, refs.prompt, promptFoot);
+    refs.prompt.addEventListener('input', () => { promptRevision++; });
+    const voiceActions = row(promptBox, 's3d-voice-actions');
+    refs.dictate = textButton('Dictate edit', 's3d-text-button', async () => {
+      if (destroyed || !latest.voiceSupported || pending.has('dictate') || typeof adapter.dictate !== 'function') return;
+      const original = refs.prompt.value, revision = promptRevision, owner = {};
+      pendingOwners.set('dictate', owner); pending.add('dictate'); refresh();
+      try {
+        const spoken = await adapter.dictate();
+        if (destroyed || pendingOwners.get('dictate') !== owner || typeof spoken !== 'string' || !spoken.trim()) return;
+        if (refs.prompt.value !== original || revision !== promptRevision) {
+          if (adapter.notify) adapter.notify('Your typed draft has been kept. Dictate again when you are ready.');
+          return;
+        }
+        const draft = [original.trimEnd(), spoken.trim()].filter(Boolean).join(' ');
+        if (draft.length > 1500) { if (adapter.notify) adapter.notify('The combined edit is over 1,500 characters. Your draft has been kept.'); return; }
+        refs.prompt.value = draft; promptRevision++;
+      } catch (error) {
+        if (!destroyed && pendingOwners.get('dictate') === owner && adapter.notify) adapter.notify(error && error.message ? error.message : 'Voice input could not finish. You can type your edit.');
+      } finally {
+        if (pendingOwners.get('dictate') === owner) { pendingOwners.delete('dictate'); pending.delete('dictate'); }
+        refresh();
+      }
+    }); refs.dictate.id = 's3d-dictate';
+    refs.stopDictation = textButton('Stop dictation', 's3d-text-button', cancelDictation, 'stop'); refs.stopDictation.id = 's3d-stop-dictation'; voiceActions.append(refs.dictate, refs.stopDictation);
+    refs.voiceNote = note('Optional dictation may send audio to your browser’s speech service. Review the text before applying it.', 's3d-voice-note'); promptBox.appendChild(refs.voiceNote);
     async function submitPrompt(e) {
       if (e) e.preventDefault(); const text = refs.prompt.value.trim(); if (!text || pending.has('direct')) return;
       if (text.length > 1500) { if (adapter.notify) adapter.notify('Keep your edit under 1,500 characters. Your draft has been kept.'); return; }
       const original = refs.prompt.value;
-      if (await run('direct', text)) { if (refs.prompt.value === original) refs.prompt.value = ''; }
+      if (await run('direct', text)) { if (refs.prompt.value === original) { refs.prompt.value = ''; promptRevision++; } }
     }
     promptBox.addEventListener('submit', submitPrompt);
     refs.prompt.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) submitPrompt(e); });
     const suggestions = row(panels.edit, 's3d-suggestions');
     for (const [label, text] of [['More spacious', 'make room more spacious'], ['Warm sunset', 'warm sunset lighting'], ['Change wall art', 'change picture on wall to ocean']]) {
-      suggestions.appendChild(textButton(label, 's3d-chip', () => { refs.prompt.value = text; refs.prompt.focus(); }));
+      suggestions.appendChild(textButton(label, 's3d-chip', () => { refs.prompt.value = text; promptRevision++; refs.prompt.focus(); }));
     }
     const add = section(panels.edit, 'Add a little character');
     const props = row(add, 's3d-prop-grid');
-    for (const [kind, label] of [['plant', 'Plant'], ['lamp', 'Lamp'], ['sofa', 'Sofa'], ['bookshelf', 'Shelf']]) props.appendChild(actionButton(label, 'addProp', [kind], 's3d-outline', 'plus'));
+    for (const [kind, label] of [['plant', 'Plant'], ['lamp', 'Lamp'], ['sofa', 'Sofa'], ['bookshelf', 'Shelf'], ['table', 'Table'], ['neon', 'Neon']]) props.appendChild(actionButton(label, 'addProp', [kind], 's3d-outline', 'plus'));
     range(add, 'Room spaciousness', 0.8, 2.2, 0.05, s => s.spaciousness ?? 1, v => run('spaciousness', v), 2, '×');
+    const artwork = disclosure(panels.edit, 'Wall art & personal images');
+    const artStyles = row(artwork, 's3d-example-grid');
+    for (const [style, label] of [['bauhaus', 'Warm geometry'], ['ocean', 'Ocean'], ['tokyo', 'Neon city'], ['botanical', 'Botanical'], ['mono', 'Monochrome'], ['gold', 'Gold abstract']]) {
+      const button = actionButton(label, 'wallArt', [style], 's3d-example', 'photo'); button.dataset.artStyle = style; artStyles.appendChild(button);
+    }
+    const artworkInput = node('input'); artworkInput.type = 'file'; artworkInput.accept = 'image/png,image/jpeg,image/webp,image/avif'; artworkInput.hidden = true; artworkInput.id = 's3d-artwork-input'; artworkInput.setAttribute('aria-label', 'Choose wall artwork');
+    artworkInput.addEventListener('change', () => { const file = artworkInput.files && artworkInput.files[0]; artworkInput.value = ''; if (file) run('uploadArtwork', file); });
+    artwork.append(textButton('Use my own image', 's3d-outline s3d-wide', () => artworkInput.click(), 'upload'), artworkInput, note('Your image stays local unless you later choose an AI action that includes the scene.'));
+    const artForm = node('form', 's3d-inline-form'); const artLabel = node('label', 's3d-field-label', 'Or describe new artwork'); artLabel.htmlFor = 's3d-artwork-prompt';
+    refs.artPrompt = node('textarea', 's3d-prompt s3d-small-prompt'); refs.artPrompt.id = 's3d-artwork-prompt'; refs.artPrompt.rows = 2; refs.artPrompt.maxLength = 800; refs.artPrompt.placeholder = 'A quiet ocean at sunset, with fine gold lines…';
+    refs.artPrompt.addEventListener('keydown', event => event.stopPropagation());
+    refs.createArtwork = textButton('Create artwork with AI', 's3d-outline s3d-wide', null, 'photo'); refs.createArtwork.type = 'submit'; refs.createArtwork.id = 's3d-create-artwork';
+    artForm.append(artLabel, refs.artPrompt, refs.createArtwork); artwork.append(artForm, note('Optional AI action. Existing consent, availability and quota limits apply.'));
+    artForm.addEventListener('submit', async event => {
+      event.preventDefault(); const original = refs.artPrompt.value, prompt = original.trim();
+      if (!prompt || prompt.length > 800 || pending.has('customArtwork')) return;
+      if (await run('customArtwork', prompt)) { if (refs.artPrompt.value === original) refs.artPrompt.value = ''; }
+    });
     const objectSection = section(panels.edit, 'Objects in your scene');
     refs.objectList = node('div', 's3d-object-list'); refs.objectList.setAttribute('aria-label', 'Scene objects'); objectSection.appendChild(refs.objectList);
     refs.objectEmpty = note('Select an object in the preview or add one above.'); objectSection.appendChild(refs.objectEmpty);
@@ -335,17 +419,45 @@
     }
     const selectedActions = row(refs.selection, 's3d-selection-actions');
     selectedActions.append(actionButton('Focus', 'objectCommand', ['focus'], 's3d-text-button'), actionButton('Duplicate', 'objectCommand', ['duplicate'], 's3d-text-button'), actionButton('Remove', 'objectCommand', ['remove'], 's3d-text-button s3d-danger-text'));
-    refs.selection.appendChild(actionButton('More object controls', 'advanced', ['object'], 's3d-text-button', 'expand'));
+    const objectFine = disclosure(refs.selection, 'Position, rotation & materials');
+    const nameLabel = node('label', 's3d-text-field'); nameLabel.appendChild(node('span', 's3d-field-label', 'Object name'));
+    const depthActions = row(objectFine, 's3d-depth-actions');
+    for (const [command, label] of [['moveForward', 'Forward'], ['moveBack', 'Back'], ['rotateLeft', 'Rotate left'], ['rotateRight', 'Rotate right']]) depthActions.appendChild(actionButton(label, 'objectCommand', [command], 's3d-outline'));
+    refs.objectName = node('input', 's3d-text-input'); refs.objectName.id = 's3d-object-name'; refs.objectName.type = 'text'; refs.objectName.maxLength = 100; refs.objectName.setAttribute('aria-label', 'Object name');
+    refs.objectName.addEventListener('change', () => run('objectSettings', { name: refs.objectName.value })); refs.objectName.addEventListener('keydown', event => event.stopPropagation()); nameLabel.appendChild(refs.objectName); objectFine.appendChild(nameLabel);
+    bindings.push(s => { if (doc.activeElement !== refs.objectName) refs.objectName.value = s.selection?.name || ''; });
+    for (const [field, title, min, max, increment] of [['pos', 'Position', -50, 50, 0.05], ['rot', 'Rotation', -180, 180, 1], ['scale', 'Scale', 0.05, 12, 0.05]]) {
+      const group = node('div', 's3d-axis-group'); group.appendChild(node('h4', 's3d-field-label', title)); const axes = row(group, 's3d-axis-fields');
+      ['X', 'Y', 'Z'].forEach((axis, index) => numberField(axes, title + ' ' + axis, 's3d-object-' + field + axis, min, max, increment, s => s.selection?.[field]?.[index], value => run('objectSettings', { [field + axis]: value })));
+      objectFine.appendChild(group);
+    }
+    colorField(objectFine, 'Object color', s => s.selection?.color, value => run('objectSettings', { color: value }), 's3d-object-color');
+    for (const [key, label, min] of [['roughness', 'Surface roughness', 0.04], ['metallic', 'Metallic finish', 0], ['opacity', 'Object opacity', 0]]) range(objectFine, label, min, 1, 0.02, s => s.selection?.[key], value => run('objectSettings', { [key]: value }), 2, '', 's3d-object-' + key);
+    toggle(objectFine, 'Show this object', '', s => s.selection?.visible !== false, value => run('objectSettings', { visible: value }));
+    const walkTools = disclosure(panels.edit, 'Walk through the set');
+    refs.enterWalk = actionButton('Enter walkthrough', 'walk', [true], 's3d-outline s3d-wide', 'walk'); walkTools.appendChild(refs.enterWalk);
+    toggle(walkTools, 'Stay inside the room', 'Room boundaries do not add furniture collisions.', s => s.walkBounds !== false, value => run('walkBounds', value));
+    refs.walkButtons = [];
+    const walkPad = row(walkTools, 's3d-walk-pad');
+    for (const [direction, label] of [['forward', 'Forward'], ['back', 'Back'], ['left', 'Left'], ['right', 'Right'], ['up', 'Rise'], ['down', 'Lower'], ['lookLeft', 'Look left'], ['lookRight', 'Look right']]) {
+      const button = actionButton(label, 'walkStep', [direction], 's3d-outline'); button.id = 's3d-walk-' + direction; refs.walkButtons.push(button); walkPad.appendChild(button);
+    }
+    walkTools.appendChild(note('Use these touch-friendly steps, or WASD and drag-to-look. Choose Orbit above the preview to leave walkthrough.'));
 
     // CAMERA — useful controls first, exact settings available without crowding the scene.
     heading(panels.camera, '03 / THE SHOT', 'Find the right frame.', 'Set the angle, soften the background, and shape the light.');
     const framing = section(panels.camera, 'Framing');
-    select(framing, 'Shot width', [['', 'Custom framing'], ['60', 'Wide · show the room'], ['42', 'Natural · balanced view'], ['28', 'Close · focus on the subject']], s => [60, 42, 28].includes(Number(s.camera && s.camera.fov)) ? s.camera.fov : '', v => { if (v) run('camera', { fov: Number(v) }); });
+    const lensButtons = row(framing, 's3d-lens-grid'); lensButtons.setAttribute('role', 'group'); lensButtons.setAttribute('aria-label', 'Lens framing presets');
+    for (const [mm, label] of [[24, 'Wide'], [35, 'Natural'], [50, 'Close'], [85, 'Detail']]) {
+      const button = actionButton(label, 'lens', [mm], 's3d-outline'); button.id = 's3d-lens-' + mm; lensButtons.appendChild(button);
+    }
     range(framing, 'Camera distance', 0.5, 30, 0.1, s => s.camera && s.camera.dist, v => run('camera', { dist: v }), 1);
     const focus = section(panels.camera, 'Focus & softness');
     range(focus, 'Focus distance', 0.2, 30, 0.1, s => s.camera && s.camera.focusDist, v => run('camera', { focusDist: v }), 1);
     range(focus, 'Background blur', 0, 1, 0.01, s => s.camera && s.camera.dofStrength, v => run('camera', { dofStrength: v }), 2);
     refs.matchBlur = actionButton('Match reference blur', 'matchBlur', [], 's3d-text-button', 'compare'); focus.appendChild(refs.matchBlur);
+    refs.blurStatus = note('', 's3d-light-status'); refs.blurStatus.id = 's3d-blur-status'; refs.blurStatus.setAttribute('aria-live', 'polite'); focus.appendChild(refs.blurStatus);
+    refs.focusSelected = actionButton('Focus on selected object', 'focusSelected', [], 's3d-text-button', 'focus'); refs.focusSelected.id = 's3d-focus-selected'; focus.appendChild(refs.focusSelected);
     const lighting = section(panels.camera, 'Lighting');
     const moods = row(lighting, 's3d-mood-grid');
     for (const [key, label] of [['daylight', 'Daylight'], ['sunset', 'Golden hour'], ['night', 'Night'], ['gallery', 'Soft gallery']]) {
@@ -354,11 +466,22 @@
     }
     range(lighting, 'Key light strength', 0, 4.5, 0.05, s => s.lighting && s.lighting.keyIntensity, v => run('light', { keyIntensity: v }), 2);
     const fine = disclosure(panels.camera, 'Fine camera & lighting controls');
+    select(fine, 'Shot width', [['', 'Custom framing'], ['60', 'Wide · show the room'], ['42', 'Natural · balanced view'], ['28', 'Close · focus on the subject']], s => [60, 42, 28].includes(Number(s.camera && s.camera.fov)) ? s.camera.fov : '', v => { if (v) run('camera', { fov: Number(v) }); });
     for (const [label, key, lo, hi, inc, precision, unit] of [
       ['Field of view', 'fov', 18, 90, 0.5, 1, '°'], ['Camera yaw', 'yaw', -180, 180, 1, 0, '°'],
       ['Camera pitch', 'pitch', -80, 80, 0.5, 1, '°'], ['Camera roll', 'roll', -45, 45, 0.5, 1, '°'],
       ['Focus depth range', 'focusRange', 0.1, 20, 0.1, 1, '']
     ]) range(fine, label, lo, hi, inc, s => s.camera && s.camera[key], v => run('camera', { [key]: v }), precision, unit);
+    const targetGroup = node('div', 's3d-axis-group'); targetGroup.appendChild(node('h4', 's3d-field-label', 'Camera target'));
+    const targetAxes = row(targetGroup, 's3d-axis-fields');
+    ['X', 'Y', 'Z'].forEach((axis, index) => numberField(targetAxes, 'Target ' + axis, 's3d-camera-target-' + axis, -50, 50, 0.1, s => s.camera?.target?.[index] ?? 0, value => {
+      const target = [...(latest.camera?.target || [0, 0, 0])]; target[index] = value; run('camera', { target });
+    })); fine.appendChild(targetGroup);
+    const moreMoods = row(fine, 's3d-mood-grid');
+    for (const [key, label] of [['neon', 'Neon'], ['dramatic', 'Dramatic']]) {
+      const button = actionButton(label, 'mood', [key], 's3d-mood'); button.dataset.mood = key;
+      button.insertBefore(node('span', 's3d-mood-swatch'), button.firstChild); moreMoods.appendChild(button);
+    }
     for (const [label, key, lo, hi, inc, precision, unit] of [
       ['Key light direction', 'keyAzimuth', -180, 180, 1, 0, '°'], ['Key light height', 'keyElevation', 12, 80, 1, 0, '°'],
       ['Fill light', 'fillIntensity', 0, 3, 0.05, 2, ''], ['Rim light', 'rimIntensity', 0, 4, 0.05, 2, ''],
@@ -369,12 +492,11 @@
     color.addEventListener('change', () => run('light', { keyColor: color.value })); colorRow.appendChild(color); fine.appendChild(colorRow);
     bindings.push(s => { const v = s.lighting && s.lighting.keyColor; if (doc.activeElement !== color && /^#[a-f0-9]{6}$/i.test(v || '')) color.value = v; });
     const cameraPresets = row(fine); cameraPresets.append(actionButton('Save this camera', 'saveCamera', [], 's3d-outline', 'save'), actionButton('Recall camera', 'recallCamera', [], 's3d-outline', 'undo'));
-    fine.appendChild(note('Distances are scene units. Blur comparison is an estimate.'));
-    panels.camera.appendChild(actionButton('Full camera editor', 'advanced', ['camera'], 's3d-text-button', 'expand'));
+    fine.appendChild(note('Distances are scene units. Lens buttons provide framing presets within the displayed field-of-view range. Blur comparison is an estimate.'));
 
     // RECORD — hardware activation remains an explicit action.
     heading(panels.record, '04 / ON SET', 'Ready when you are.', 'Bring yourself into the scene, record a take, or continue in Blender.');
-    const presenter = section(panels.record, 'Your camera');
+    const presenter = section(panels.record, 'Presenter source');
     refs.cameraStart = textButton('Add yourself to the set', 's3d-primary s3d-wide', () => run('startCamera', { audio: refs.microphone.checked }), 'camera'); refs.cameraStart.id = 's3d-start-camera'; presenter.appendChild(refs.cameraStart);
     refs.cameraStop = actionButton('Stop camera & microphone', 'stopCamera', [], 's3d-stop s3d-wide', 'stop'); presenter.appendChild(refs.cameraStop);
     presenter.appendChild(note('Camera access starts only when you choose it.'));
@@ -385,15 +507,41 @@
     const micCopy = node('span'); micCopy.appendChild(node('strong', '', 'Include microphone'));
     refs.microphoneNote = note('Off by default. Applies when you start the camera.'); micCopy.appendChild(refs.microphoneNote);
     micLabel.append(refs.microphone, micCopy); presenter.appendChild(micLabel);
-    select(presenter, 'Background removal', [['green', 'Green screen'], ['adaptive', 'Adaptive matte · local'], ['original', 'Keep original background']], s => s.presenterMode || 'adaptive', v => run('presenterMode', v));
+    const presenterInput = node('input'); presenterInput.type = 'file'; presenterInput.accept = 'image/png,image/jpeg,image/webp,image/avif,video/mp4,video/webm,video/quicktime'; presenterInput.hidden = true; presenterInput.id = 's3d-presenter-input'; presenterInput.setAttribute('aria-label', 'Choose a presenter photo or video');
+    presenterInput.addEventListener('change', () => { const file = presenterInput.files && presenterInput.files[0]; presenterInput.value = ''; if (file) run('uploadPresenter', file); });
+    refs.uploadPresenter = textButton('Use a photo or video', 's3d-outline s3d-wide', () => presenterInput.click(), 'upload'); refs.uploadPresenter.id = 's3d-upload-presenter'; presenter.append(refs.uploadPresenter, presenterInput);
+    presenter.appendChild(note('Images up to 20 MB. MP4, WebM or QuickTime clips up to 128 MB and 10 minutes. Clip audio is muted. Files stay local unless you choose an AI action that includes them.'));
+    refs.presenterSource = note('Choose a live camera, portrait or clip.'); presenter.appendChild(refs.presenterSource);
+    refs.presenterMode = select(presenter, 'Background removal', [['green', 'Green screen'], ['adaptive', 'Adaptive matte · local'], ['original', 'Keep original background'], ['custom', 'Detailed matte settings']], s => s.presenterMode || 'adaptive', value => {
+      if (value === 'custom') optionalLight.parentElement.open = true;
+      else run('presenterMode', value);
+    });
     toggle(presenter, 'Follow my lighting', 'Match the set locally. No continuous camera uploads.', s => s.followLighting, v => run('followLighting', v));
     refs.lightStatus = note('Camera is off.', 's3d-light-status'); presenter.appendChild(refs.lightStatus);
-    const optionalLight = disclosure(presenter, 'More presenter controls');
+    const optionalLight = disclosure(presenter, 'Presenter matte & placement');
     refs.matchLight = actionButton('Analyze one frame with AI', 'matchLight', [], 's3d-outline', 'light'); optionalLight.appendChild(refs.matchLight);
     optionalLight.appendChild(note('Optional AI processing follows your existing consent settings.'));
-    optionalLight.appendChild(actionButton('Detailed matte controls', 'advanced', ['presenter'], 's3d-text-button', 'expand'));
+    refs.presenterSettings = node('fieldset', 's3d-presenter-settings'); refs.presenterSettings.id = 's3d-presenter-settings'; optionalLight.appendChild(refs.presenterSettings);
+    refs.presenterSettings.appendChild(node('legend', 's3d-field-label', 'Background & subject controls'));
+    select(refs.presenterSettings, 'Matte method', [['6', 'Adaptive person matte · local'], ['0', 'Chroma key · green or blue'], ['4', 'Clean room difference'], ['5', 'Automatic color key'], ['1', 'Remove dark background'], ['2', 'Remove white background'], ['3', 'Keep original frame']], s => s.presenter?.keyMode ?? 6, value => run('presenterSettings', { keyMode: Number(value) }));
+    colorField(refs.presenterSettings, 'Backdrop key color', s => s.presenter?.keyColor, value => run('presenterSettings', { keyColor: value }), 's3d-presenter-key-color');
+    const matteActions = row(refs.presenterSettings);
+    refs.sampleKey = actionButton('Sample backdrop', 'presenterAction', ['sampleKey'], 's3d-outline'); refs.sampleKey.id = 's3d-sample-key';
+    refs.cleanPlate = actionButton('Capture empty room', 'presenterAction', ['cleanPlate'], 's3d-outline'); refs.cleanPlate.id = 's3d-clean-plate'; matteActions.append(refs.sampleKey, refs.cleanPlate);
+    refs.cleanPlateNote = note('Capture an empty-room plate before choosing Clean room difference. Step out, keep the camera fixed, capture, then return to your mark.'); refs.presenterSettings.appendChild(refs.cleanPlateNote);
+    for (const [key, label, min, max, increment] of [
+      ['similarity', 'Backdrop tolerance', 0.04, 0.72, 0.01], ['smoothness', 'Edge softness', 0.01, 0.45, 0.01],
+      ['spill', 'Color spill suppression', 0, 1, 0.02], ['choke', 'Edge shrink / expand', -0.25, 0.25, 0.01],
+      ['sceneBlend', 'Match scene lighting', 0, 1, 0.02], ['lightWrap', 'Light wrap', 0, 1.4, 0.02],
+      ['exposure', 'Presenter exposure', 0.4, 1.8, 0.02], ['saturation', 'Presenter saturation', 0, 1.8, 0.02],
+      ['width', 'Presenter width', 0.8, 7, 0.05], ['height', 'Presenter height', 0.5, 5, 0.05]
+    ]) range(refs.presenterSettings, label, min, max, increment, s => s.presenter?.[key], value => run('presenterSettings', { [key]: value }), 2, '', 's3d-presenter-' + key);
+    for (const [key, label] of [['groundShadow', 'Contact shadow'], ['billboard', 'Face the scene camera'], ['flipX', 'Mirror presenter'], ['matteView', 'Inspect black-and-white matte']]) toggle(refs.presenterSettings, label, '', s => !!s.presenter?.[key], value => run('presenterSettings', { [key]: value }));
+    const placementActions = row(refs.presenterSettings);
+    placementActions.append(actionButton('Blend into set', 'presenterAction', ['autoBlend'], 's3d-outline'), actionButton('Frame presenter', 'presenterAction', ['frame'], 's3d-outline', 'focus'));
     const output = section(panels.record, 'Your output');
     select(output, 'Frame shape', [['16:9', '16:9 · landscape'], ['9:16', '9:16 · vertical'], ['1:1', '1:1 · square'], ['4:5', '4:5 · portrait'], ['21:9', '21:9 · cinematic']], s => s.aspect || '16:9', v => run('setAspect', v));
+    refs.playback = actionButton('Play scene', 'playback', [], 's3d-outline s3d-wide', 'film'); refs.playback.id = 's3d-playback'; refs.playback.title = 'Preview imported clips and animated tracks'; output.appendChild(refs.playback);
     refs.record = actionButton('Record a take', 'record', [], 's3d-record-button s3d-wide', 'record'); refs.record.id = 's3d-record'; output.appendChild(refs.record);
     refs.recordLabel = refs.record.querySelector('span');
     refs.recordNote = note('Records the live set using your browser’s supported format.'); output.appendChild(refs.recordNote);
@@ -403,11 +551,16 @@
     const blender = section(panels.record, 'Continue in Blender');
     blender.appendChild(note('Editable meshes, selected images, camera and lights. Live presenter layers are excluded.'));
     refs.blender = actionButton('Export Blender scene', 'exportBlender', [], 's3d-outline s3d-wide', 'box'); refs.blender.id = 's3d-export-blender'; blender.appendChild(refs.blender);
+    const blenderGuide = disclosure(blender, 'Open your set in Blender');
+    const blenderSteps = node('ol', 's3d-instructions');
+    for (const instruction of ['Export the current scene to download its .py importer.', 'In Blender, choose Scripting, open the downloaded file, then Run Script.', 'The importer creates a new scene with editable geometry, camera and lights. Save it as a .blend project.']) blenderSteps.appendChild(node('li', '', instruction));
+    blenderGuide.append(blenderSteps, note('This exports the current evaluated frame. Live presenter layers are omitted; shader appearance can differ between renderers.'));
     const exportMore = disclosure(panels.record, 'More export options');
     exportMore.append(actionButton('Render an animated video', 'exportVideo', [], 's3d-outline s3d-wide', 'film'), actionButton('Save editable project', 'save', [], 's3d-text-button', 'save'));
 
     function setStep(next) {
       if (destroyed || !STEPS.includes(next)) return false;
+      if (step === 'edit' && next !== 'edit') cancelDictation();
       const changed = step !== next; step = next;
       for (let i = 0; i < STEPS.length; i++) {
         const active = STEPS[i] === step;
@@ -421,6 +574,7 @@
     function setMode(mode, remember = true) {
       if (mode === 'full') mode = 'advanced'; // Existing advanced-tool links use this alias.
       if (destroyed || !['simple', 'advanced'].includes(mode)) return false;
+      if (mode === 'advanced') cancelDictation();
       const restoreFocus = modeSwitch.contains(doc.activeElement);
       simple = mode === 'simple'; doc.body.classList.toggle('simple-studio', simple);
       advancedBar.hidden = simple;
@@ -462,13 +616,20 @@
     }
     function syncHistory(state) {
       const history = Array.isArray(state.history) ? state.history.slice(-4) : [];
-      const signature = JSON.stringify(history.map(h => [h.label, h.thumb]));
+      refs.historyDetails.hidden = !history.length;
+      const signature = JSON.stringify(history.map(h => [h.label, h.thumb, h.score, h.critique, h.source, h.accepted]));
       if (signature === historySignature) return;
       historySignature = signature; refs.history.replaceChildren();
       for (const item of history) {
         const figure = node('figure', 's3d-history-item');
         const image = node('img'); image.alt = String(item.label || 'Reference comparison'); updateImage(image, item.thumb);
-        figure.append(image, node('figcaption', '', item.label || 'Comparison')); refs.history.appendChild(figure);
+        const score = Number.isFinite(item.score) ? ' · ' + item.score.toFixed(1) + '%' : '';
+        figure.append(image, node('figcaption', '', (item.label || 'Comparison') + score));
+        const source = item.source === 'remote' ? 'AI' : (item.source === 'local' ? 'Local' : '');
+        const decision = item.accepted === true ? 'Accepted' : (item.accepted === false ? 'Rejected' : '');
+        if (source || decision) figure.appendChild(note([source, decision].filter(Boolean).join(' · '), 's3d-history-meta'));
+        if (item.critique) figure.appendChild(note(String(item.critique).slice(0, 600), 's3d-history-critique'));
+        refs.history.appendChild(figure);
       }
     }
     function refresh() {
@@ -492,6 +653,10 @@
       refs.build.disabled = !renderer || !s.hasFrames || matching;
       refs.refine.disabled = !renderer || !s.hasRoom || matching;
       refs.compare.disabled = !renderer || !s.hasFrames || !s.hasRoom;
+      refs.compare.setAttribute('aria-pressed', String(!!s.compareActive));
+      refs.compareWipe.disabled = !renderer || !s.compareActive;
+      refs.refinePasses.disabled = matching;
+      refs.calibrateRoom.disabled = !renderer || !s.hasRoom;
       refs.cancel.hidden = !matching; refs.cancel.disabled = pending.has('cancel');
       putText(refs.build.querySelector('span'), matching ? 'Working on your set…' : (s.hasRoom ? 'Rebuild from references' : 'Build my set'));
       putText(refs.buildNote, !renderer ? 'Building and comparison need WebGL2. Your scene stays unchanged.' : (matching ? 'Comparing the reference and render. You can stop at any time.' : (!s.hasFrames ? 'Add room references to begin.' : (s.hasRoom ? 'Refine keeps your edits. Rebuild creates a new room from the references.' : 'Creates an approximate room and editable props. Hidden surfaces remain estimates.'))));
@@ -499,14 +664,34 @@
       refs.score.hidden = !Number.isFinite(s.score);
       syncHistory(s); syncObjects(s);
       refs.apply.disabled = pending.has('direct'); putText(refs.apply.querySelector('span'), pending.has('direct') ? 'Applying…' : 'Apply edit');
-      refs.matchBlur.disabled = !renderer || !s.hasFrames || matching || pending.has('matchBlur');
-      refs.cameraStart.hidden = !!s.webcamActive || cameraPending; refs.cameraStart.disabled = !renderer || cameraPending;
+      const listening = !!s.listening || pending.has('dictate');
+      refs.dictate.disabled = !s.voiceSupported || listening; refs.stopDictation.hidden = !listening;
+      putText(refs.dictate.querySelector('span'), listening ? 'Listening…' : 'Dictate edit');
+      putText(refs.voiceNote, s.voiceSupported ? 'Optional dictation may send audio to your browser’s speech service. Review the text before applying it.' : 'Voice dictation is unavailable in this browser. Type your edit above.');
+      refs.createArtwork.disabled = !s.remoteReady || pending.has('customArtwork');
+      putText(refs.createArtwork.querySelector('span'), pending.has('customArtwork') ? 'Creating artwork…' : 'Create artwork with AI');
+      refs.createArtwork.title = s.remoteReady ? 'Generate artwork using the enabled AI connection' : 'Enable optional AI in AI settings to create artwork';
+      refs.enterWalk.disabled = !renderer || !s.hasRoom || !!s.walkActive;
+      refs.walkButtons.forEach(button => { button.disabled = !renderer || !s.hasRoom || !s.walkActive; });
+      refs.matchBlur.disabled = !renderer || !s.hasFrames || matching || !!s.blurRunning || pending.has('matchBlur');
+      putText(refs.blurStatus, s.blurStatus || ''); refs.blurStatus.hidden = !s.blurStatus;
+      refs.focusSelected.disabled = !s.selection;
+      const presenterLoading = !!s.presenterLoading || pending.has('uploadPresenter');
+      refs.cameraStart.hidden = !!s.webcamActive || cameraPending; refs.cameraStart.disabled = !renderer || cameraPending || presenterLoading;
+      refs.uploadPresenter.disabled = !renderer || cameraPending || presenterLoading;
+      putText(refs.uploadPresenter.querySelector('span'), presenterLoading ? 'Loading presenter…' : 'Use a photo or video');
+      putText(refs.presenterSource, presenterLoading ? 'Preparing the selected presenter file…' : (s.presenter ? 'Presenter layer ready. Use Edit to position it in the set.' : 'Choose a live camera, portrait or clip.'));
       refs.cameraStop.hidden = !s.webcamActive && !cameraPending;
       putText(refs.cameraStop.querySelector('span'), cameraPending && !s.webcamActive ? 'Cancel camera setup' : 'Stop camera & microphone');
       refs.microphone.disabled = !!s.webcamActive || cameraPending;
       putText(refs.microphoneNote, s.webcamActive ? (s.microphoneActive ? 'Microphone is active. Stop the camera to change this.' : 'Camera only. Stop and restart to include a microphone.') : 'Off by default. Applies when you start the camera.');
       putText(refs.lightStatus, s.lightStatus || (s.webcamActive ? 'Camera is ready.' : 'Camera is off.'));
       refs.matchLight.disabled = !s.webcamActive;
+      refs.presenterMode.disabled = !s.presenter;
+      refs.presenterSettings.disabled = !s.presenter;
+      putText(refs.cleanPlateNote, s.presenter?.hasCleanPlate ? 'An empty-room plate is ready. Keep the camera fixed for Clean room difference.' : 'Capture an empty-room plate before choosing Clean room difference. Step out, keep the camera fixed, capture, then return to your mark.');
+      refs.playback.disabled = !renderer || pending.has('playback'); refs.playback.setAttribute('aria-pressed', String(!!s.playing));
+      putText(refs.playback.querySelector('span'), s.playing ? 'Pause scene' : 'Play scene');
       refs.record.disabled = !s.recording && (!renderer || pending.has('record'));
       refs.record.classList.toggle('is-recording', !!s.recording);
       putText(refs.recordLabel, s.recording ? 'Stop & save take' : 'Record a take');
@@ -518,12 +703,16 @@
     }
     function destroy() {
       if (destroyed) return; destroyed = true;
-      if (root.removeEventListener) root.removeEventListener('resize', resize);
+      if (pending.has('dictate') && typeof adapter.stopDictation === 'function') {
+        pendingOwners.delete('dictate'); pending.delete('dictate');
+        try { Promise.resolve(adapter.stopDictation()).catch(() => {}); } catch (_) { /* The workspace can still unmount after speech service errors. */ }
+      }
+      if (root.removeEventListener) { root.removeEventListener('resize', resize); root.removeEventListener('blur', cancelDictation); }
       doc.body.classList.remove('simple-studio'); for (const el of owned) el.remove();
       if (typeof adapter.resize === 'function') adapter.resize();
     }
 
-    if (root.addEventListener) root.addEventListener('resize', resize);
+    if (root.addEventListener) { root.addEventListener('resize', resize); root.addEventListener('blur', cancelDictation); }
     let initialMode = 'simple';
     try { if (root.localStorage?.getItem(MODE_PREFERENCE_KEY) === 'advanced') initialMode = 'advanced'; } catch (_) {}
     setMode(initialMode, false);

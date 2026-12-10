@@ -27,9 +27,12 @@ function harness(overrides = {}, options = {}) {
   const state = {
     title: 'My existing studio', rendererReady: true, hasFrames: false, hasRoom: false,
     frameA: '', frameB: '', referenceLabel: 'Choose two room references', matching: false, score: null, history: [],
-    canUndo: false, canRedo: false, objects: [{ id: 'chair', name: 'My chair', type: 'box', visible: true }],
+    compareActive: false, comparePosition: 0.5, refinePasses: 3, walkBounds: true, voiceSupported: false, listening: false, presenterLoading: false,
+    selection: { id: 'chair', name: 'My chair', type: 'box', visible: true, pos: [1, 0, -1], rot: [0, 0, 0], scale: [1, 1, 1], color: '#224466', roughness: 0.5, metallic: 0, opacity: 1 },
+    presenter: null, canUndo: false, canRedo: false, objects: [{ id: 'chair', name: 'My chair', type: 'box', visible: true }],
     selectedId: 'chair', selectedName: 'My chair', walkActive: false, playing: false, aspect: '16:9', spaciousness: 1,
-    camera: { fov: 42, yaw: 18, pitch: 12, roll: 0, dist: 6, focusDist: 6, focusRange: 2, dofStrength: 0.2 },
+    camera: { fov: 42, yaw: 18, pitch: 12, roll: 0, dist: 6, focusDist: 6, focusRange: 2, dofStrength: 0.2, target: [0, 1, 2] },
+    blurStatus: '', blurRunning: false,
     lighting: { keyAzimuth: 36, keyElevation: 48, keyIntensity: 2, keyColor: '#fff4e8', fillIntensity: 0.5, rimIntensity: 1.5, shadowSoftness: 1 },
     webcamActive: false, cameraPending: false, capturePending: false, microphoneActive: false, presenterMode: 'adaptive',
     recording: false, recordTime: '00:00', followLighting: false, lightStatus: 'Local light matcher off', remoteReady: false, status: '',
@@ -39,7 +42,9 @@ function harness(overrides = {}, options = {}) {
   for (const action of ['importFiles', 'captureFrame', 'example', 'build', 'refine', 'cancel', 'compare', 'direct', 'addProp',
     'selectObject', 'objectCommand', 'spaciousness', 'camera', 'light', 'mood', 'saveCamera', 'recallCamera', 'matchBlur',
     'startCamera', 'stopCamera', 'presenterMode', 'followLighting', 'matchLight', 'record', 'cleanFeed', 'exportBlender',
-    'snapshot', 'exportVideo', 'save', 'open', 'undo', 'redo', 'aiSettings', 'advanced', 'walk', 'gizmo', 'setAspect', 'resize', 'notify']) {
+    'snapshot', 'exportVideo', 'save', 'open', 'undo', 'redo', 'aiSettings', 'advanced', 'walk', 'gizmo', 'setAspect', 'resize', 'notify',
+    'importFrame', 'comparePosition', 'refinePasses', 'calibrateRoom', 'objectSettings', 'wallArt', 'uploadArtwork', 'customArtwork',
+    'lens', 'focusSelected', 'presenterSettings', 'presenterAction', 'walkBounds', 'walkStep', 'dictate', 'stopDictation', 'uploadPresenter', 'playback']) {
     adapter[action] = (...args) => { calls.push({ action, args }); if (action === 'notify') state.status = String(args[0]); };
   }
   const originalElements = new Map(Array.from(document.querySelectorAll('[id]')).map(el => [el.id, el]));
@@ -251,6 +256,228 @@ test('photo input forwards both selected files without reading or uploading them
   h.emit(h.byId('s3d-photo-input'), 'change'); await tick();
   const call = h.calls.find(c => c.action === 'importFiles'); assert.deepEqual(plain(call.args[0]), files);
   assert.equal(h.byId('s3d-photo-input').value, '');
+});
+
+test('individual reference replacement forwards the chosen slot and file without touching the other view', async t => {
+  const h = harness({ hasFrames: true, frameA: 'data:image/png;base64,YQ==', frameB: 'data:image/png;base64,Yg==' }); t.after(h.cleanup);
+  const original = plain(h.state);
+  for (const slot of ['A', 'B']) {
+    const input = h.byId('s3d-frame-' + slot.toLowerCase() + '-input');
+    const chosen = { name: 'replacement-' + slot + '.png', type: 'image/png', size: 128 };
+    Object.defineProperty(input, 'files', { value: [chosen], configurable: true });
+    h.emit(input, 'change'); await tick();
+    const call = h.calls.filter(c => c.action === 'importFrame').at(-1);
+    assert.equal(call.args[0], slot); assert.equal(call.args[1], chosen);
+    assert.equal(input.value, '');
+    Object.defineProperty(input, 'files', { value: [], configurable: true });
+    h.emit(input, 'change'); await tick();
+  }
+  assert.equal(h.calls.filter(c => c.action === 'importFrame').length, 2);
+  assert.equal(h.calls.filter(c => ['importFiles', 'captureFrame', 'startCamera', 'build'].includes(c.action)).length, 0);
+  assert.deepEqual(plain(h.state), original);
+});
+
+test('comparison controls keep a chosen pass limit and commit a normalized wipe only on change', async t => {
+  const h = harness({ hasRoom: true, hasFrames: true, compareActive: true, comparePosition: 0.35, refinePasses: 2 }); t.after(h.cleanup);
+  const wipe = h.byId('s3d-compare-wipe'), passes = h.byId('s3d-refine-passes');
+  assert.equal(Number(wipe.value), 35); assert.equal(passes.value, '2');
+  h.focus(wipe); wipe.value = '74'; h.emit(wipe, 'input'); h.controller.refresh();
+  assert.equal(Number(wipe.value), 74); assert.equal(h.calls.filter(c => c.action === 'comparePosition').length, 0);
+  h.emit(wipe, 'change'); await tick();
+  passes.value = '1'; h.emit(passes, 'change'); await tick();
+  assert.deepEqual(h.calls.filter(c => c.action === 'comparePosition').map(c => c.args), [[0.74]]);
+  assert.deepEqual(h.calls.filter(c => c.action === 'refinePasses').map(c => c.args), [[1]]);
+  assert.equal(h.calls.filter(c => c.action === 'build' || c.action === 'refine').length, 0);
+});
+
+test('comparison critique updates even when the history thumbnail and label are unchanged and remains plain text', t => {
+  const hostile = '<img src=x onerror="throw 1">';
+  const h = harness({ history: [{ label: 'Pass 1', thumb: 'data:image/png;base64,YQ==', score: 42.5, critique: 'Align the left wall' }] }); t.after(h.cleanup);
+  let history = h.document.querySelector('.s3d-history');
+  assert.match(history.textContent, /42\.5/); assert.match(history.textContent, /Align the left wall/);
+  h.state.history[0].score = 64.2; h.state.history[0].critique = hostile; h.controller.refresh();
+  history = h.document.querySelector('.s3d-history');
+  assert.match(history.textContent, /64\.2/); assert.ok(history.textContent.includes(hostile));
+  assert.doesNotMatch(history.textContent, /Align the left wall/);
+  assert.equal(history.querySelector('img[src="x"]'), null);
+});
+
+test('calibration, lens and focus controls operate from Simple without activating Advanced or hardware', async t => {
+  const h = harness({ hasRoom: true, hasFrames: true }); t.after(h.cleanup);
+  h.byId('s3d-calibrate-room').click(); await tick();
+  h.controller.setStep('camera'); h.byId('s3d-lens-50').click(); await tick();
+  h.byId('s3d-focus-selected').click(); await tick();
+  assert.deepEqual(h.calls.filter(c => ['calibrateRoom', 'lens', 'focusSelected'].includes(c.action)).map(c => [c.action, plain(c.args)]),
+    [['calibrateRoom', []], ['lens', [50]], ['focusSelected', []]]);
+  assert.ok(h.document.body.classList.contains('simple-studio'));
+  assert.equal(h.byId('s3d-mode-simple').getAttribute('aria-pressed'), 'true');
+  assert.equal(h.calls.filter(c => ['advanced', 'startCamera', 'captureFrame', 'build'].includes(c.action)).length, 0);
+});
+
+test('fine object controls preserve focused input through refresh and submit only the changed property', async t => {
+  const h = harness(); t.after(h.cleanup); h.controller.setStep('edit');
+  const pos = h.byId('s3d-object-posX'), name = h.byId('s3d-object-name');
+  h.focus(pos); pos.value = '-2.5'; h.emit(pos, 'input'); h.controller.refresh();
+  assert.equal(pos.value, '-2.5'); assert.equal(h.calls.filter(c => c.action === 'objectSettings').length, 0);
+  h.emit(pos, 'change'); await tick();
+  h.focus(name); name.value = 'New chair label'; h.controller.refresh();
+  assert.equal(name.value, 'New chair label'); h.emit(name, 'change'); await tick();
+  const roughness = h.byId('s3d-object-roughness'); roughness.value = '0.36'; h.emit(roughness, 'change'); await tick();
+  assert.deepEqual(plain(h.calls.filter(c => c.action === 'objectSettings').map(c => c.args)), [[{ posX: -2.5 }], [{ name: 'New chair label' }], [{ roughness: 0.36 }]]);
+  h.controller.setMode('advanced'); h.controller.setMode('simple');
+  assert.equal(h.byId('s3d-object-name'), name); assert.equal(h.byId('s3d-object-posX'), pos);
+  assert.equal(h.calls.filter(c => c.action === 'selectObject' || c.action === 'advanced').length, 0);
+});
+
+test('wall art file and preset choices stay explicit and never invoke a remote artwork action', async t => {
+  const h = harness(); t.after(h.cleanup);
+  const file = { name: 'my-painting.webp', type: 'image/webp', size: 1024 }, input = h.byId('s3d-artwork-input');
+  Object.defineProperty(input, 'files', { value: [file] }); h.emit(input, 'change'); await tick();
+  assert.equal(h.calls.find(c => c.action === 'uploadArtwork').args[0], file); assert.equal(input.value, '');
+  h.document.querySelector('[data-art-style="ocean"]').click(); await tick();
+  assert.deepEqual(h.calls.find(c => c.action === 'wallArt').args, ['ocean']);
+  assert.equal(h.calls.filter(c => ['customArtwork', 'direct', 'startCamera', 'advanced'].includes(c.action)).length, 0);
+});
+
+test('AI artwork submission preserves newer, rejected and oversized drafts and serializes pending work', async t => {
+  const h = harness({ remoteReady: true }); t.after(h.cleanup); let finish;
+  const prompt = h.byId('s3d-artwork-prompt'), submit = () => h.emit(prompt.closest('form'), 'submit');
+  h.adapter.customArtwork = text => { h.calls.push({ action: 'customArtwork', args: [text] }); return new Promise(resolve => { finish = resolve; }); };
+  prompt.value = 'Ocean at sunset'; submit(); submit();
+  assert.equal(h.calls.filter(c => c.action === 'customArtwork').length, 1);
+  assert.equal(h.byId('s3d-create-artwork').disabled, true);
+  prompt.value = 'A newer idea'; finish(true); await tick(); assert.equal(prompt.value, 'A newer idea');
+  assert.equal(h.byId('s3d-create-artwork').disabled, false);
+  h.adapter.customArtwork = async () => false; submit(); await tick(); assert.equal(prompt.value, 'A newer idea');
+  h.adapter.customArtwork = async () => { throw new Error('Artwork generation unavailable'); }; submit(); await tick(); assert.equal(prompt.value, 'A newer idea');
+  let invoked = false; h.adapter.customArtwork = () => { invoked = true; }; prompt.value = 'x'.repeat(801); submit(); await tick();
+  assert.equal(invoked, false); assert.equal(prompt.value.length, 801); assert.equal(Number(prompt.maxLength), 800);
+});
+
+test('presenter matte controls and touch walkthrough delegate bounded choices without leaving Simple', async t => {
+  const presenter = { id: 'presenter', sourceMode: 'webcam', keyMode: 6, keyColor: '#00b140', similarity: 0.16,
+    smoothness: 0.12, spill: 0.78, choke: 0, sceneBlend: 0.5, lightWrap: 0.7, exposure: 1, saturation: 1,
+    width: 2, height: 2, groundShadow: true, billboard: true, flipX: false, matteView: false };
+  const h = harness({ hasRoom: true, hasFrames: true, webcamActive: true, presenter, walkActive: true }); t.after(h.cleanup);
+  const similarity = h.byId('s3d-presenter-similarity'); similarity.value = '0.25'; h.emit(similarity, 'change'); await tick();
+  h.byId('s3d-sample-key').click(); await tick(); h.byId('s3d-clean-plate').click(); await tick();
+  for (const direction of ['forward', 'lookRight']) { h.byId('s3d-walk-' + direction).click(); await tick(); }
+  assert.deepEqual(plain(h.calls.filter(c => c.action === 'presenterSettings').map(c => c.args)), [[{ similarity: 0.25 }]]);
+  assert.deepEqual(h.calls.filter(c => c.action === 'presenterAction').map(c => c.args), [['sampleKey'], ['cleanPlate']]);
+  assert.deepEqual(h.calls.filter(c => c.action === 'walkStep').map(c => c.args), [['forward'], ['lookRight']]);
+  assert.ok(h.document.body.classList.contains('simple-studio'));
+  assert.equal(h.calls.filter(c => ['advanced', 'startCamera', 'build', 'direct'].includes(c.action)).length, 0);
+});
+
+test('new Simple controls expose readiness without starting a source or building a replacement scene', t => {
+  const h = harness(); t.after(h.cleanup);
+  for (const id of ['s3d-compare-wipe', 's3d-calibrate-room', 's3d-create-artwork', 's3d-walk-forward']) assert.equal(h.byId(id).disabled, true, id);
+  assert.equal(h.byId('s3d-presenter-settings').disabled, true);
+  h.state.hasRoom = true; h.state.hasFrames = true; h.state.compareActive = true; h.state.walkActive = true;
+  h.state.remoteReady = true; h.state.presenter = { id: 'chosen', sourceMode: 'upload', keyMode: 0 }; h.controller.refresh();
+  for (const id of ['s3d-compare-wipe', 's3d-calibrate-room', 's3d-create-artwork', 's3d-walk-forward']) assert.equal(h.byId(id).disabled, false, id);
+  assert.equal(h.byId('s3d-presenter-settings').disabled, false);
+  h.state.rendererReady = false; h.controller.refresh();
+  for (const id of ['s3d-compare-wipe', 's3d-calibrate-room', 's3d-walk-forward']) assert.equal(h.byId(id).disabled, true, id);
+  assert.ok(h.calls.every(c => c.action === 'resize'));
+});
+
+test('dictation is opt-in and writes reviewable text without submitting an edit or activating the presenter camera', async t => {
+  const h = harness({ voiceSupported: true }); t.after(h.cleanup); let finish;
+  const prompt = h.byId('s3d-prompt'); prompt.value = 'Keep my chair.';
+  h.adapter.dictate = () => { h.calls.push({ action: 'dictate', args: [] }); return new Promise(resolve => { finish = resolve; }); };
+  h.byId('s3d-dictate').click(); h.byId('s3d-dictate').click();
+  assert.equal(h.calls.filter(c => c.action === 'dictate').length, 1);
+  assert.equal(h.byId('s3d-stop-dictation').hidden, false); assert.equal(h.byId('s3d-dictate').disabled, true);
+  finish('Make the room brighter'); await tick();
+  assert.ok(prompt.value.includes('Keep my chair.')); assert.ok(prompt.value.includes('Make the room brighter'));
+  assert.equal(h.byId('s3d-stop-dictation').hidden, true);
+  assert.equal(h.calls.filter(c => ['direct', 'startCamera', 'captureFrame', 'build'].includes(c.action)).length, 0);
+});
+
+test('dictation completion cannot overwrite a typed draft or a newer listening request after cancellation', async t => {
+  const h = harness({ voiceSupported: true }); t.after(h.cleanup); const completions = [];
+  const prompt = h.byId('s3d-prompt'); h.adapter.dictate = () => new Promise(resolve => { completions.push(resolve); });
+  h.byId('s3d-dictate').click(); prompt.value = 'I typed this instead'; h.emit(prompt, 'input');
+  completions[0]('Old speech'); await tick(); assert.equal(prompt.value, 'I typed this instead');
+  h.byId('s3d-dictate').click(); h.byId('s3d-stop-dictation').click(); await tick();
+  h.byId('s3d-dictate').click(); completions[1]('Cancelled speech'); await tick();
+  assert.equal(prompt.value, 'I typed this instead'); assert.equal(h.byId('s3d-dictate').disabled, true);
+  completions[2]('Latest speech'); await tick();
+  assert.ok(prompt.value.includes('Latest speech')); assert.doesNotMatch(prompt.value, /Cancelled speech|Old speech/);
+  assert.equal(h.calls.filter(c => c.action === 'stopDictation').length, 1);
+  assert.equal(h.calls.filter(c => c.action === 'direct').length, 0);
+});
+
+test('unsupported dictation stays disabled and destroying the UI cancels only its active voice session', async () => {
+  const unavailable = harness(); assert.equal(unavailable.byId('s3d-dictate').disabled, true);
+  unavailable.byId('s3d-dictate').click(); assert.equal(unavailable.calls.filter(c => c.action === 'dictate').length, 0);
+  unavailable.cleanup(); assert.equal(unavailable.calls.filter(c => c.action === 'stopDictation').length, 0);
+  const active = harness({ voiceSupported: true }); let finish;
+  active.adapter.dictate = () => new Promise(resolve => { finish = resolve; }); active.byId('s3d-dictate').click(); active.cleanup();
+  assert.equal(active.calls.filter(c => c.action === 'stopDictation').length, 1);
+  finish('Late result after destroy'); await tick(); assert.equal(active.byId('s3d-workspace-panel'), null);
+  assert.equal(active.calls.filter(c => c.action === 'direct').length, 0);
+});
+
+test('presenter upload forwards the selected file and blocks competing camera setup while decoding', async t => {
+  const h = harness(); t.after(h.cleanup); let finish;
+  h.adapter.uploadPresenter = file => { h.calls.push({ action: 'uploadPresenter', args: [file] }); return new Promise(resolve => { finish = resolve; }); };
+  const file = { name: 'speaker.webm', type: 'video/webm', size: 4000 }, input = h.byId('s3d-presenter-input');
+  Object.defineProperty(input, 'files', { value: [file] }); h.emit(input, 'change');
+  assert.equal(h.calls.find(c => c.action === 'uploadPresenter').args[0], file); assert.equal(input.value, '');
+  assert.equal(h.byId('s3d-start-camera').disabled, true); assert.equal(h.byId('s3d-upload-presenter').disabled, true);
+  finish(true); await tick(); assert.equal(h.byId('s3d-start-camera').disabled, false); assert.equal(h.byId('s3d-upload-presenter').disabled, false);
+  assert.equal(h.calls.filter(c => ['startCamera', 'captureFrame', 'direct', 'build'].includes(c.action)).length, 0);
+});
+
+test('leaving the edit panel, switching to Advanced or blurring the window stops dictation and discards its late transcript', async t => {
+  for (const leave of ['panel', 'advanced', 'blur']) {
+    const h = harness({ voiceSupported: true }); t.after(h.cleanup); h.controller.setStep('edit'); let finish;
+    const prompt = h.byId('s3d-prompt'); prompt.value = 'Retain my typed instructions';
+    h.adapter.dictate = () => new Promise(resolve => { finish = resolve; }); h.byId('s3d-dictate').click();
+    if (leave === 'panel') h.controller.setStep('camera');
+    if (leave === 'advanced') h.controller.setMode('advanced');
+    if (leave === 'blur') h.window.dispatchEvent(new h.window.Event('blur'));
+    await tick(); assert.equal(h.calls.filter(c => c.action === 'stopDictation').length, 1, leave);
+    finish('Stale spoken edit'); await tick(); assert.equal(prompt.value, 'Retain my typed instructions');
+    assert.equal(h.byId('s3d-stop-dictation').hidden, true); assert.equal(h.calls.filter(c => c.action === 'direct').length, 0);
+  }
+});
+
+test('camera target fields preserve the other coordinates and blur status remains text while matching is busy', async t => {
+  const h = harness({ hasFrames: true, hasRoom: true }); t.after(h.cleanup);
+  const x = h.byId('s3d-camera-target-X'); x.value = '-3'; h.emit(x, 'change'); await tick();
+  assert.deepEqual(plain(h.calls.find(c => c.action === 'camera').args), [{ target: [-3, 1, 2] }]);
+  const hostile = '<img src=x onerror="throw 1">'; h.state.blurRunning = true; h.state.blurStatus = hostile; h.controller.refresh();
+  assert.equal(h.button('Match reference blur').disabled, true); assert.equal(h.byId('s3d-blur-status').textContent, hostile);
+  assert.equal(h.byId('s3d-blur-status').querySelector('img'), null);
+  assert.equal(h.byId('s3d-blur-status').getAttribute('aria-live'), 'polite');
+});
+
+test('comparison provenance and acceptance status update independently of its image and score', t => {
+  const h = harness({ history: [{ label: 'Comparison', thumb: '', score: 50, source: 'local', accepted: true }] }); t.after(h.cleanup);
+  const history = h.document.querySelector('.s3d-history'); assert.match(history.textContent, /Local/); assert.match(history.textContent, /Accepted/);
+  h.state.history[0].source = 'remote'; h.state.history[0].accepted = false; h.controller.refresh();
+  assert.match(history.textContent, /AI/); assert.match(history.textContent, /Rejected/); assert.doesNotMatch(history.textContent, /Accepted/);
+});
+
+test('advanced presenter matte modes remain represented accurately and opening their details does not change keying', async t => {
+  const h = harness({ presenterMode: 'custom', presenter: { id: 'chosen', keyMode: 4, hasCleanPlate: true } }); t.after(h.cleanup);
+  const selection = h.document.querySelector('select[aria-label="Background removal"]'); assert.equal(selection.value, 'custom');
+  h.emit(selection, 'change'); await tick();
+  assert.equal(h.byId('s3d-presenter-settings').closest('details').open, true);
+  assert.equal(h.calls.filter(c => c.action === 'presenterMode' || c.action === 'presenterSettings').length, 0);
+  assert.ok(h.document.body.classList.contains('simple-studio'));
+});
+
+test('local clip playback is explicit and the transport follows the current playing state', async t => {
+  const h = harness(); t.after(h.cleanup); const play = h.byId('s3d-playback');
+  assert.match(play.textContent, /Play/); assert.equal(h.calls.filter(c => c.action === 'playback').length, 0);
+  play.click(); await tick(); assert.equal(h.calls.filter(c => c.action === 'playback').length, 1);
+  h.state.playing = true; h.controller.refresh(); assert.match(play.textContent, /Pause/);
+  h.state.rendererReady = false; h.controller.refresh(); assert.equal(play.disabled, true);
+  assert.equal(h.calls.filter(c => ['startCamera', 'captureFrame', 'record', 'direct'].includes(c.action)).length, 0);
 });
 
 test('prompt submission preserves a newer draft written while an earlier edit is pending', async t => {

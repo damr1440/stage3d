@@ -18,6 +18,8 @@ This upgrade implements the practical workflow shown in [OpenAI's “Building 3D
 | Virtual-background webcam, about 0:58 | Presenter compositing, Clean Feed, recording and OBS handoff instructions | OS-level virtual-camera routing requires an application such as OBS. Stage3D alone does not install a camera driver. |
 | Live lighting follows the presenter, about 1:04 | Local pixel sampling from the selected ready source, bounded smoothing, status, stale-frame handling and optional explicit one-shot Gemini analysis | Continuous matching uses a local heuristic rather than the OpenAI Decisions API. It does not continuously send camera frames to a provider. |
 
+For the full workflow directly inside the Simple toggle, see the [Simple video workflow guide](SIMPLE-VIDEO-WORKFLOW.md). The detailed controls below also remain available in Advanced.
+
 ## A complete session
 
 ### 1. Bring in reference views
@@ -40,7 +42,7 @@ With consent and a configured Gemini connection, the studio can request up to th
 
 ### 3. Match camera and lighting
 
-Expand **Camera, Focus & Studio Lights**. The 24, 35, 50 and 85 mm presets provide starting FOVs; yaw, pitch, roll and distance remain editable. Focus distance, depth range and blur have separate controls. **Focus Selected Object** enables autofocus on the current object. **Save Reference Camera** and **Recall Reference Camera** preserve a reusable framing in the scene.
+Expand **Camera, Focus & Studio Lights**. The lens presets provide starting FOVs using a 36 mm sensor-width assumption, clamped to the supported 18–90° range; the displayed FOV is authoritative, particularly for longer lenses. In Simple, these are labeled Wide, Natural, Close and Detail; yaw, pitch, roll and distance remain editable. Focus distance, depth range and blur have separate controls. **Focus Selected Object** enables autofocus on the current object. **Save Reference Camera** and **Recall Reference Camera** preserve a reusable framing in the scene.
 
 **Compare Reference Blur** samples background edge detail in the reference and candidate renders. It selects the best measured candidate among a small bounded set of blur strengths. It leaves focus distance under user control and clearly reports when the image lacks enough detail to estimate blur.
 

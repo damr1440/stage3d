@@ -182,28 +182,35 @@ body.simple-studio #webgl-error > div::before { content: ""; display: block; wid
 .s3d-reference-card figcaption { position: absolute; bottom: 7px; left: 8px; color: #93a088; font-size: 8px; letter-spacing: .02em; }
 .s3d-reference-card.is-loaded figcaption { color: #fff; text-shadow: 0 1px 4px #000; }
 .s3d-reference-note { margin: 9px 1px 0; font-size: 10px; }
+.s3d-reference-replace { display: flex; justify-content: space-around; gap: 12px; margin-top: 1px; }
 .s3d-example-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .s3d-example { justify-content: flex-start; white-space: normal; text-align: left; font-size: 10px; color: #5f7855; background: #e6ecdf; padding: 9px 10px; }
 .s3d-example:hover { background: #dae5d1; }
 .s3d-example svg { width: 15px; height: 15px; }
 .s3d-score { color: #4d7650; font-size: 10px; line-height: 1.5; }
-.s3d-history { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+.s3d-history { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .s3d-history:empty { display: none; }
 .s3d-history-item { margin: 0; }
 .s3d-history-item img { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 5px; object-fit: cover; background: #e3eadd; }
 .s3d-history-item figcaption { font-size: 8px; line-height: 1.4; margin-top: 4px; color: #7e8d75; overflow-wrap: anywhere; }
+.s3d-history-critique { font-size: 10px; line-height: 1.5; margin-top: 5px; overflow-wrap: anywhere; }
+.s3d-history-meta { margin-top: 4px; font-size: 10px; color: #567746; }
 .s3d-prompt-box { background: #fffefa; border: 1px solid #d4ddce; border-radius: 13px; padding: 14px; box-shadow: 0 2px 3px #2d4c2803; }
 .s3d-field-label { display: block; font-size: 10px; color: #657f5e; font-weight: 600; margin-bottom: 7px; }
 .s3d-prompt { width: 100%; min-height: 86px; resize: vertical; padding: 2px 0; font-size: 13px !important; line-height: 1.7 !important; color: #34502f; background: transparent; border: 0; outline: 0; }
 .s3d-prompt::placeholder { color: #9aa68f; }
 .s3d-prompt:focus-visible { outline-offset: 5px; border-radius: 3px; }
+.s3d-inline-form { display: flex; flex-direction: column; gap: 7px; padding: 12px; border: 1px solid #d4ddce; border-radius: 11px; background: #fffefa; }
+.s3d-small-prompt { min-height: 62px; font-size: 12px !important; }
 .s3d-prompt-foot { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-top: 9px; }
 .s3d-prompt-foot > span { font-size: 8px; line-height: 1.5; color: #9aa68e; max-width: 125px; }
 .s3d-prompt-foot .s3d-button { font-size: 11px; }
+.s3d-voice-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.s3d-voice-note { font-size: 10px; }
 .s3d-suggestions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
 .s3d-chip { padding: 6px 9px; min-height: 34px; font-size: 9px; color: #6d8364; border: 1px solid #d8e0d1; border-radius: 8px; background: #ecf1e6; }
 .s3d-chip:hover { background: #e0ead7; }
-.s3d-prop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.s3d-prop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .s3d-prop-grid .s3d-button { flex-direction: column; gap: 5px; font-size: 10px; min-height: 64px; padding: 8px 4px; border-radius: 9px; }
 .s3d-prop-grid svg { width: 15px; height: 15px; }
 .s3d-range-field { margin-top: 3px; }
@@ -217,6 +224,20 @@ body.simple-studio #webgl-error > div::before { content: ""; display: block; wid
 .s3d-range::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: #648551; border: 3px solid #f6f8f0; box-shadow: 0 0 0 1px #aac099; }
 .s3d-select-field { display: block; }
 .s3d-select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #d2ddc8; border-radius: 9px; color: #526f47; background: #fffefa; font-size: 11px !important; cursor: pointer; }
+.s3d-text-input, .s3d-number { width: 100%; min-height: 44px; min-width: 0; padding: 9px; border: 1px solid #d2ddc8; border-radius: 8px; color: #365335; background: #fffefa; font-size: 12px !important; }
+.s3d-axis-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.s3d-number-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: #6d7d62; font-size: 10px; }
+.s3d-axis-group { margin-top: 4px; }
+.s3d-depth-actions, .s3d-lens-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.s3d-walk-pad { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.s3d-workspace-chrome .s3d-walk-pad .s3d-button { min-width: 0; padding: 8px 3px; font-size: 10px; }
+.s3d-presenter-settings { display: flex; flex-direction: column; gap: 13px; min-width: 0; padding: 0; border: 0; }
+.s3d-presenter-settings:disabled { opacity: .5; }
+.s3d-presenter-settings legend { padding-bottom: 12px; }
+.s3d-presenter-settings .s3d-button-row { flex-wrap: wrap; }
+.s3d-presenter-settings .s3d-button-row .s3d-button { flex: 1 1 120px; }
+.s3d-instructions { list-style: decimal; padding-left: 18px; margin: 0; font-size: 11px; color: #64715f; line-height: 1.7; }
+.s3d-instructions li + li { margin-top: 7px; }
 .s3d-object-list { display: flex; flex-direction: column; gap: 2px; max-height: 200px; overflow-y: auto; scrollbar-width: thin; }
 .s3d-object { justify-content: flex-start; padding: 8px 10px; min-height: 44px; width: 100%; border: 1px solid transparent; border-radius: 8px; color: #7d9070; gap: 9px; }
 .s3d-object[aria-pressed="true"] { background: #e1ead8; border-color: #d3dfc8; color: #3d6432; }
@@ -242,6 +263,8 @@ body.simple-studio #webgl-error > div::before { content: ""; display: block; wid
 .s3d-mood[data-mood="sunset"] .s3d-mood-swatch { background: #e4bd83; }
 .s3d-mood[data-mood="night"] .s3d-mood-swatch { background: #7c8aa8; }
 .s3d-mood[data-mood="gallery"] .s3d-mood-swatch { background: #e0d8be; }
+.s3d-mood[data-mood="neon"] .s3d-mood-swatch { background: #b875d6; }
+.s3d-mood[data-mood="dramatic"] .s3d-mood-swatch { background: #80756d; }
 .s3d-color-field { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 11px; color: #6b855b; }
 .s3d-color-field input { width: 50px; height: 34px; border: 1px solid #cddbc2; border-radius: 6px; background: transparent; padding: 3px; cursor: pointer; }
 .s3d-toggle { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 56px; cursor: pointer; }
