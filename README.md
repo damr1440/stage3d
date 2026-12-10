@@ -15,7 +15,7 @@ Stage3D now opens with four steps around one large scene preview. The workflow i
 | **Camera** | Choose framing, focus, blur, and lighting. Open fine controls when needed. |
 | **Record** | Add a presenter, optionally include a microphone, record a take, open a clean feed, or export to Blender. |
 
-The **Full editor** switch keeps the timeline, templates, materials, imported media, and detailed tools available. **Back to video sets** returns to the same scene and step. Switching layouts does not reload or reset the project. Your prompt draft stays in place across step changes and rejected edits.
+The visible **Simple / Advanced** toggle keeps both designs available. **Simple** is the focused four-step workspace; **Advanced** restores the original editor with its full toolbar, templates, presets, timeline, materials, imported media, and detailed tools. The same toggle stays available in both layouts and remembers your selection on this browser. Switching back to **Simple** returns to the same scene and step. Switching layouts does not reload or reset the project. Your prompt draft stays in place across step changes and rejected edits.
 
 Camera access starts only after an explicit capture or presenter action. The microphone is off by default in the simplified workspace. Stop controls stay above the preview while presenter setup, the camera, or recording is active. Advanced camera permissions can be cancelled safely; a late result cannot replace a newer camera request.
 

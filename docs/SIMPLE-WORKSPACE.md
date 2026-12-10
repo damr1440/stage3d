@@ -17,7 +17,7 @@ The redesign uses the existing Stage3D scene and rendering engine. It preserves 
 | Camera | Shot width, distance, focus, blur, lighting moods | Exact camera angles, field of view, key/fill/rim lights, color, shadows, saved camera |
 | Record | Explicit presenter setup, optional microphone, record/stop | Local lighting follow, one-frame AI analysis, clean feed, still export, Blender, animation export |
 
-The header provides Undo, a Project menu for Save/Open/Redo, AI settings, and **Full editor**. **Back to video sets** returns to the same simple-workspace step. Orbit/Walk stays above the preview. Camera and recording stop controls remain reachable when changing steps.
+The header provides Undo, a Project menu for Save/Open/Redo, AI settings, and a **Simple / Advanced** toggle. **Advanced** restores the original editor, including its full toolbar, templates, presets, hierarchy, inspector, timeline, materials, imports and exports. A dedicated top bar keeps the same toggle visible without crowding the original toolbar. **Simple** returns to the same simple-workspace step. The selected layout is remembered on this browser; storage restrictions do not prevent switching. Orbit/Walk stays above the preview. Camera and recording stop controls remain reachable when changing steps.
 
 This interface follows the capture, reconstruction, iteration, direction, camera and broadcast sequence shown in the [OpenAI video supplied by the user](https://www.youtube.com/watch?v=tKoDPOrLMX0). It does not configure OpenAI Codex or the Decisions API. Optional remote assistance continues through the existing Gemini connection; local tools remain available independently.
 
@@ -28,7 +28,7 @@ This interface follows the capture, reconstruction, iteration, direction, camera
 - Sliders commit on change, producing a single edit rather than an undo entry for every input event. Room spaciousness skips unchanged values and records an undo snapshot.
 - Original editor elements and event bindings remain mounted. The simplified layout hides them with a scoped body class. Missing workspace initialization falls back to the original editor.
 - Metadata reads do not create a room, select an example or mutate the project. The adapter reads the current project binding after undo/import replaces it.
-- User-provided labels use text nodes. Image previews are limited to inline image data URLs. The workspace module does not add network or storage calls.
+- User-provided labels use text nodes. Image previews are limited to inline image data URLs. The workspace module adds no network calls. It stores only the selected layout under `stage3d.workspace-mode.v1`; no scene, prompt, media or credentials are stored by the toggle.
 - Default animation playback pauses for set editing. The full timeline remains available, and Space can toggle playback when a text field or control does not own the key.
 - Clean feed hides all new chrome while retaining the existing exit control.
 
@@ -44,13 +44,15 @@ Continuous lighting matching remains local. Optional one-frame AI analysis follo
 
 ## Verification
 
-See [machine-readable results](simple-workspace-test-results.json) and [complete test output](simple-workspace-tests.txt). **407 tests passed, with zero failures, cancellations or skipped tests.** The final automated checks include the existing security, quotas, consent, import, renderer integration, director, recording and Blender export suites, plus 48 new workspace tests:
+See [machine-readable results](simple-workspace-test-results.json) and [complete test output](simple-workspace-tests.txt). **412 tests passed, with zero failures, cancellations or skipped tests.** The final automated checks include the existing security, quotas, consent, import, renderer integration, director, recording and Blender export suites, plus 53 new workspace tests:
 
 | Suite | New tests | What it exercises |
 | --- | ---: | --- |
 | Actual workspace adapter | 27 | State reads, current-project replacement, scene preservation, action routing, validation, room snapshots, undo and camera races |
-| Actual workspace DOM module | 15 | Four panels, full-editor return, retained drafts/focus, safe text/images, prerequisites, sliders, camera/microphone choices and cancellation |
+| Actual workspace DOM module | 20 | Four panels, full-editor return, retained drafts/focus, safe text/images, prerequisites, sliders, camera/microphone choices and cancellation |
 | Actual camera methods | 6 | Permission/playback/frame/device-enumeration cancellation and disposal of only the stale request's stream |
+
+The toggle tests verify remembered selection, blocked storage, keyboard focus, existing full-editor links, mobile pane state, and preservation of every original element and existing sample listeners using the actual application HTML. Switching modes does not alter scene or hardware state.
 
 The existing director suite also checks explicit applied/rejected results and rollback draft retention. Tests execute the application methods and DOM module with mocked browser/media/provider services where appropriate. The installed native Blender integration verifies a generated scene separately.
 

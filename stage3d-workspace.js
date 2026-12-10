@@ -3,6 +3,7 @@
 
   const STEPS = ['room', 'edit', 'camera', 'record'];
   const STEP_LABELS = ['Room', 'Edit', 'Camera', 'Record'];
+  const MODE_PREFERENCE_KEY = 'stage3d.workspace-mode.v1';
   const ICONS = {
     room: ['M3 8 12 3l9 5v12H3V8Z', 'M3 8l9 5 9-5M12 13v7'],
     edit: ['m14 4 6 6M4 20l5-1L20 8a2 2 0 0 0-4-4L5 15l-1 5Z'],
@@ -170,6 +171,7 @@
     const header = node('header', 's3d-workspace-chrome s3d-header'); header.id = 's3d-workspace-header'; owned.push(header);
     const brand = node('div', 's3d-brand');
     const mark = node('span', 's3d-brand-mark'); mark.appendChild(icon('room'));
+    mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', 'Stage3D');
     const brandCopy = node('div', 's3d-brand-copy'); brandCopy.appendChild(node('span', 's3d-brand-name', 'Stage3D'));
     brandCopy.appendChild(node('span', 's3d-brand-subtitle', 'Video set studio'));
     brand.append(mark, brandCopy); header.appendChild(brand);
@@ -189,9 +191,30 @@
     }
     fileMenu.appendChild(fileItems); headerActions.appendChild(fileMenu);
     refs.ai = actionButton('AI settings', 'aiSettings', [], 's3d-quiet', 'settings'); refs.ai.id = 's3d-ai-settings'; refs.ai.setAttribute('aria-label', 'AI settings'); headerActions.appendChild(refs.ai);
-    const full = textButton('Full editor', 's3d-outline', () => setMode('full'), 'expand'); full.id = 's3d-full-editor'; headerActions.appendChild(full);
+    const modeSwitch = node('div', 's3d-mode-switch'); modeSwitch.id = 's3d-mode-switch';
+    modeSwitch.setAttribute('role', 'group'); modeSwitch.setAttribute('aria-label', 'Workspace mode');
+    const modeButtons = {};
+    for (const [mode, label] of [['simple', 'Simple'], ['advanced', 'Advanced']]) {
+      const button = node('button', 's3d-mode-button', label); button.type = 'button';
+      button.id = 's3d-mode-' + mode;
+      button.title = mode === 'simple' ? 'Simple video-set workspace' : 'Previous design with all studio tools';
+      button.addEventListener('click', () => setMode(mode));
+      button.addEventListener('keydown', event => {
+        if (event.code === 'Space' || [' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) event.stopPropagation();
+      });
+      modeSwitch.appendChild(button); modeButtons[mode] = button;
+    }
+    owned.push(modeSwitch); headerActions.appendChild(modeSwitch);
     header.appendChild(headerActions);
     workspace.parentNode.insertBefore(header, workspace);
+
+    const advancedBar = node('div', 's3d-advanced-modebar'); advancedBar.id = 's3d-advanced-modebar'; owned.push(advancedBar);
+    const advancedCopy = node('div', 's3d-advanced-mode-copy');
+    advancedCopy.append(node('strong', '', 'Advanced studio'), node('span', '', 'All tools · Original layout'));
+    advancedBar.appendChild(advancedCopy);
+    const legacyToolbar = doc.getElementById('legacy-toolbar');
+    if (legacyToolbar) legacyToolbar.parentNode.insertBefore(advancedBar, legacyToolbar);
+    else workspace.parentNode.insertBefore(advancedBar, workspace);
 
     const nav = node('nav', 's3d-workspace-chrome s3d-workflow'); nav.id = 's3d-workspace-nav'; nav.setAttribute('aria-label', 'Video set workflow'); owned.push(nav);
     const tabs = node('div', 's3d-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Build your video set');
@@ -224,9 +247,9 @@
     const toolbar = node('div', 's3d-workspace-chrome s3d-preview-toolbar'); owned.push(toolbar);
     const previewTitle = node('div', 's3d-preview-title'); previewTitle.appendChild(node('span', 's3d-live-dot')); refs.previewTitle = node('span', '', 'Your scene'); previewTitle.appendChild(refs.previewTitle); toolbar.appendChild(previewTitle);
     const previewActions = node('div', 's3d-preview-actions');
-    const modeSwitch = node('div', 's3d-view-switch'); modeSwitch.setAttribute('role', 'group'); modeSwitch.setAttribute('aria-label', 'Viewport navigation');
+    const viewSwitch = node('div', 's3d-view-switch'); viewSwitch.setAttribute('role', 'group'); viewSwitch.setAttribute('aria-label', 'Viewport navigation');
     refs.orbit = actionButton('Orbit', 'walk', [false], 's3d-view-button', 'orbit'); refs.orbit.id = 's3d-orbit';
-    refs.walk = actionButton('Walk', 'walk', [true], 's3d-view-button', 'walk'); refs.walk.id = 's3d-walk'; modeSwitch.append(refs.orbit, refs.walk); previewActions.appendChild(modeSwitch);
+    refs.walk = actionButton('Walk', 'walk', [true], 's3d-view-button', 'walk'); refs.walk.id = 's3d-walk'; viewSwitch.append(refs.orbit, refs.walk); previewActions.appendChild(viewSwitch);
     refs.globalCameraStop = actionButton('Stop camera', 'stopCamera', [], 's3d-stop s3d-global-stop', 'stop'); refs.globalCameraStop.id = 's3d-stop-camera';
     refs.globalRecordStop = actionButton('Stop recording', 'record', [], 's3d-record-stop s3d-global-stop', 'stop'); refs.globalRecordStop.id = 's3d-stop-recording';
     previewActions.append(refs.globalCameraStop, refs.globalRecordStop);
@@ -234,7 +257,6 @@
     const previewGuide = node('div', 's3d-workspace-chrome s3d-preview-guide'); owned.push(previewGuide);
     refs.previewGuide = node('p', ''); previewGuide.appendChild(refs.previewGuide);
     refs.renderStatus = node('span', 's3d-preview-status'); previewGuide.appendChild(refs.renderStatus); viewport.appendChild(previewGuide);
-    const returnButton = textButton('Back to video sets', 's3d-return', () => setMode('simple'), 'room'); returnButton.id = 's3d-return-workspace'; returnButton.hidden = true; doc.body.appendChild(returnButton); owned.push(returnButton);
 
     // ROOM — inputs and sources stay mounted, so imports never replace a focused control.
     heading(panels.room, '01 / YOUR SPACE', 'Start with a room.', 'Bring two views of your space. We’ll turn them into an editable set.');
@@ -396,11 +418,19 @@
       if (changed) panel.scrollTop = 0;
       refresh(); resize(); return true;
     }
-    function setMode(mode) {
-      if (destroyed || !['simple', 'full'].includes(mode)) return false;
-      simple = mode === 'simple'; doc.body.classList.toggle('simple-studio', simple); returnButton.hidden = simple;
+    function setMode(mode, remember = true) {
+      if (mode === 'full') mode = 'advanced'; // Existing advanced-tool links use this alias.
+      if (destroyed || !['simple', 'advanced'].includes(mode)) return false;
+      const restoreFocus = modeSwitch.contains(doc.activeElement);
+      simple = mode === 'simple'; doc.body.classList.toggle('simple-studio', simple);
+      advancedBar.hidden = simple;
+      const host = simple ? headerActions : advancedBar;
+      if (modeSwitch.parentNode !== host) host.appendChild(modeSwitch);
+      for (const [name, button] of Object.entries(modeButtons)) button.setAttribute('aria-pressed', String(name === mode));
+      if (remember) { try { root.localStorage?.setItem(MODE_PREFERENCE_KEY, mode); } catch (_) { /* Layout switching works even when storage is unavailable. */ } }
       if (simple) setStep(step);
       else resize();
+      if (restoreFocus) modeButtons[mode].focus();
       return true;
     }
     function syncObjects(state) {
@@ -494,7 +524,9 @@
     }
 
     if (root.addEventListener) root.addEventListener('resize', resize);
-    setMode('simple');
+    let initialMode = 'simple';
+    try { if (root.localStorage?.getItem(MODE_PREFERENCE_KEY) === 'advanced') initialMode = 'advanced'; } catch (_) {}
+    setMode(initialMode, false);
     return Object.freeze({ refresh, setStep, setMode, destroy });
   }
 

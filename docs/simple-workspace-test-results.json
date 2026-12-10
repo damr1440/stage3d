@@ -3,16 +3,16 @@
   "command": "npm test",
   "exitCode": 0,
   "counts": {
-    "tests": 407,
-    "pass": 407,
+    "tests": 412,
+    "pass": 412,
     "fail": 0,
     "skipped": 0,
     "cancelled": 0
   },
-  "newWorkspaceTests": 48,
+  "newWorkspaceTests": 53,
   "node": "v24.22.3",
   "scope": "Mocked regression tests plus installed native Blender integration; no live Gemini calls or camera permissions.",
-  "durationMs": 2289.454855,
+  "durationMs": 2084.459775,
   "syntaxChecks": [
     "npm run check",
     "node --check main inline application script"
@@ -24,5 +24,6 @@
     "wrangler.jsonc",
     "stage3d-video-tools.js",
     "stage3d-blender-export.js"
-  ]
+  ],
+  "modeToggleChecks": "Preference persistence, blocked storage, keyboard isolation/focus, original DOM preservation, mobile pane state and backwards-compatible full-mode links."
 }

@@ -36,9 +36,9 @@ body.simple-studio #set-obj-quick-bar,
 body.simple-studio #live-cam-dock,
 body.simple-studio #viewport-hint-bar { display: none !important; }
 body:not(.simple-studio) .s3d-workspace-chrome { display: none !important; }
-.s3d-workspace-chrome [hidden], .s3d-return[hidden] { display: none !important; }
-.s3d-workspace-chrome *, .s3d-return { box-sizing: border-box; }
-.s3d-workspace-chrome button, .s3d-workspace-chrome input, .s3d-workspace-chrome select, .s3d-workspace-chrome textarea, .s3d-return {
+.s3d-workspace-chrome [hidden], .s3d-advanced-modebar[hidden] { display: none !important; }
+.s3d-workspace-chrome *, .s3d-advanced-modebar *, .s3d-mode-switch { box-sizing: border-box; }
+.s3d-workspace-chrome button, .s3d-workspace-chrome input, .s3d-workspace-chrome select, .s3d-workspace-chrome textarea, .s3d-mode-button {
   font: inherit;
 }
 .s3d-workspace-chrome button:focus-visible,
@@ -46,7 +46,7 @@ body:not(.simple-studio) .s3d-workspace-chrome { display: none !important; }
 .s3d-workspace-chrome input:focus-visible,
 .s3d-workspace-chrome select:focus-visible,
 .s3d-workspace-chrome textarea:focus-visible,
-.s3d-return:focus-visible {
+.s3d-mode-button:focus-visible {
   outline: 3px solid #74a08a;
   outline-offset: 3px;
 }
@@ -260,9 +260,17 @@ body.simple-studio #webgl-error > div::before { content: ""; display: block; wid
 .s3d-record-button { color: #fffaf6; background: #9c5047; border: 1px solid #9c5047; }
 .s3d-record-button:not(:disabled):hover { background: #884239; }
 .s3d-record-button.is-recording { background: #b03930; border-color: #b03930; }
-.s3d-return { position: fixed; right: 20px; bottom: 20px; z-index: 48; background: #e3eddb; color: #335a31; box-shadow: 0 5px 25px #0003; border: 1px solid #becfb1; }
+.s3d-mode-switch { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 11px; background: var(--content); flex-shrink: 0; }
+.s3d-mode-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 73px; padding: 9px 13px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-foreground); cursor: pointer; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.s3d-mode-button:hover { background: var(--card); color: var(--foreground); }
+.s3d-mode-button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 1px 3px #0002; }
+.s3d-advanced-modebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; position: sticky; top: 0; z-index: 40; padding: 5px 14px; min-height: 60px; border-bottom: 1px solid var(--border); background: var(--sidebar); color: var(--foreground); }
+.s3d-advanced-mode-copy { display: flex; align-items: center; gap: 12px; }
+.s3d-advanced-mode-copy strong { font-size: 12px; font-weight: 650; }
+.s3d-advanced-mode-copy span { color: var(--muted-foreground); font-size: 11px; }
 body.clean-feed-mode .s3d-workspace-chrome,
-body.clean-feed-mode .s3d-return { display: none !important; }
+body.clean-feed-mode .s3d-advanced-modebar,
+body.clean-feed-mode .s3d-mode-switch { display: none !important; }
 body.simple-studio.clean-feed-mode #studio-workspace { padding: 0 !important; gap: 0 !important; }
 body.simple-studio.clean-feed-mode #pane-viewport { gap: 0 !important; }
 body.simple-studio.clean-feed-mode #viewport-stage-wrap { border: 0; border-radius: 0; background: #000; box-shadow: none; }
@@ -298,7 +306,7 @@ body.simple-studio.clean-feed-mode #viewport-stage { border-radius: 0; }
 }
 @media (max-width: 800px) {
   body.simple-studio { overflow-y: auto; height: auto; min-height: 100dvh; }
-  .s3d-header { position: sticky; top: 0; z-index: 40; height: auto; min-height: 70px; padding: 12px 16px; gap: 10px; }
+  .s3d-header { position: sticky; top: 0; z-index: 40; height: 76px; min-height: 76px; padding: 12px 16px; gap: 10px; }
   .s3d-brand-mark { width: 32px; height: 37px; border-radius: 10px; }
   .s3d-brand-name { font-size: 16px; }
   .s3d-brand-subtitle { font-size: 9px; }
@@ -310,7 +318,7 @@ body.simple-studio.clean-feed-mode #viewport-stage { border-radius: 0; }
   .s3d-header-actions .s3d-project-menu summary > span { display: none; }
   .s3d-header-actions .s3d-outline { margin-left: 3px; font-size: 10px; }
   .s3d-header-actions .s3d-outline svg { display: none; }
-  .s3d-workflow { padding: 12px 16px; position: sticky; top: 70px; z-index: 35; background: #f2f3efed; backdrop-filter: blur(12px); }
+  .s3d-workflow { padding: 12px 16px; position: sticky; top: 76px; z-index: 35; background: #f2f3efed; backdrop-filter: blur(12px); }
   .s3d-tabs { display: grid; grid-template-columns: repeat(4,1fr); width: 100%; gap: 4px; }
   .s3d-tab { min-height: 48px; gap: 7px; font-size: 12px; padding: 8px 6px; }
   .s3d-step-number { width: 22px; height: 22px; font-size: 9px; }
@@ -344,7 +352,9 @@ body.simple-studio.clean-feed-mode #viewport-stage { border-radius: 0; }
   .s3d-prompt-foot > span { font-size: 9px; max-width: 160px; }
   .s3d-prompt-foot .s3d-button { font-size: 12px; }
   .s3d-object-name { font-size: 12px; }
-  .s3d-return { bottom: max(16px, env(safe-area-inset-bottom)); right: 16px; }
+  .s3d-mode-button { padding: 9px 10px; min-width: 66px; font-size: 11px; }
+  .s3d-advanced-modebar { padding-left: 12px; padding-right: 12px; }
+  .s3d-advanced-mode-copy { flex-direction: column; align-items: flex-start; gap: 3px; }
   body.simple-studio.clean-feed-mode { height: 100dvh; min-height: 0; overflow: hidden; }
   body.simple-studio.clean-feed-mode #studio-workspace { flex: 1; min-height: 0; }
   body.simple-studio.clean-feed-mode #pane-viewport { flex: 1; min-height: 0; }
@@ -362,6 +372,12 @@ body.simple-studio.clean-feed-mode #viewport-stage { border-radius: 0; }
   .s3d-preview-title { display: none; }
   .s3d-preview-toolbar { justify-content: flex-end; }
   .s3d-preview-guide p { max-width: 67%; }
+  .s3d-mode-button { min-width: 62px; padding-left: 8px; padding-right: 8px; }
+  .s3d-advanced-mode-copy span { display: none; }
+}
+@media (max-width: 400px) {
+  .s3d-header .s3d-brand-copy { display: none; }
+  .s3d-header { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .s3d-workspace-chrome *, .s3d-workspace-chrome *::after { transition: none !important; scroll-behavior: auto !important; }

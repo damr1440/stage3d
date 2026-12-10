@@ -5,11 +5,12 @@ import { readFile } from 'node:fs/promises';
 import { parseHTML } from 'linkedom';
 
 const source = await readFile(new URL('../stage3d-workspace.js', import.meta.url), 'utf8');
+const applicationMarkup = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const plain = value => JSON.parse(JSON.stringify(value));
 
-function harness(overrides = {}) {
-  const { document, window } = parseHTML(`<!doctype html><html><body>
+function harness(overrides = {}, options = {}) {
+  const { document, window } = parseHTML(options.markup || `<!doctype html><html><body>
     <header id="legacy-toolbar"></header><nav id="legacy-mobile-nav"></nav>
     <div id="studio-workspace"><aside id="pane-outliner"></aside>
       <main id="pane-viewport"><div id="viewport-stage-wrap"><div id="viewport-stage"><canvas id="gl-canvas"></canvas></div></div></main>
@@ -41,8 +42,11 @@ function harness(overrides = {}) {
     'snapshot', 'exportVideo', 'save', 'open', 'undo', 'redo', 'aiSettings', 'advanced', 'walk', 'gizmo', 'setAspect', 'resize', 'notify']) {
     adapter[action] = (...args) => { calls.push({ action, args }); if (action === 'notify') state.status = String(args[0]); };
   }
+  const originalElements = new Map(Array.from(document.querySelectorAll('[id]')).map(el => [el.id, el]));
   const context = vm.createContext({ document, console,
     addEventListener: window.addEventListener.bind(window), removeEventListener: window.removeEventListener.bind(window) });
+  if (options.storageGetter) Object.defineProperty(context, 'localStorage', { get: options.storageGetter });
+  else if (options.storage) context.localStorage = options.storage;
   vm.runInContext(source, context);
   const controller = context.Stage3DWorkspace.mount(adapter);
   const byId = id => document.getElementById(id);
@@ -50,7 +54,7 @@ function harness(overrides = {}) {
   const emit = (target, type, extra = {}) => {
     const event = new window.Event(type, { bubbles: true, cancelable: true }); Object.assign(event, extra); target.dispatchEvent(event); return event;
   };
-  return { state, calls, adapter, controller, document, window, byId, button, emit,
+  return { state, calls, adapter, controller, document, window, byId, button, emit, originalElements,
     focus(el) { document.activeElement = el; }, cleanup() { controller.destroy(); } };
 }
 
@@ -75,10 +79,126 @@ test('step navigation and full-editor round trip preserve the focused prompt ele
   h.state.status = 'Background status update'; h.state.selectedName = 'Updated chair'; h.controller.refresh();
   assert.equal(h.byId('s3d-prompt'), prompt); assert.equal(prompt.value, 'Keep this unfinished room edit');
   h.controller.setStep('camera'); h.controller.setStep('record'); h.controller.setStep('edit');
-  h.byId('s3d-full-editor').click(); assert.ok(!h.document.body.classList.contains('simple-studio'));
-  assert.equal(h.byId('s3d-return-workspace').hidden, false);
-  h.byId('s3d-return-workspace').click(); assert.ok(h.document.body.classList.contains('simple-studio'));
+  const modeSwitch = h.byId('s3d-mode-switch');
+  // Linkedom does not focus clicked controls; emulate a keyboard-focused toggle.
+  for (const mode of ['simple', 'advanced']) h.byId('s3d-mode-' + mode).focus = function () { h.focus(this); };
+  h.focus(h.byId('s3d-mode-advanced'));
+  h.byId('s3d-mode-advanced').click(); assert.ok(!h.document.body.classList.contains('simple-studio'));
+  assert.ok(h.byId('s3d-advanced-modebar').contains(modeSwitch));
+  assert.equal(h.byId('s3d-mode-advanced').getAttribute('aria-pressed'), 'true');
+  assert.equal(h.document.activeElement, h.byId('s3d-mode-advanced'));
+  let escapedKeys = 0;
+  const legacyShortcut = () => escapedKeys++;
+  h.document.addEventListener('keydown', legacyShortcut);
+  for (const [key, code] of [[' ', 'Space'], ['Enter', 'Enter']]) {
+    const event = h.emit(h.byId('s3d-mode-simple'), 'keydown', { key, code });
+    assert.equal(event.defaultPrevented, false, 'native button activation must remain available');
+  }
+  h.document.removeEventListener('keydown', legacyShortcut);
+  assert.equal(escapedKeys, 0, 'mode activation must not trigger legacy playback shortcuts');
+  h.byId('s3d-mode-simple').click(); assert.ok(h.document.body.classList.contains('simple-studio'));
+  assert.ok(h.byId('s3d-workspace-header').contains(modeSwitch));
+  assert.equal(h.byId('s3d-mode-simple').getAttribute('aria-pressed'), 'true');
+  assert.equal(h.document.activeElement, h.byId('s3d-mode-simple'));
   assert.equal(h.byId('s3d-step-edit').hidden, false); assert.equal(prompt.value, 'Keep this unfinished room edit');
+  assert.ok(h.calls.every(c => c.action === 'resize'));
+});
+
+function memoryStorage(initial) {
+  const values = new Map(initial === undefined ? [] : [['stage3d.workspace-mode.v1', initial]]);
+  const writes = [];
+  return { values, writes, getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) { writes.push([key, value]); values.set(key, value); } };
+}
+
+test('Simple and Advanced choice is restored across mounts without mutating the scene or requesting hardware', () => {
+  const storage = memoryStorage();
+  const first = harness({}, { storage });
+  assert.ok(first.document.body.classList.contains('simple-studio'));
+  assert.equal(storage.writes.length, 0, 'mount does not overwrite the preference');
+  const before = plain(first.state);
+  first.byId('s3d-mode-advanced').click();
+  assert.equal(storage.values.get('stage3d.workspace-mode.v1'), 'advanced');
+  assert.deepEqual(plain(first.state), before);
+  assert.ok(first.calls.every(c => c.action === 'resize'));
+  first.cleanup();
+
+  const restored = harness({}, { storage });
+  assert.ok(!restored.document.body.classList.contains('simple-studio'));
+  assert.equal(restored.byId('s3d-mode-advanced').getAttribute('aria-pressed'), 'true');
+  assert.equal(restored.byId('s3d-mode-simple').getAttribute('aria-pressed'), 'false');
+  assert.ok(restored.byId('s3d-advanced-modebar').contains(restored.byId('s3d-mode-switch')));
+  assert.equal(storage.writes.length, 1, 'restoring Advanced does not write again');
+  assert.ok(restored.calls.every(c => c.action === 'resize'));
+  restored.byId('s3d-mode-simple').click(); restored.cleanup();
+
+  const simple = harness({}, { storage });
+  assert.ok(simple.document.body.classList.contains('simple-studio'));
+  assert.equal(storage.values.get('stage3d.workspace-mode.v1'), 'simple');
+  assert.equal(storage.writes.length, 2);
+  simple.cleanup();
+});
+
+test('invalid stored layouts and unsupported mode changes cannot select a hidden or unintended editor', t => {
+  for (const value of ['full', 'unexpected', '<script>bad</script>', '', null]) {
+    const storage = memoryStorage(value), h = harness({}, { storage });
+    t.after(h.cleanup);
+    assert.ok(h.document.body.classList.contains('simple-studio'), String(value));
+    assert.equal(storage.writes.length, 0);
+    assert.equal(h.controller.setMode('unsupported'), false);
+    assert.ok(h.document.body.classList.contains('simple-studio'));
+    assert.equal(storage.writes.length, 0);
+  }
+});
+
+test('blocked preference access or writes never prevent switching between complete editors', t => {
+  const environments = [
+    { storageGetter() { throw new Error('Storage blocked'); } },
+    { storage: { getItem() { throw new Error('Read blocked'); }, setItem() { throw new Error('Write blocked'); } } },
+    { storage: { getItem() { return 'advanced'; }, setItem() { throw new Error('Quota exceeded'); } } }
+  ];
+  for (const options of environments) {
+    const h = harness({}, options); t.after(h.cleanup);
+    assert.doesNotThrow(() => h.byId('s3d-mode-advanced').click());
+    assert.ok(!h.document.body.classList.contains('simple-studio'));
+    assert.doesNotThrow(() => h.byId('s3d-mode-simple').click());
+    assert.ok(h.document.body.classList.contains('simple-studio'));
+    assert.equal(h.document.querySelectorAll('#s3d-mode-switch').length, 1);
+    assert.ok(h.calls.every(c => c.action === 'resize'));
+  }
+});
+
+test('legacy full-mode links select Advanced and mobile pane state survives the Simple round trip', t => {
+  const storage = memoryStorage(), h = harness({}, { storage }); t.after(h.cleanup);
+  const viewport = h.byId('pane-viewport'), inspector = h.byId('pane-inspector');
+  viewport.classList.add('hidden'); inspector.classList.remove('hidden');
+  h.controller.setStep('camera');
+  assert.equal(h.controller.setMode('full'), true);
+  assert.equal(h.byId('s3d-mode-advanced').getAttribute('aria-pressed'), 'true');
+  assert.equal(storage.values.get('stage3d.workspace-mode.v1'), 'advanced');
+  h.byId('s3d-mode-simple').click(); h.byId('s3d-mode-advanced').click();
+  assert.ok(viewport.classList.contains('hidden'));
+  assert.ok(!inspector.classList.contains('hidden'));
+  h.byId('s3d-mode-simple').click();
+  assert.equal(h.byId('s3d-step-camera').hidden, false);
+  assert.equal(h.byId('pane-viewport'), viewport);
+});
+
+test('Advanced retains every original application control, node and existing listener across layout changes', t => {
+  const h = harness({}, { markup: applicationMarkup }); t.after(h.cleanup);
+  const important = ['legacy-toolbar', 'btn-open-templates', 'btn-open-presets', 'btn-open-greenscreen',
+    'btn-open-envstage', 'pane-outliner', 'pane-inspector', 'pane-timeline', 'btn-open-render',
+    'btn-save-json', 'btn-load-json', 'gl-canvas', 'btn-exit-clean-feed'];
+  for (const id of important) assert.ok(h.originalElements.has(id), id);
+  let clicks = 0;
+  const templates = h.byId('btn-open-templates'); templates.addEventListener('click', () => clicks++);
+  for (const mode of ['advanced', 'simple', 'advanced']) {
+    h.controller.setMode(mode);
+    for (const [id, element] of h.originalElements) assert.equal(h.byId(id), element, id);
+    assert.equal(h.document.querySelectorAll('#s3d-mode-switch').length, 1);
+  }
+  templates.click(); assert.equal(clicks, 1);
+  assert.ok(h.byId('s3d-advanced-modebar').contains(h.byId('s3d-mode-switch')));
   assert.ok(h.calls.every(c => c.action === 'resize'));
 });
 
@@ -214,6 +334,7 @@ test('object rows update safely without dropping the selected item when a scene 
 test('destroy removes only workspace-owned UI and retains the complete legacy editor and canvas', () => {
   const h = harness(); const canvas = h.byId('gl-canvas'); h.cleanup();
   assert.equal(h.byId('s3d-workspace-header'), null); assert.equal(h.byId('s3d-workspace-panel'), null);
+  assert.equal(h.byId('s3d-mode-switch'), null); assert.equal(h.byId('s3d-advanced-modebar'), null);
   assert.ok(!h.document.body.classList.contains('simple-studio'));
   assert.equal(h.byId('gl-canvas'), canvas); assert.ok(h.byId('pane-inspector')); assert.ok(h.byId('legacy-toolbar')); assert.ok(h.byId('btn-exit-clean-feed'));
 });
