@@ -1,0 +1,121 @@
+{
+  "scope": "Offline activation verification only; not live deployment status",
+  "repository": "https://github.com/damr1440/stage3d",
+  "base_commit": "2a8817f08b5063d354201f45f662a0f1683866cc",
+  "review_date_pacific": "2026-12-10",
+  "recorded_at_utc": "2026-12-10T18:31:11.163831+00:00",
+  "node": "v24.22.3",
+  "command": "node --test --test-reporter=tap tests/*.test.mjs",
+  "executed_argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/client-studio.test.mjs",
+    "tests/client-transport.test.mjs",
+    "tests/deployment.test.mjs",
+    "tests/end-to-end.test.mjs",
+    "tests/worker.test.mjs"
+  ],
+  "result": {
+    "tests": 149,
+    "pass": 149,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 520.567657
+  },
+  "groups": {
+    "worker_and_historical": 92,
+    "client_transport_and_studio": 51,
+    "end_to_end_wiring": 4,
+    "deployment_configuration": 2
+  },
+  "checks": {
+    "worker_syntax": "pass",
+    "transport_syntax": "pass",
+    "deployment_entry_syntax": "pass",
+    "runtime_script_syntax": "pass",
+    "full_inline_studio_syntax": "pass within suite",
+    "git_diff_whitespace": "pass"
+  },
+  "runtime_fixes": [
+    {
+      "problem": "Cloudflare entry modules reject exported string/object test helpers",
+      "fix": "worker-entry.js exports only default handler and GeminiQuota; wrangler main selects this entry"
+    },
+    {
+      "problem": "redirect:error throws before provider fetch without its compatibility flag",
+      "fix": "wrangler compatibility_flags includes fetch_redirect_error"
+    }
+  ],
+  "wrangler_dry_run": {
+    "version": "4.173.0",
+    "exit_code": 0,
+    "upload_kib": 26.55,
+    "gzip_kib": 8.04,
+    "entry": "worker-entry.js",
+    "durable_object_binding": "GEMINI_QUOTA",
+    "durable_object_class": "GeminiQuota",
+    "sqlite_migration_tag": "gemini-quota-v1",
+    "output_directory": "/tmp/stage3d-activation-wrapper-bundle-rt7p9e_n"
+  },
+  "cloudflare_runtime_check": {
+    "scope": "Local Miniflare/workerd, SQLite-backed Durable Objects; provider fully mocked",
+    "miniflare_version": "5.20261208.0",
+    "source": {
+      "evidence": "runtime-source-results.json",
+      "exit_code": 0,
+      "result": {
+        "result": "PASS",
+        "runtime": "Miniflare/workerd with SQLite Durable Objects",
+        "missingOriginStatus": 403,
+        "concurrentRequests": 12,
+        "admitted": 3,
+        "quotaDenied": 9,
+        "providerMockCalls": 3,
+        "quotaObjectInstances": 1,
+        "restartPreservedQuotaStatus": 429,
+        "productionProviderCalls": 0
+      }
+    },
+    "wrangler_bundle": {
+      "evidence": "runtime-bundle-results.json",
+      "exit_code": 0,
+      "result": {
+        "result": "PASS",
+        "runtime": "Miniflare/workerd with SQLite Durable Objects",
+        "missingOriginStatus": 403,
+        "concurrentRequests": 12,
+        "admitted": 3,
+        "quotaDenied": 9,
+        "providerMockCalls": 3,
+        "quotaObjectInstances": 1,
+        "restartPreservedQuotaStatus": 429,
+        "productionProviderCalls": 0
+      }
+    }
+  },
+  "evidence_files": {
+    "tap": "test-results.tap",
+    "source_runtime": "runtime-source-results.json",
+    "bundle_runtime": "runtime-bundle-results.json"
+  },
+  "evidence_sha256": {
+    "test-results.tap": "4d0bb3e0e6e618670b4bb0ccad769c5dd720cd008b91031c883d1fff0605420b",
+    "runtime-source-results.json": "3f87f6d44b10675ba649cbfe2cb2414e007c9b7265dd3d181ccaa227a56f6c9c",
+    "runtime-bundle-results.json": "cc012dbfcba61d3c8109e95c0106f07296fb5b7a7429a8a4da4c967ca2dcd866"
+  },
+  "verification_side_effects": {
+    "real_gemini_requests": 0,
+    "remote_repository_mutations": 0,
+    "deployments": 0
+  },
+  "live_deployment_status": "Not assessed or changed by this verification; tracked separately by activation operator",
+  "limitations": [
+    "No live Google project/model access test",
+    "No production Cloudflare Free-plan CPU measurement",
+    "No visual browser regression in this offline verification",
+    "Runtime smoke exercises SQLite persistence and admission concurrency; broader validation, alarm, timeout and workflow cases use Node mocks"
+  ]
+}

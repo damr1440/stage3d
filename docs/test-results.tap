@@ -1,0 +1,904 @@
+TAP version 13
+# Subtest: the entire inline studio script still parses without changing renderer script mode
+ok 1 - the entire inline studio script still parses without changing renderer script mode
+  ---
+  duration_ms: 34.782985
+  type: 'test'
+  ...
+# Subtest: initialization is local, removes legacy secrets, and strips hostile setup fragments without importing
+ok 2 - initialization is local, removes legacy secrets, and strips hostile setup fragments without importing
+  ---
+  duration_ms: 7.354908
+  type: 'test'
+  ...
+# Subtest: an explicitly saved safe endpoint is remembered while consent is never restored
+ok 3 - an explicitly saved safe endpoint is remembered while consent is never restored
+  ---
+  duration_ms: 2.630284
+  type: 'test'
+  ...
+# Subtest: personal keys remain in memory and changing credentials revokes consent
+ok 4 - personal keys remain in memory and changing credentials revokes consent
+  ---
+  duration_ms: 3.216473
+  type: 'test'
+  ...
+# Subtest: unsafe endpoints are rejected and safe Settings changes require another opt-in
+ok 5 - unsafe endpoints are rejected and safe Settings changes require another opt-in
+  ---
+  duration_ms: 2.925877
+  type: 'test'
+  ...
+# Subtest: all tested studio workflows remain local before opt-in
+ok 6 - all tested studio workflows remain local before opt-in
+  ---
+  duration_ms: 5.679176
+  type: 'test'
+  ...
+# Subtest: camera calibration falls back to local vision after a shared service error
+ok 7 - camera calibration falls back to local vision after a shared service error
+  ---
+  duration_ms: 11.992573
+  type: 'test'
+  ...
+# Subtest: two-frame reconstruction invokes the existing local builder on quota failure
+ok 8 - two-frame reconstruction invokes the existing local builder on quota failure
+  ---
+  duration_ms: 3.919456
+  type: 'test'
+  ...
+# Subtest: vision matching still performs local pixel refinement after upstream failure
+ok 9 - vision matching still performs local pixel refinement after upstream failure
+  ---
+  duration_ms: 4.348241
+  type: 'test'
+  ...
+# Subtest: three-pass reconstruction completes locally without repeated calls after the first failure
+ok 10 - three-pass reconstruction completes locally without repeated calls after the first failure
+  ---
+  duration_ms: 108.750267
+  type: 'test'
+  ...
+# Subtest: wall art uses the existing curated fallback if remote generation fails
+ok 11 - wall art uses the existing curated fallback if remote generation fails
+  ---
+  duration_ms: 2.40064
+  type: 'test'
+  ...
+# Subtest: director failure returns control to the actual existing local command parser
+ok 12 - director failure returns control to the actual existing local command parser
+  ---
+  duration_ms: 3.711306
+  type: 'test'
+  ...
+# Subtest: render polish keeps its local lighting and material adjustment path
+ok 13 - render polish keeps its local lighting and material adjustment path
+  ---
+  duration_ms: 3.150544
+  type: 'test'
+  ...
+# Subtest: selected object restyle still changes material locally without changing its geometry
+ok 14 - selected object restyle still changes material locally without changing its geometry
+  ---
+  duration_ms: 2.999638
+  type: 'test'
+  ...
+# Subtest: webcam lighting starts the local realtime matcher even when the remote request fails
+ok 15 - webcam lighting starts the local realtime matcher even when the remote request fails
+  ---
+  duration_ms: 3.886338
+  type: 'test'
+  ...
+# Subtest: live-assist tick does not send during quota cooldown or after opt-out
+ok 16 - live-assist tick does not send during quota cooldown or after opt-out
+  ---
+  duration_ms: 3.330965
+  type: 'test'
+  ...
+# Subtest: connection check never reports success for null data
+ok 17 - connection check never reports success for null data
+  ---
+  duration_ms: 3.149061
+  type: 'test'
+  ...
+# Subtest: connection check refuses to silently save an edited proxy destination
+ok 18 - connection check refuses to silently save an edited proxy destination
+  ---
+  duration_ms: 2.562183
+  type: 'test'
+  ...
+# Subtest: shared status states server-selected model and never claims automatic verified access
+ok 19 - shared status states server-selected model and never claims automatic verified access
+  ---
+  duration_ms: 2.591956
+  type: 'test'
+  ...
+# Subtest: portrait capture is resized on both axes to fit the Worker validation limit
+ok 20 - portrait capture is resized on both axes to fit the Worker validation limit
+  ---
+  duration_ms: 3.064204
+  type: 'test'
+  ...
+# Subtest: missing optional transport leaves local studio fallbacks usable
+ok 21 - missing optional transport leaves local studio fallbacks usable
+  ---
+  duration_ms: 3.016834
+  type: 'test'
+  ...
+# Subtest: valid remote camera data still reaches the existing bounded studio adjustment logic
+ok 22 - valid remote camera data still reaches the existing bounded studio adjustment logic
+  ---
+  duration_ms: 3.967319
+  type: 'test'
+  ...
+# Subtest: valid remote director response preserves existing actions without local duplication
+ok 23 - valid remote director response preserves existing actions without local duplication
+  ---
+  duration_ms: 3.586848
+  type: 'test'
+  ...
+# Subtest: remote requests require explicit consent; configuration is never verification
+ok 24 - remote requests require explicit consent; configuration is never verification
+  ---
+  duration_ms: 12.473213
+  type: 'test'
+  ...
+# Subtest: existing two-image studio wire format is preserved and shared credentials are omitted
+ok 25 - existing two-image studio wire format is preserved and shared credentials are omitted
+  ---
+  duration_ms: 3.096623
+  type: 'test'
+  ...
+# Subtest: personal key goes only to the fixed Google origin in a header
+ok 26 - personal key goes only to the fixed Google origin in a header
+  ---
+  duration_ms: 2.23417
+  type: 'test'
+  ...
+# Subtest: unsafe proxy URLs cannot be configured
+ok 27 - unsafe proxy URLs cannot be configured
+  ---
+  duration_ms: 1.353219
+  type: 'test'
+  ...
+# Subtest: invalid personal key is rejected before an HTTP request
+ok 28 - invalid personal key is rejected before an HTTP request
+  ---
+  duration_ms: 1.474461
+  type: 'test'
+  ...
+# Subtest: endpoint and key changes revoke consent and verification
+ok 29 - endpoint and key changes revoke consent and verification
+  ---
+  duration_ms: 1.877946
+  type: 'test'
+  ...
+# Subtest: monthly 429 Retry-After survives consent toggles and endpoint changes, without retry
+ok 30 - monthly 429 Retry-After survives consent toggles and endpoint changes, without retry
+  ---
+  duration_ms: 2.5744
+  type: 'test'
+  ...
+# Subtest: HTTP-date Retry-After is respected
+ok 31 - HTTP-date Retry-After is respected
+  ---
+  duration_ms: 1.846208
+  type: 'test'
+  ...
+# Subtest: 404 does not trigger a second model request
+ok 32 - 404 does not trigger a second model request
+  ---
+  duration_ms: 1.997485
+  type: 'test'
+  ...
+# Subtest: 503 does not trigger a second model request
+ok 33 - 503 does not trigger a second model request
+  ---
+  duration_ms: 2.304425
+  type: 'test'
+  ...
+# Subtest: 503 defaults to a 30-second cooldown and recovers after it expires
+ok 34 - 503 defaults to a 30-second cooldown and recovers after it expires
+  ---
+  duration_ms: 2.506188
+  type: 'test'
+  ...
+# Subtest: network exceptions are redacted and trigger a 15-second cooldown
+ok 35 - network exceptions are redacted and trigger a 15-second cooldown
+  ---
+  duration_ms: 1.54749
+  type: 'test'
+  ...
+# Subtest: upstream errors never expose provider messages or prompt/key/IP echoes
+ok 36 - upstream errors never expose provider messages or prompt/key/IP echoes
+  ---
+  duration_ms: 1.909944
+  type: 'test'
+  ...
+# Subtest: deadline covers a stalled response body after successful headers
+ok 37 - deadline covers a stalled response body after successful headers
+  ---
+  duration_ms: 17.948624
+  type: 'test'
+  ...
+# Subtest: a monthly quota header is retained when the error body stalls
+ok 38 - a monthly quota header is retained when the error body stalls
+  ---
+  duration_ms: 2.616013
+  type: 'test'
+  ...
+# Subtest: single flight rejects concurrent requests but preserves sequential workflows
+ok 39 - single flight rejects concurrent requests but preserves sequential workflows
+  ---
+  duration_ms: 2.168342
+  type: 'test'
+  ...
+# Subtest: revoking consent aborts pending requests and stale responses cannot verify a new endpoint
+ok 40 - revoking consent aborts pending requests and stale responses cannot verify a new endpoint
+  ---
+  duration_ms: 2.333028
+  type: 'test'
+  ...
+# Subtest: response size is limited even without Content-Length
+ok 41 - response size is limited even without Content-Length
+  ---
+  duration_ms: 2.137635
+  type: 'test'
+  ...
+# Subtest: oversize declared responses are rejected and cancelled before decoding
+ok 42 - oversize declared responses are rejected and cancelled before decoding
+  ---
+  duration_ms: 2.137876
+  type: 'test'
+  ...
+# Subtest: malformed outer JSON fails gracefully without verification
+ok 43 - malformed outer JSON fails gracefully without verification
+  ---
+  duration_ms: 2.105568
+  type: 'test'
+  ...
+# Subtest: empty candidates fails gracefully without verification
+ok 44 - empty candidates fails gracefully without verification
+  ---
+  duration_ms: 1.903394
+  type: 'test'
+  ...
+# Subtest: blocked content fails gracefully without verification
+ok 45 - blocked content fails gracefully without verification
+  ---
+  duration_ms: 1.399679
+  type: 'test'
+  ...
+# Subtest: truncated content fails gracefully without verification
+ok 46 - truncated content fails gracefully without verification
+  ---
+  duration_ms: 1.749934
+  type: 'test'
+  ...
+# Subtest: primitive studio data fails gracefully without verification
+ok 47 - primitive studio data fails gracefully without verification
+  ---
+  duration_ms: 1.436374
+  type: 'test'
+  ...
+# Subtest: invalid model JSON fails gracefully without verification
+ok 48 - invalid model JSON fails gracefully without verification
+  ---
+  duration_ms: 1.790044
+  type: 'test'
+  ...
+# Subtest: thought parts are excluded and fenced JSON remains compatible
+ok 49 - thought parts are excluded and fenced JSON remains compatible
+  ---
+  duration_ms: 1.945537
+  type: 'test'
+  ...
+# Subtest: plain text response option remains supported
+ok 50 - plain text response option remains supported
+  ---
+  duration_ms: 1.448542
+  type: 'test'
+  ...
+# Subtest: invalid model and excessive image count cannot start a request
+ok 51 - invalid model and excessive image count cannot start a request
+  ---
+  duration_ms: 1.519728
+  type: 'test'
+  ...
+# Subtest: the configured deployment entry exports only Cloudflare handlers and the quota class
+ok 52 - the configured deployment entry exports only Cloudflare handlers and the quota class
+  ---
+  duration_ms: 2.97485
+  type: 'test'
+  ...
+# Subtest: the deployment enables redirect rejection required to keep the provider key on the pinned host
+ok 53 - the deployment enables redirect rejection required to keep the provider key on the pinned host
+  ---
+  duration_ms: 0.259489
+  type: 'test'
+  ...
+# Subtest: integration: no consent causes zero browser, quota, or provider requests
+ok 54 - integration: no consent causes zero browser, quota, or provider requests
+  ---
+  duration_ms: 6.216401
+  type: 'test'
+  ...
+# Subtest: integration: actual two-JPEG studio payload traverses proxy and persistent quota and parses the reply
+ok 55 - integration: actual two-JPEG studio payload traverses proxy and persistent quota and parses the reply
+  ---
+  duration_ms: 35.133532
+  type: 'test'
+  ...
+# Subtest: integration: persistent daily 429 becomes a long client cooldown and prevents a third dispatch
+ok 56 - integration: persistent daily 429 becomes a long client cooldown and prevents a third dispatch
+  ---
+  duration_ms: 19.982023
+  type: 'test'
+  ...
+# Subtest: integration: unavailable durable storage returns 503, no provider call, and a client local pause
+ok 57 - integration: unavailable durable storage returns 503, no provider call, and a client local pause
+  ---
+  duration_ms: 5.019847
+  type: 'test'
+  ...
+# Subtest: studio text request keeps the candidates contract and pins the shared model
+ok 58 - studio text request keeps the candidates contract and pins the shared model
+  ---
+  duration_ms: 51.918089
+  type: 'test'
+  ...
+# Subtest: existing two-frame snake_case JPEG requests are canonicalized without losing images
+ok 59 - existing two-frame snake_case JPEG requests are canonicalized without losing images
+  ---
+  duration_ms: 6.660447
+  type: 'test'
+  ...
+# Subtest: canonical inlineData PNG and a user role are accepted
+ok 60 - canonical inlineData PNG and a user role are accepted
+  ---
+  duration_ms: 4.159117
+  type: 'test'
+  ...
+# Subtest: legacy richer model selections cannot select an expensive shared upstream
+ok 61 - legacy richer model selections cannot select an expensive shared upstream
+  ---
+  duration_ms: 8.339425
+  type: 'test'
+  ...
+# Subtest: valid preflight is read-only and exposes retry/model headers
+ok 62 - valid preflight is read-only and exposes retry/model headers
+  ---
+  duration_ms: 0.86021
+  type: 'test'
+  ...
+# Subtest: rejects disallowed/missing Origin null
+ok 63 - rejects disallowed/missing Origin null
+  ---
+  duration_ms: 0.883735
+  type: 'test'
+  ...
+# Subtest: rejects disallowed/missing Origin null
+ok 64 - rejects disallowed/missing Origin null
+  ---
+  duration_ms: 0.513089
+  type: 'test'
+  ...
+# Subtest: rejects disallowed/missing Origin https://evil.example
+ok 65 - rejects disallowed/missing Origin https://evil.example
+  ---
+  duration_ms: 0.442143
+  type: 'test'
+  ...
+# Subtest: rejects disallowed/missing Origin https://damr1440.github.io.evil.example
+ok 66 - rejects disallowed/missing Origin https://damr1440.github.io.evil.example
+  ---
+  duration_ms: 0.852308
+  type: 'test'
+  ...
+# Subtest: rejects disallowed/missing Origin http://localhost:8765
+ok 67 - rejects disallowed/missing Origin http://localhost:8765
+  ---
+  duration_ms: 0.542313
+  type: 'test'
+  ...
+# Subtest: preflight does not grant CORS for a hostile origin
+ok 68 - preflight does not grant CORS for a hostile origin
+  ---
+  duration_ms: 0.622834
+  type: 'test'
+  ...
+# Subtest: preflight rejects unsupported requested headers
+ok 69 - preflight rejects unsupported requested headers
+  ---
+  duration_ms: 0.598327
+  type: 'test'
+  ...
+# Subtest: unsupported route/method cannot consume provider budget
+ok 70 - unsupported route/method cannot consume provider budget
+  ---
+  duration_ms: 0.797576
+  type: 'test'
+  ...
+# Subtest: missing CF-Connecting-IP fails closed instead of trusting forwarding headers
+ok 71 - missing CF-Connecting-IP fails closed instead of trusting forwarding headers
+  ---
+  duration_ms: 0.449594
+  type: 'test'
+  ...
+# Subtest: invalid edge IP cannot obtain a quota bucket: unknown
+ok 72 - invalid edge IP cannot obtain a quota bucket: unknown
+  ---
+  duration_ms: 0.40677
+  type: 'test'
+  ...
+# Subtest: invalid edge IP cannot obtain a quota bucket: 127.0.0.999
+ok 73 - invalid edge IP cannot obtain a quota bucket: 127.0.0.999
+  ---
+  duration_ms: 0.539018
+  type: 'test'
+  ...
+# Subtest: invalid edge IP cannot obtain a quota bucket: 1.2.3.4, 5.6.7.8
+ok 74 - invalid edge IP cannot obtain a quota bucket: 1.2.3.4, 5.6.7.8
+  ---
+  duration_ms: 0.337977
+  type: 'test'
+  ...
+# Subtest: invalid edge IP cannot obtain a quota bucket: garbage:ipv6
+ok 75 - invalid edge IP cannot obtain a quota bucket: garbage:ipv6
+  ---
+  duration_ms: 0.551797
+  type: 'test'
+  ...
+# Subtest: incorrect Content-Type and Content-Encoding rejected before quota
+ok 76 - incorrect Content-Type and Content-Encoding rejected before quota
+  ---
+  duration_ms: 0.937436
+  type: 'test'
+  ...
+# Subtest: declared and streamed request size limits cannot be bypassed
+ok 77 - declared and streamed request size limits cannot be bypassed
+  ---
+  duration_ms: 2.138206
+  type: 'test'
+  ...
+# Subtest: a body that never finishes times out before reserving quota
+ok 78 - a body that never finishes times out before reserving quota
+  ---
+  duration_ms: 10.455438
+  type: 'test'
+  ...
+# Subtest: validation rejects invalid JSON without quota/provider side effects
+ok 79 - validation rejects invalid JSON without quota/provider side effects
+  ---
+  duration_ms: 0.529444
+  type: 'test'
+  ...
+# Subtest: validation rejects null JSON without quota/provider side effects
+ok 80 - validation rejects null JSON without quota/provider side effects
+  ---
+  duration_ms: 0.250666
+  type: 'test'
+  ...
+# Subtest: validation rejects array JSON without quota/provider side effects
+ok 81 - validation rejects array JSON without quota/provider side effects
+  ---
+  duration_ms: 0.457235
+  type: 'test'
+  ...
+# Subtest: validation rejects empty contents without quota/provider side effects
+ok 82 - validation rejects empty contents without quota/provider side effects
+  ---
+  duration_ms: 0.292528
+  type: 'test'
+  ...
+# Subtest: validation rejects missing text without quota/provider side effects
+ok 83 - validation rejects missing text without quota/provider side effects
+  ---
+  duration_ms: 0.27333
+  type: 'test'
+  ...
+# Subtest: validation rejects system role without quota/provider side effects
+ok 84 - validation rejects system role without quota/provider side effects
+  ---
+  duration_ms: 0.294001
+  type: 'test'
+  ...
+# Subtest: validation rejects model role without quota/provider side effects
+ok 85 - validation rejects model role without quota/provider side effects
+  ---
+  duration_ms: 0.32054
+  type: 'test'
+  ...
+# Subtest: validation rejects unknown top-level tools without quota/provider side effects
+ok 86 - validation rejects unknown top-level tools without quota/provider side effects
+  ---
+  duration_ms: 0.275273
+  type: 'test'
+  ...
+# Subtest: validation rejects caller system instruction without quota/provider side effects
+ok 87 - validation rejects caller system instruction without quota/provider side effects
+  ---
+  duration_ms: 0.24018
+  type: 'test'
+  ...
+# Subtest: validation rejects arbitrary model path without quota/provider side effects
+ok 88 - validation rejects arbitrary model path without quota/provider side effects
+  ---
+  duration_ms: 0.245027
+  type: 'test'
+  ...
+# Subtest: validation rejects nonstring model without quota/provider side effects
+ok 89 - validation rejects nonstring model without quota/provider side effects
+  ---
+  duration_ms: 0.221101
+  type: 'test'
+  ...
+# Subtest: validation rejects nonstring text without quota/provider side effects
+ok 90 - validation rejects nonstring text without quota/provider side effects
+  ---
+  duration_ms: 0.712468
+  type: 'test'
+  ...
+# Subtest: validation rejects empty text without quota/provider side effects
+ok 91 - validation rejects empty text without quota/provider side effects
+  ---
+  duration_ms: 0.257827
+  type: 'test'
+  ...
+# Subtest: validation rejects oversized text without quota/provider side effects
+ok 92 - validation rejects oversized text without quota/provider side effects
+  ---
+  duration_ms: 0.469123
+  type: 'test'
+  ...
+# Subtest: validation rejects remote file URL without quota/provider side effects
+ok 93 - validation rejects remote file URL without quota/provider side effects
+  ---
+  duration_ms: 0.309684
+  type: 'test'
+  ...
+# Subtest: validation rejects tool result without quota/provider side effects
+ok 94 - validation rejects tool result without quota/provider side effects
+  ---
+  duration_ms: 0.277206
+  type: 'test'
+  ...
+# Subtest: validation rejects invalid base64 without quota/provider side effects
+ok 95 - validation rejects invalid base64 without quota/provider side effects
+  ---
+  duration_ms: 0.272719
+  type: 'test'
+  ...
+# Subtest: validation rejects MIME/header mismatch without quota/provider side effects
+ok 96 - validation rejects MIME/header mismatch without quota/provider side effects
+  ---
+  duration_ms: 0.414522
+  type: 'test'
+  ...
+# Subtest: validation rejects SVG payload without quota/provider side effects
+ok 97 - validation rejects SVG payload without quota/provider side effects
+  ---
+  duration_ms: 0.3069
+  type: 'test'
+  ...
+# Subtest: validation rejects third image without quota/provider side effects
+ok 98 - validation rejects third image without quota/provider side effects
+  ---
+  duration_ms: 0.647801
+  type: 'test'
+  ...
+# Subtest: validation rejects oversized decoded image without quota/provider side effects
+ok 99 - validation rejects oversized decoded image without quota/provider side effects
+  ---
+  duration_ms: 61.799787
+  type: 'test'
+  ...
+# Subtest: validation rejects multiple candidates without quota/provider side effects
+ok 100 - validation rejects multiple candidates without quota/provider side effects
+  ---
+  duration_ms: 0.425277
+  type: 'test'
+  ...
+# Subtest: validation rejects unbounded output without quota/provider side effects
+ok 101 - validation rejects unbounded output without quota/provider side effects
+  ---
+  duration_ms: 0.325047
+  type: 'test'
+  ...
+# Subtest: validation rejects negative temperature without quota/provider side effects
+ok 102 - validation rejects negative temperature without quota/provider side effects
+  ---
+  duration_ms: 0.323125
+  type: 'test'
+  ...
+# Subtest: validation rejects unknown generation option without quota/provider side effects
+ok 103 - validation rejects unknown generation option without quota/provider side effects
+  ---
+  duration_ms: 0.26685
+  type: 'test'
+  ...
+# Subtest: validation rejects unsupported response MIME without quota/provider side effects
+ok 104 - validation rejects unsupported response MIME without quota/provider side effects
+  ---
+  duration_ms: 0.294853
+  type: 'test'
+  ...
+# Subtest: validation rejects nested config abuse without quota/provider side effects
+ok 105 - validation rejects nested config abuse without quota/provider side effects
+  ---
+  duration_ms: 0.256715
+  type: 'test'
+  ...
+# Subtest: image dimensions are bounded independently of compressed byte size
+ok 106 - image dimensions are bounded independently of compressed byte size
+  ---
+  duration_ms: 0.395453
+  type: 'test'
+  ...
+# Subtest: request smaller explicit output cap is retained; shared thinking policy is server owned
+ok 107 - request smaller explicit output cap is retained; shared thinking policy is server owned
+  ---
+  duration_ms: 5.748469
+  type: 'test'
+  ...
+# Subtest: missing GEMINI_API_KEY fails closed without a Gemini request
+ok 108 - missing GEMINI_API_KEY fails closed without a Gemini request
+  ---
+  duration_ms: 0.416204
+  type: 'test'
+  ...
+# Subtest: missing QUOTA_HMAC_SECRET fails closed without a Gemini request
+ok 109 - missing QUOTA_HMAC_SECRET fails closed without a Gemini request
+  ---
+  duration_ms: 0.248022
+  type: 'test'
+  ...
+# Subtest: missing GEMINI_QUOTA fails closed without a Gemini request
+ok 110 - missing GEMINI_QUOTA fails closed without a Gemini request
+  ---
+  duration_ms: 0.197586
+  type: 'test'
+  ...
+# Subtest: invalid limits, weak HMAC secret, wildcard origin and disabled service fail closed
+ok 111 - invalid limits, weak HMAC secret, wildcard origin and disabled service fail closed
+  ---
+  duration_ms: 3.190264
+  type: 'test'
+  ...
+# Subtest: quota storage failure returns 503 and cannot fall back to an in-memory limiter
+ok 112 - quota storage failure returns 503 and cannot fall back to an in-memory limiter
+  ---
+  duration_ms: 2.368311
+  type: 'test'
+  ...
+# Subtest: per-IP quota survives Durable Object recreation and a new Worker request
+ok 113 - per-IP quota survives Durable Object recreation and a new Worker request
+  ---
+  duration_ms: 8.359985
+  type: 'test'
+  ...
+# Subtest: persistent global quota covers different IPs and all accepted model labels
+ok 114 - persistent global quota covers different IPs and all accepted model labels
+  ---
+  duration_ms: 4.388741
+  type: 'test'
+  ...
+# Subtest: simultaneous admissions cannot overshoot the persistent global cap
+ok 115 - simultaneous admissions cannot overshoot the persistent global cap
+  ---
+  duration_ms: 13.348556
+  type: 'test'
+  ...
+# Subtest: weighted daily and monthly quota independently reject large-cost work
+ok 116 - weighted daily and monthly quota independently reject large-cost work
+  ---
+  duration_ms: 2.948642
+  type: 'test'
+  ...
+# Subtest: provider failures still consume admitted request quota
+ok 117 - provider failures still consume admitted request quota
+  ---
+  duration_ms: 2.733609
+  type: 'test'
+  ...
+# Subtest: per-IP minute quota resets without resetting the daily allowance
+ok 118 - per-IP minute quota resets without resetting the daily allowance
+  ---
+  duration_ms: 20.219359
+  type: 'test'
+  ...
+# Subtest: UTC daily reset preserves monthly request quota, then month reset restores service
+ok 119 - UTC daily reset preserves monthly request quota, then month reset restores service
+  ---
+  duration_ms: 7.80277
+  type: 'test'
+  ...
+# Subtest: global concurrent work is capped and released after completion
+ok 120 - global concurrent work is capped and released after completion
+  ---
+  duration_ms: 6.385105
+  type: 'test'
+  ...
+# Subtest: per-IP concurrent work is capped even when the global pool has space
+ok 121 - per-IP concurrent work is capped even when the global pool has space
+  ---
+  duration_ms: 3.718806
+  type: 'test'
+  ...
+# Subtest: expired crash lease stops blocking admission while preserving charged quota
+ok 122 - expired crash lease stops blocking admission while preserving charged quota
+  ---
+  duration_ms: 3.6081
+  type: 'test'
+  ...
+# Subtest: IPv6 address rotation inside one /64 shares a quota bucket
+ok 123 - IPv6 address rotation inside one /64 shares a quota bucket
+  ---
+  duration_ms: 3.543643
+  type: 'test'
+  ...
+# Subtest: durable state stores counters/pseudonyms, never prompts, image bytes, keys or raw IPs
+ok 124 - durable state stores counters/pseudonyms, never prompts, image bytes, keys or raw IPs
+  ---
+  duration_ms: 2.460019
+  type: 'test'
+  ...
+# Subtest: daily pseudonyms rotate and the retention alarm removes old principal counters
+ok 125 - daily pseudonyms rotate and the retention alarm removes old principal counters
+  ---
+  duration_ms: 4.490804
+  type: 'test'
+  ...
+# Subtest: provider HTTP 400 is redacted and never automatically retried
+ok 126 - provider HTTP 400 is redacted and never automatically retried
+  ---
+  duration_ms: 2.158486
+  type: 'test'
+  ...
+# Subtest: provider HTTP 401 is redacted and never automatically retried
+ok 127 - provider HTTP 401 is redacted and never automatically retried
+  ---
+  duration_ms: 3.592937
+  type: 'test'
+  ...
+# Subtest: provider HTTP 403 is redacted and never automatically retried
+ok 128 - provider HTTP 403 is redacted and never automatically retried
+  ---
+  duration_ms: 1.876033
+  type: 'test'
+  ...
+# Subtest: provider HTTP 404 is redacted and never automatically retried
+ok 129 - provider HTTP 404 is redacted and never automatically retried
+  ---
+  duration_ms: 1.822934
+  type: 'test'
+  ...
+# Subtest: provider HTTP 429 is redacted and never automatically retried
+ok 130 - provider HTTP 429 is redacted and never automatically retried
+  ---
+  duration_ms: 1.921231
+  type: 'test'
+  ...
+# Subtest: provider HTTP 500 is redacted and never automatically retried
+ok 131 - provider HTTP 500 is redacted and never automatically retried
+  ---
+  duration_ms: 2.625938
+  type: 'test'
+  ...
+# Subtest: provider HTTP 503 is redacted and never automatically retried
+ok 132 - provider HTTP 503 is redacted and never automatically retried
+  ---
+  duration_ms: 1.639598
+  type: 'test'
+  ...
+# Subtest: network exceptions are redacted and release the concurrency lease
+ok 133 - network exceptions are redacted and release the concurrency lease
+  ---
+  duration_ms: 3.625386
+  type: 'test'
+  ...
+# Subtest: upstream timeout includes reading an indefinitely stalled response body
+ok 134 - upstream timeout includes reading an indefinitely stalled response body
+  ---
+  duration_ms: 7.059365
+  type: 'test'
+  ...
+# Subtest: automatically decoded gzip upstream body does not fail a compressed Content-Length mismatch
+ok 135 - automatically decoded gzip upstream body does not fail a compressed Content-Length mismatch
+  ---
+  duration_ms: 1.752418
+  type: 'test'
+  ...
+# Subtest: decoded gzip response remains subject to the actual streamed byte cap
+ok 136 - decoded gzip response remains subject to the actual streamed byte cap
+  ---
+  duration_ms: 3.053058
+  type: 'test'
+  ...
+# Subtest: upstream fetch that never resolves observes the abort deadline
+ok 137 - upstream fetch that never resolves observes the abort deadline
+  ---
+  duration_ms: 6.804453
+  type: 'test'
+  ...
+# Subtest: oversized upstream response fails closed without returning provider body
+ok 138 - oversized upstream response fails closed without returning provider body
+  ---
+  duration_ms: 3.715572
+  type: 'test'
+  ...
+# Subtest: provider non-JSON response returns a controlled local fallback
+ok 139 - provider non-JSON response returns a controlled local fallback
+  ---
+  duration_ms: 1.622663
+  type: 'test'
+  ...
+# Subtest: provider missing candidates response returns a controlled local fallback
+ok 140 - provider missing candidates response returns a controlled local fallback
+  ---
+  duration_ms: 1.516164
+  type: 'test'
+  ...
+# Subtest: provider safety block response returns a controlled local fallback
+ok 141 - provider safety block response returns a controlled local fallback
+  ---
+  duration_ms: 1.707932
+  type: 'test'
+  ...
+# Subtest: provider tool call output response returns a controlled local fallback
+ok 142 - provider tool call output response returns a controlled local fallback
+  ---
+  duration_ms: 1.494681
+  type: 'test'
+  ...
+# Subtest: provider image output response returns a controlled local fallback
+ok 143 - provider image output response returns a controlled local fallback
+  ---
+  duration_ms: 1.497846
+  type: 'test'
+  ...
+# Subtest: provider truncated output response returns a controlled local fallback
+ok 144 - provider truncated output response returns a controlled local fallback
+  ---
+  duration_ms: 1.405568
+  type: 'test'
+  ...
+# Subtest: successful response strips provider debugging/metadata and hidden thoughts
+ok 145 - successful response strips provider debugging/metadata and hidden thoughts
+  ---
+  duration_ms: 1.450995
+  type: 'test'
+  ...
+# Subtest: storage transaction mock itself rolls back failed writes
+ok 146 - storage transaction mock itself rolls back failed writes
+  ---
+  duration_ms: 0.456003
+  type: 'test'
+  ...
+# Subtest: historical baseline reproducer: original accepted requests without Origin
+ok 147 - historical baseline reproducer: original accepted requests without Origin
+  ---
+  duration_ms: 5.228971
+  type: 'test'
+  ...
+# Subtest: historical baseline reproducer: recreating an isolate reset the original IP limiter
+ok 148 - historical baseline reproducer: recreating an isolate reset the original IP limiter
+  ---
+  duration_ms: 7.44288
+  type: 'test'
+  ...
+# Subtest: historical baseline reproducer: original forwarded expensive generation settings and URL key
+ok 149 - historical baseline reproducer: original forwarded expensive generation settings and URL key
+  ---
+  duration_ms: 3.577905
+  type: 'test'
+  ...
+1..149
+# tests 149
+# suites 0
+# pass 149
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 520.567657

@@ -1,0 +1,23 @@
+{
+  // Target the existing Stage3D endpoint. Preserve its GEMINI_API_KEY secret.
+  // Install GEMINI_QUOTA and QUOTA_HMAC_SECRET before enabling this version.
+  "name": "stage3d-gemini",
+  "main": "worker-entry.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["fetch_redirect_error"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "GEMINI_QUOTA", "class_name": "GeminiQuota" }] },
+  "migrations": [{ "tag": "gemini-quota-v1", "new_sqlite_classes": ["GeminiQuota"] }],
+  "vars": {
+    "SHARED_AI_ENABLED": "true",
+    "ALLOWED_ORIGINS": "https://damr1440.github.io",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "IP_PER_MINUTE": "8", "IP_PER_DAY": "80",
+    "GLOBAL_PER_MINUTE": "40", "GLOBAL_PER_DAY": "500", "GLOBAL_PER_MONTH": "5000",
+    "GLOBAL_UNITS_PER_DAY": "2000000", "GLOBAL_UNITS_PER_MONTH": "20000000",
+    "MAX_CONCURRENT": "4", "IP_MAX_CONCURRENT": "1",
+    "BODY_TIMEOUT_MS": "5000", "UPSTREAM_TIMEOUT_MS": "12000"
+  }
+}

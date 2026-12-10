@@ -1,0 +1,8 @@
+2a8817f08b5063d354201f45f662a0f1683866cc Upgrade Stage3D with unified 5-Step Gemini 3D Video Set Studio Co-Pilot (tKoDPOrLMX0 workflow): 3-pass iterative visual match, live Gemini SVG wall art, textured 3D furniture, walk crosshair & Gemini face light match
+2216d55db884476c37d1b5205c7969a90a1c7455 Fix live webcam feed & Put Me In 3D Set: DOM-mounted video decoding, awaited webcam startup, presenter camera framing & sharp Mode 6 real-room cutout
+639a71242f4db499b1b61e2aef2b87944a0ed2dd Enable automatic free Google Gemini for all users via deployed Cloudflare Worker proxy
+f1b40ae9fcfd055884634d61f1f767161c9d61ac Switch default Gemini models to active free-tier gemini-flash-lite-latest & gemini-3.5-flash with 404/503 auto-fallback
+2dc3450679485cc159de0763b8ea6770e8949de1 Add 30-second free Google Gemini setup, 1-click key paste, and optional Cloudflare Worker proxy
+9bdb6ee4a6dd7237bfb2f07c83c085f7d7ab1597 Add simple guided Room-to-3D Video Set Wizard, Pure 3D Room Set mode, Gemini Real-Time Render Polish, Voice Co-Pilot, and Contextual Object Quick-Edit Bar
+c5388447810ba9defa96002a92364e2648da1b36 Add Google Gemini Multimodal Studio for AI background removal, seamless camera-to-3D set placement, 2-frame room architect, and set direction
+bbf232b8767565add34f7c53105688de50dc4975 Add 2-frame 3D video set builder, iterative pixel-match, set director, walk mode, and virtual webcam studio

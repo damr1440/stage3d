@@ -1,0 +1,36 @@
+{
+  "scope": "Offline activation verification only; not live deployment status",
+  "started_at_utc": "2026-12-10T18:30:36.523363+00:00",
+  "completed_at_utc": "2026-12-10T18:30:37.477421+00:00",
+  "working_directory": "/workspace/scratch/e8c1b78639e3/stage3d-activation",
+  "command": [
+    "node",
+    "scripts/verify-worker-runtime.mjs",
+    "/home/agent/.npm/_npx/34491982f157d497/node_modules/miniflare/dist/src/index.js"
+  ],
+  "node_version": "v24.22.3",
+  "miniflare_version": "5.20261208.0",
+  "worker_entry": "worker-entry.js",
+  "exit_code": 0,
+  "stdout": "{\n  \"result\": \"PASS\",\n  \"runtime\": \"Miniflare/workerd with SQLite Durable Objects\",\n  \"missingOriginStatus\": 403,\n  \"concurrentRequests\": 12,\n  \"admitted\": 3,\n  \"quotaDenied\": 9,\n  \"providerMockCalls\": 3,\n  \"quotaObjectInstances\": 1,\n  \"restartPreservedQuotaStatus\": 429,\n  \"productionProviderCalls\": 0\n}\n",
+  "stderr": "",
+  "production_provider_calls": 0,
+  "result": {
+    "result": "PASS",
+    "runtime": "Miniflare/workerd with SQLite Durable Objects",
+    "missingOriginStatus": 403,
+    "concurrentRequests": 12,
+    "admitted": 3,
+    "quotaDenied": 9,
+    "providerMockCalls": 3,
+    "quotaObjectInstances": 1,
+    "restartPreservedQuotaStatus": 429,
+    "productionProviderCalls": 0
+  },
+  "sha256": {
+    "gemini-proxy-worker.js": "ff5c2b8748ea82c297608c1389fd7cd4a9415a1354ec7b43f241c7ad7ac9ed74",
+    "worker-entry.js": "89051bedd48bf9c4eec8ed119e7fc9fd7677d85978d5c96294b597da9467cc38",
+    "wrangler.jsonc": "dee1f3df95e25c851ba2e27445a752929b3e611c64017cd65285c77f792063e2",
+    "scripts/verify-worker-runtime.mjs": "177facd9a9908363efc6f73a7cf10ad2b09163b2651c1a43f91bd85d9f430796"
+  }
+}

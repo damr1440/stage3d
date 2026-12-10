@@ -1,0 +1,90 @@
+{
+  "checked_at_utc": "2026-12-10T18:34:57.022715+00:00",
+  "worker_url": "https://stage3d-gemini.stage3d-damr1440.workers.dev",
+  "worker_version": "b2f55c41-0fac-48cd-ab96-e288c649cd76",
+  "initial_attempt": "Initial verification batch was inconclusive because the default Python client received Cloudflare error1010 and the test harness expected JSON. A single missing-Origin diagnostic confirmed the edge rejection. The corrected client identifies itself as Stage3D-Activation-Check/1.0, as Cloudflare documents.",
+  "provider_requests_attempted_in_this_run": 1,
+  "provider_request_attempts_in_initial_batch": 1,
+  "checks": [
+    {
+      "check": "missing_origin",
+      "status": 403,
+      "expected_status": 403,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cors_origin": null,
+      "cache_control": "no-store, private, max-age=0",
+      "model": null,
+      "response_bytes": 103,
+      "error": {
+        "code": "ORIGIN_DENIED",
+        "message": "An allowed studio origin is required.",
+        "fallback": "local"
+      }
+    },
+    {
+      "check": "disallowed_origin",
+      "status": 403,
+      "expected_status": 403,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cors_origin": null,
+      "cache_control": "no-store, private, max-age=0",
+      "model": null,
+      "response_bytes": 103,
+      "error": {
+        "code": "ORIGIN_DENIED",
+        "message": "An allowed studio origin is required.",
+        "fallback": "local"
+      }
+    },
+    {
+      "check": "invalid_payload",
+      "status": 400,
+      "expected_status": 400,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cors_origin": "https://damr1440.github.io",
+      "cache_control": "no-store, private, max-age=0",
+      "model": null,
+      "response_bytes": 119,
+      "error": {
+        "code": "INVALID_REQUEST",
+        "message": "Request does not match the supported studio format.",
+        "fallback": "local"
+      }
+    },
+    {
+      "check": "preflight",
+      "status": 204,
+      "expected_status": 204,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cors_origin": "https://damr1440.github.io",
+      "cache_control": "no-store, private, max-age=0",
+      "model": null,
+      "response_bytes": 0
+    },
+    {
+      "check": "gemini_smoke",
+      "status": 200,
+      "expected_status": 200,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cors_origin": "https://damr1440.github.io",
+      "cache_control": "no-store, private, max-age=0",
+      "model": "gemini-3.5-flash-lite",
+      "response_bytes": 109,
+      "candidate_count": 1,
+      "returned_keys": [
+        "candidates"
+      ],
+      "test_response": [
+        {
+          "text": "{\n  \"ok\": true\n}"
+        }
+      ]
+    }
+  ],
+  "all_passed": true
+}
