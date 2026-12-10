@@ -1235,6 +1235,141 @@ body.clean-feed-mode .clean-feed-exit {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* Guided Room -> 3D Video Set Studio Wizard & Live Co-Pilot */
+#wizard-modal.hidden { display: none !important; }
+#wizard-modal { background: rgba(0, 0, 0, 0.72); }
+.wiz-dialog {
+  width: 100%;
+  max-width: 880px;
+  max-height: 92vh;
+}
+.wiz-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+@media (min-width: 780px) {
+  .wiz-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+.wiz-dropzone {
+  border: 1.5px dashed rgba(56, 189, 248, 0.55);
+  border-radius: 0.6rem;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.7), rgba(9, 13, 22, 0.9));
+  padding: 0.65rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.wiz-dropzone.dragover {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.15);
+}
+.wiz-preview-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 185px;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: #05070c;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.wiz-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.wiz-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.wiz-demo-card {
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background: var(--content);
+  cursor: pointer;
+  text-align: center;
+  padding: 0;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.wiz-demo-card:hover,
+.wiz-demo-card.active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px #38bdf8;
+}
+.wiz-demo-thumb {
+  width: 100%;
+  height: 40px;
+  object-fit: cover;
+  display: block;
+  background: #090d16;
+}
+.wiz-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.wiz-step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.5rem;
+  border-radius: 0.38rem;
+  background: var(--content);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.wiz-step-item.active {
+  border-color: #38bdf8;
+  color: var(--foreground);
+  background: rgba(14, 165, 233, 0.12);
+}
+.wiz-step-item.done {
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.10);
+}
+.wiz-step-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.wiz-step-item.done .wiz-step-dot {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #022c22;
+}
+.wiz-step-item.active .wiz-step-dot {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #020617;
+}
+.mic-btn-live {
+  background: rgba(239, 68, 68, 0.22) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+.obj-quick-bar {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, var(--border));
+  border-radius: 0.4rem;
+  padding: 0.22rem 0.45rem;
+}
+body.clean-feed-mode #set-obj-quick-bar {
+  display: none !important;
+}
+
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-xs select-none min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
@@ -1437,6 +1572,10 @@ body.clean-feed-mode .clean-feed-exit {
             <span id="hud-fps" class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">60 fps</span>
             <span id="hud-cam-dirty" class="hidden text-[11px] font-medium text-[var(--warning)] pl-1">· Unkeyed</span>
           </div>
+          <!-- 1-Click Guided Room -> Interactive 3D Video Set Studio -->
+          <button id="btn-open-wizard" title="Simple 3-Step Studio: Turn any captured room photo, video, or live camera into a pure interactive 3D video set with Google Gemini" class="gemini-hero-btn px-2.5 py-1 rounded-md text-[11px] shadow-sm flex items-center gap-1">
+            <span>✨ Room → 3D Set</span>
+          </button>
           <!-- Direct Viewport Transform Mode (Q/W/E/S/F) -->
           <div class="hud-seg hidden sm:flex" title="Viewport Mode: Orbit (Q), Move Object (W), Rotate (E), Scale (S), Video-Game Walk (F)">
             <button data-gizmo="orbit" class="gizmo-btn hud-seg-btn active">Orbit</button>
@@ -1512,12 +1651,15 @@ body.clean-feed-mode .clean-feed-exit {
       <div id="set-director-bar" class="hidden w-full shrink-0 set-director-bar space-y-1">
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="dir-ai-badge" class="gemini-pill shrink-0" title="Click to connect your Google Gemini API key for full Multimodal Vision & Set Direction">GEMINI · LOCAL</button>
-          <input id="set-director-input" type="text" placeholder='Ask Gemini to direct 3D set… e.g. "make room more spacious & warm sunset", "change wall picture", "put me in set"' class="flex-1 min-w-[180px] bg-[var(--content)] border border-[var(--border)] rounded px-2 py-0.5 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+          <input id="set-director-input" type="text" placeholder='Tell Gemini how to edit this 3D set… e.g. "make room more spacious", "change wall picture", "warm sunset lighting", "put me in set"' class="flex-1 min-w-[170px] bg-[var(--content)] border border-[var(--border)] rounded px-2 py-0.5 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+          <button id="btn-dir-voice" class="dir-chip" title="Speak a live edit command to Gemini (e.g. 'change the picture on the wall', 'make room more spacious')">🎤 Speak</button>
           <button id="btn-set-director-run" class="px-2.5 py-0.5 rounded bg-sky-500 text-slate-950 hover:opacity-90 text-[11px] font-semibold shrink-0">Direct</button>
           <span id="hud-match-badge" class="hidden match-score-pill">Match —</span>
+          <button id="btn-dir-render-polish" class="dir-chip gemini-btn" title="Gemini Real-Time Render Polish: Harmonizes 3D lighting, IBL reflections, ACES tone-mapping, shadows & presenter blend">⚡ Polish Render</button>
           <button id="btn-dir-pixel-match" class="dir-chip" title="Iteratively auto-match 3D set exposure, color & framing to Reference Frame A (uses Gemini Vision when connected)">Vision Match</button>
         </div>
         <div class="flex items-center gap-1 overflow-x-auto">
+          <button id="btn-dir-wizard" class="dir-chip border-sky-400/70" title="Open Simple 3-Step Room -> 3D Video Set Wizard">✨ Room Wizard</button>
           <button id="btn-dir-put-me-in" class="dir-chip gemini-btn" title="1-Click Gemini Auto-Studio: Key your camera feed, place you naturally in the 3D set & live-match room lighting">Put Me In Set</button>
           <button data-dir-cmd="make room more spacious" class="dir-chip">+ More Spacious</button>
           <button data-dir-cmd="change picture on wall" class="dir-chip">Swap Wall Picture</button>
@@ -1528,6 +1670,24 @@ body.clean-feed-mode .clean-feed-exit {
           <button data-dir-cmd="add studio lamp" class="dir-chip">+ Lamp</button>
           <button data-dir-cmd="add bookshelf" class="dir-chip">+ Bookshelf</button>
           <button data-dir-cmd="walk mode" class="dir-chip border-sky-400/70">Walk (WASD)</button>
+        </div>
+      </div>
+
+      <!-- Contextual Selected-Object Quick-Edit Bar (Click any object in your 3D room to edit instantly) -->
+      <div id="set-obj-quick-bar" class="hidden w-full shrink-0 obj-quick-bar flex items-center justify-between gap-1.5 overflow-x-auto">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[10px] font-mono uppercase text-[var(--muted-foreground)]">Selected:</span>
+          <span id="obj-quick-name" class="text-[11px] font-semibold text-[var(--foreground)] max-w-[160px] truncate">Object</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-qobj-move" class="dir-chip">Move (W)</button>
+          <button id="btn-qobj-rot" class="dir-chip">Rotate (E)</button>
+          <button id="btn-qobj-scale" class="dir-chip">Scale (S)</button>
+          <button id="btn-qobj-swapart" class="hidden dir-chip border-sky-400/70">Swap Picture</button>
+          <button id="btn-qobj-floor" class="dir-chip">Snap Floor</button>
+          <button id="btn-qobj-restyle" class="dir-chip gemini-btn" title="Let Google Gemini restyle, relight, or refresh this selected 3D object">✨ Gemini Restyle</button>
+          <button id="btn-qobj-dup" class="dir-chip">Dup</button>
+          <button id="btn-qobj-del" class="dir-chip text-[var(--error)]">Remove</button>
         </div>
       </div>
 
@@ -2344,6 +2504,125 @@ body.clean-feed-mode .clean-feed-exit {
           </div>
           <div id="gemini-log" class="gemini-log-box">
             <div class="gemini-log-line">✨ Gemini Studio ready. Works instantly in Local Vision mode, or paste a Google Gemini API key above for live Multimodal Vision &amp; 3D Set Direction.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMPLE GUIDED ROOM -> INTERACTIVE 3D VIDEO SET STUDIO WIZARD -->
+  <div id="wizard-modal" class="hidden fixed inset-0 z-50 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="wiz-dialog bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--sidebar)] shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+          <div class="min-w-0">
+            <h2 class="text-sm font-semibold text-[var(--foreground)] leading-tight">Turn Any Room Into an Interactive 3D Video Set</h2>
+            <p class="text-[11px] text-[var(--muted-foreground)] truncate">Drop a room video or photo, snap from camera, or pick a studio — Google Gemini reconstructs, models &amp; lights it in 1 click</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="wiz-gemini-badge" type="button" class="gemini-pill" title="Click to connect or configure your Google Gemini API key">GEMINI · LOCAL</button>
+          <button id="btn-close-wizard" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-base leading-none px-1.5">✕</button>
+        </div>
+      </div>
+
+      <!-- Two-Column Guided Body -->
+      <div class="p-4 overflow-y-auto bg-[var(--content)] space-y-3">
+        <div class="wiz-grid">
+          <!-- STEP 1: Capture / Upload / Pick Room -->
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--foreground)]">1. Capture or Drop Your Room</span>
+              <span id="wiz-source-label" class="text-[10px] font-mono text-sky-400">Sunlit Loft (2-Frame Ready)</span>
+            </div>
+
+            <div id="wiz-dropzone" class="wiz-dropzone space-y-2">
+              <div class="wiz-preview-wrap">
+                <img id="wiz-preview-img" class="wiz-preview-img" alt="Room Preview" />
+                <div class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono text-white">Drop Room Video (.mp4/.webm) or Photo Here</div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btn-wiz-cam" type="button" class="py-1.5 px-2 rounded-md bg-sky-500 text-slate-950 hover:opacity-90 text-[11px] font-semibold">📷 Live Cam</button>
+                <button id="btn-wiz-video" type="button" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[11px] font-semibold">🎬 Room Video</button>
+                <button id="btn-wiz-photo" type="button" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[11px] font-semibold">🖼️ Room Photo</button>
+              </div>
+              <input id="input-wiz-video" type="file" accept="video/*" class="hidden" />
+              <input id="input-wiz-photo" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Or Pick an Instant Studio Room (2-Frame Paired)</div>
+              <div class="wiz-demo-grid">
+                <button type="button" data-wiz-demo="loft" class="wiz-demo-card active">
+                  <img id="wiz-demo-thumb-loft" class="wiz-demo-thumb" alt="Loft" />
+                  <div class="py-0.5 text-[10px] font-semibold text-[var(--foreground)]">Sunlit Loft</div>
+                </button>
+                <button type="button" data-wiz-demo="neon" class="wiz-demo-card">
+                  <img id="wiz-demo-thumb-neon" class="wiz-demo-thumb" alt="Neon" />
+                  <div class="py-0.5 text-[10px] font-semibold text-[var(--foreground)]">Neon Set</div>
+                </button>
+                <button type="button" data-wiz-demo="podcast" class="wiz-demo-card">
+                  <img id="wiz-demo-thumb-podcast" class="wiz-demo-thumb" alt="Podcast" />
+                  <div class="py-0.5 text-[10px] font-semibold text-[var(--foreground)]">Podcast</div>
+                </button>
+                <button type="button" data-wiz-demo="gallery" class="wiz-demo-card">
+                  <img id="wiz-demo-thumb-gallery" class="wiz-demo-thumb" alt="Gallery" />
+                  <div class="py-0.5 text-[10px] font-semibold text-[var(--foreground)]">Gallery</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2 & 3: Gemini Build Pipeline & Launch Options -->
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between gap-2.5">
+            <div class="space-y-2.5">
+              <div class="text-xs font-semibold text-[var(--foreground)]">2. Gemini Interactive 3D Set Pipeline</div>
+
+              <div class="space-y-1.5 p-2.5 rounded-md bg-[var(--content)] border border-[var(--border)]">
+                <label class="flex items-center gap-2 text-[11px] text-[var(--foreground)] cursor-pointer">
+                  <input id="wiz-clear-template" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span><strong>Pure 3D Room Set</strong> (clear default template props)</span>
+                </label>
+                <label class="flex items-center gap-2 text-[11px] text-[var(--foreground)] cursor-pointer">
+                  <input id="wiz-model-objects" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span><strong>Model Movable 3D Objects</strong> + clean-patch room walls</span>
+                </label>
+                <label class="flex items-center gap-2 text-[11px] text-[var(--foreground)] cursor-pointer">
+                  <input id="wiz-include-cam" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span><strong>Put Me In This Set</strong> (Gemini AI Cutout + Live Lighting)</span>
+                </label>
+              </div>
+
+              <!-- Live 4-Stage Visual Progress -->
+              <div class="wiz-step-list">
+                <div id="wiz-step-1" class="wiz-step-item">
+                  <span class="wiz-step-dot">1</span>
+                  <span>Reconstruct 3D Room Walls, Depth &amp; Perspective</span>
+                </div>
+                <div id="wiz-step-2" class="wiz-step-item">
+                  <span class="wiz-step-dot">2</span>
+                  <span>Capture &amp; 3D-Model Movable Room Objects</span>
+                </div>
+                <div id="wiz-step-3" class="wiz-step-item">
+                  <span class="wiz-step-dot">3</span>
+                  <span>Gemini Vision Pixel-Match &amp; Real-Time Render Polish</span>
+                </div>
+                <div id="wiz-step-4" class="wiz-step-item">
+                  <span class="wiz-step-dot">4</span>
+                  <span>Launch Interactive Set Editor + Live Camera Blend</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <button id="btn-wiz-build" type="button" class="w-full py-2.5 px-3 rounded-lg gemini-hero-btn text-xs">✨ Build Interactive 3D Video Set with Gemini</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-wiz-build-walk" type="button" class="py-1.5 px-2 rounded-md border border-sky-400/70 bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 text-[11px] font-semibold">🎮 Build &amp; Walk (WASD)</button>
+                <button id="btn-wiz-pro-calib" type="button" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-[11px] font-medium">🔧 Pro Corner Calibration</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -12823,6 +13102,7 @@ body.clean-feed-mode .clean-feed-exit {
         if (modSel && modSel.value !== this.model) {
           modSel.value = this.model;
         }
+        if (typeof roomSetWizard !== 'undefined') roomSetWizard.syncGeminiBadge();
       },
 
       saveConfig(key, model) {
@@ -13384,6 +13664,146 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
         }
       },
 
+      // 6. Gemini Real-Time Render Polish (Harmonizes 3D lighting, IBL, shadows, ACES grade & presenter blend)
+      async polishRealtimeRender(silent = false) {
+        const es = ensureEnvStageState();
+        let cap = envStageStudio.getActiveCapture();
+        if (!cap) {
+          envStageStudio.loadDemoCapture('loft');
+          cap = envStageStudio.getActiveCapture();
+        }
+        snapshotProject();
+        if (this.isConnected()) {
+          renderFrame(currentTime, true);
+          const vpB64 = this.canvasToBase64Jpeg(canvas, 512);
+          this.log('Polishing real-time 3D render with Google Gemini Vision…');
+          try {
+            const p = await this.callGemini({
+              prompt: `You are a real-time 3D look-development & cinematography director. Inspect this live WebGL2 3D video set frame and optimize real-time rendering parameters for cinema realism and seamless presenter integration.
+Return STRICT JSON:
+{
+  "exposure": number 0.75..1.55,
+  "contrast": number 0.90..1.35,
+  "saturation": number 0.85..1.35,
+  "sharpness": number 0.15..0.65,
+  "iblStrength": number 0.45..1.0,
+  "shadowCatcher": number 0.65..1.0,
+  "bloom": number 0.12..0.48,
+  "vignette": number 0.08..0.38,
+  "subjectBlend": number 0.55..0.88,
+  "subjectLightWrap": number 0.55..0.98,
+  "note": "short 1-sentence look-dev summary"
+}`,
+              images: [vpB64],
+              jsonMode: true,
+              timeoutMs: 14000
+            });
+            if (p) {
+              if (typeof p.exposure === 'number') es.exposure = clamp(p.exposure, 0.7, 1.65);
+              if (typeof p.contrast === 'number') es.contrast = clamp(p.contrast, 0.85, 1.4);
+              if (typeof p.saturation === 'number') es.saturation = clamp(p.saturation, 0.8, 1.45);
+              if (typeof p.sharpness === 'number') es.sharpness = clamp(p.sharpness, 0.1, 0.8);
+              if (typeof p.iblStrength === 'number') es.iblStrength = clamp(p.iblStrength, 0.35, 1.0);
+              if (typeof p.shadowCatcher === 'number') es.shadowCatcher = clamp(p.shadowCatcher, 0.5, 1.0);
+              if (project.post) {
+                if (typeof p.bloom === 'number') project.post.bloom = clamp(p.bloom, 0.05, 0.65);
+                if (typeof p.vignette === 'number') project.post.vignette = clamp(p.vignette, 0.0, 0.5);
+              }
+              const subj = getActiveVideoSubject();
+              if (subj) {
+                if (typeof p.subjectBlend === 'number') subj.params.sceneBlend = clamp(p.subjectBlend, 0.45, 0.92);
+                if (typeof p.subjectLightWrap === 'number') subj.params.lightWrap = clamp(p.subjectLightWrap, 0.45, 1.1);
+              }
+              syncLiveCamDock();
+              renderInspector();
+              this.log(`✨ Gemini Render Polish: ${p.note || 'Balanced real-time lighting, IBL & presenter blend.'}`);
+              if (!silent) showToast(`Gemini Render Polish: ${p.note || 'Optimized real-time 3D look!'}`);
+              return;
+            }
+          } catch (err) {
+            this.log(`Gemini Render Polish local fallback (${err.message.slice(0, 60)})`);
+          }
+        }
+        // Instant Local Real-Time Render Harmonizer (zero-latency look-dev polish)
+        es.iblReflections = true;
+        es.iblStrength = 0.86;
+        es.shadowCatcher = 0.90;
+        es.sharpness = 0.36;
+        es.exposure = clamp(es.exposure ?? 1.08, 0.92, 1.24);
+        es.contrast = clamp(es.contrast ?? 1.08, 1.02, 1.18);
+        if (project.post) {
+          project.post.bloom = clamp(project.post.bloom ?? 0.24, 0.16, 0.38);
+          project.post.vignette = 0.18;
+        }
+        const subj = getActiveVideoSubject();
+        if (subj) {
+          subj.params.sceneBlend = 0.74;
+          subj.params.lightWrap = 0.78;
+          subj.params.groundShadow = true;
+        }
+        if (es.lightMatchMode === 'captured') envStageStudio.analyzeCapturedEnvironment(false);
+        syncLiveCamDock();
+        if (activeInspectorTab === 'look' || activeInspectorTab === 'lighting' || activeInspectorTab === 'object') renderInspector();
+        this.log('⚡ Real-Time Render Polished: harmonized IBL reflections, floor shadows, ACES contrast & subject light-wrap.');
+        if (!silent) showToast('⚡ Real-Time Render Polished (IBL + Shadows + Subject Blend)!');
+      },
+
+      // 7. Gemini Contextual Restyle on Any Selected 3D Object
+      async restyleSelectedObject(obj) {
+        if (!obj) return;
+        if (obj.type === 'captured_prop' && /art|frame|pic|paint|poster|wall/i.test(obj.name)) {
+          setDirector.swapWallArtwork(null);
+          return;
+        }
+        if (obj.type === 'video_subject') {
+          await this.calibrateBackgroundRemoval(obj, false);
+          return;
+        }
+        snapshotProject();
+        if (this.isConnected()) {
+          renderFrame(currentTime, true);
+          const vpB64 = this.canvasToBase64Jpeg(canvas, 448);
+          try {
+            const st = await this.callGemini({
+              prompt: `Suggest a stylish studio material upgrade for the selected 3D object "${obj.name}" (${obj.type}) to look cinematic in this 3D video set.
+Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0.85, "clearcoat": 0..1, "emissive": "#RRGGBB", "emissiveStrength": 0..1.4, "note": "short summary" }`,
+              images: [vpB64],
+              jsonMode: true,
+              timeoutMs: 12000
+            });
+            if (st && obj.material) {
+              if (/^#[0-9a-f]{6}$/i.test(st.color || '')) obj.material.color = st.color;
+              if (typeof st.metallic === 'number') obj.material.metallic = clamp(st.metallic, 0, 1);
+              if (typeof st.roughness === 'number') obj.material.roughness = clamp(st.roughness, 0.05, 0.95);
+              if (typeof st.clearcoat === 'number') obj.material.clearcoat = clamp(st.clearcoat, 0, 1);
+              if (/^#[0-9a-f]{6}$/i.test(st.emissive || '')) obj.material.emissive = st.emissive;
+              if (typeof st.emissiveStrength === 'number') obj.material.emissiveStrength = clamp(st.emissiveStrength, 0, 2.0);
+              renderInspector();
+              this.log(`✨ Gemini Restyled "${obj.name}": ${st.note || st.color}`);
+              showToast(`Gemini Restyled "${obj.name}": ${st.note || 'Updated PBR material!'}`);
+              return;
+            }
+          } catch (_) {}
+        }
+        // Instant designer PBR restyle cycle fallback
+        const designerLooks = [
+          { color: '#d97706', metallic: 0.65, roughness: 0.24, clearcoat: 0.75, label: 'Brushed Warm Brass' },
+          { color: '#0f172a', metallic: 0.45, roughness: 0.18, clearcoat: 0.92, label: 'Obsidian Gloss' },
+          { color: '#38bdf8', metallic: 0.35, roughness: 0.20, clearcoat: 0.85, label: 'Studio Glass Cyan' },
+          { color: '#e2e8f0', metallic: 0.15, roughness: 0.38, clearcoat: 0.45, label: 'Gallery Ceramic White' }
+        ];
+        obj._restyleIdx = ((obj._restyleIdx || 0) + 1) % designerLooks.length;
+        const lk = designerLooks[obj._restyleIdx];
+        if (obj.material) {
+          obj.material.color = lk.color;
+          obj.material.metallic = lk.metallic;
+          obj.material.roughness = lk.roughness;
+          obj.material.clearcoat = lk.clearcoat;
+        }
+        renderInspector();
+        showToast(`✨ Restyled "${obj.name}" → ${lk.label}`);
+      },
+
       tickLiveAssist(now) {
         if (!this.liveAssist || !this.isConnected() || this.busy) return;
         if (now - this.lastAssistMs < 7000) return;
@@ -13400,6 +13820,331 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
     }
     function closeGeminiModal() {
       document.getElementById('gemini-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9F. SIMPLE GUIDED ROOM -> 3D INTERACTIVE VIDEO SET WIZARD + VOICE CO-PILOT
+    // =========================================================================
+    const roomSetWizard = {
+      selectedStyle: 'loft',
+      sourceLabel: 'Sunlit Loft (2-Frame Ready)',
+      customSourceReady: false,
+      thumbsPopulated: false,
+      building: false,
+
+      syncGeminiBadge() {
+        const b = document.getElementById('wiz-gemini-badge');
+        if (!b) return;
+        const conn = geminiStudio.isConnected();
+        b.className = `gemini-pill ${conn ? 'connected' : ''}`;
+        b.textContent = conn ? `GEMINI LIVE · ${geminiStudio.model.toUpperCase()}` : 'GEMINI · LOCAL (ADD KEY)';
+      },
+
+      setStepState(stepIdx, state) {
+        const el = document.getElementById(`wiz-step-${stepIdx}`);
+        if (!el) return;
+        el.classList.remove('active', 'done');
+        if (state === 'active') el.classList.add('active');
+        else if (state === 'done') el.classList.add('done');
+        const dot = el.querySelector('.wiz-step-dot');
+        if (dot) dot.textContent = state === 'done' ? '✓' : String(stepIdx);
+      },
+
+      resetSteps() {
+        for (let i = 1; i <= 4; i++) this.setStepState(i, 'idle');
+      },
+
+      populateDemoThumbs() {
+        if (this.thumbsPopulated) return;
+        this.thumbsPopulated = true;
+        for (const key of ['loft', 'neon', 'podcast', 'gallery']) {
+          const img = document.getElementById(`wiz-demo-thumb-${key}`);
+          if (img) {
+            const { canvas: c } = envStageStudio.generateDemoEnvCanvas(key);
+            img.src = envStageStudio.makeThumbDataUrl(c);
+          }
+        }
+      },
+
+      selectDemoRoom(style = 'loft') {
+        this.selectedStyle = style;
+        this.customSourceReady = false;
+        const names = { loft: 'Sunlit Loft', neon: 'Neon Studio', podcast: 'Podcast Brick', gallery: 'White Gallery' };
+        this.sourceLabel = `${names[style] || 'Studio Room'} (2-Frame Ready)`;
+        twoFrameSetStudio.generateDemoTwoFramePair(style);
+        const prev = document.getElementById('wiz-preview-img');
+        if (prev && twoFrameSetStudio.frameA) prev.src = envStageStudio.makeThumbDataUrl(twoFrameSetStudio.frameA);
+        const lbl = document.getElementById('wiz-source-label');
+        if (lbl) lbl.textContent = this.sourceLabel;
+        document.querySelectorAll('.wiz-demo-card').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.wizDemo === style);
+        });
+      },
+
+      setCustomFrames(frameA, frameB, label) {
+        twoFrameSetStudio.frameA = frameA;
+        twoFrameSetStudio.frameB = frameB || frameA;
+        twoFrameSetStudio.updateFrameThumbs();
+        this.customSourceReady = true;
+        this.sourceLabel = label || 'Captured Room (Ready)';
+        const prev = document.getElementById('wiz-preview-img');
+        if (prev && frameA) prev.src = envStageStudio.makeThumbDataUrl(frameA);
+        const lbl = document.getElementById('wiz-source-label');
+        if (lbl) lbl.textContent = this.sourceLabel;
+        document.querySelectorAll('.wiz-demo-card').forEach(btn => btn.classList.remove('active'));
+      },
+
+      captureFromCamera() {
+        twoFrameSetStudio.snapFrameFromSource('A');
+        // Synthesize slight wide parallax Frame B from Frame A if single cam angle snapped
+        const a = twoFrameSetStudio.frameA;
+        if (a) {
+          const b = document.createElement('canvas');
+          b.width = a.width; b.height = a.height;
+          const ctx = b.getContext('2d');
+          ctx.drawImage(a, 0, 0);
+          this.setCustomFrames(a, b, 'Live Camera Room Capture');
+        }
+      },
+
+      handleFile(file) {
+        if (!file) return;
+        if (file.type && file.type.startsWith('video/')) {
+          const url = URL.createObjectURL(file);
+          const vid = document.createElement('video');
+          vid.muted = true; vid.playsInline = true; vid.src = url;
+          const seekTo = (tSec) => new Promise(res => {
+            const fn = () => { vid.removeEventListener('seeked', fn); res(); };
+            vid.addEventListener('seeked', fn);
+            vid.currentTime = clamp(tSec, 0, Math.max(0.05, (vid.duration || 2) - 0.05));
+          });
+          vid.addEventListener('loadedmetadata', async () => {
+            try {
+              const dur = Math.max(0.4, vid.duration || 2.0);
+              await seekTo(dur * 0.15);
+              const fA = twoFrameSetStudio.cloneSourceCanvas(vid);
+              await seekTo(dur * 0.75);
+              const fB = twoFrameSetStudio.cloneSourceCanvas(vid);
+              URL.revokeObjectURL(url);
+              this.setCustomFrames(fA, fB, `${file.name} (2 Frames Extracted)`);
+              showToast(`Extracted 2 calibration frames from ${file.name} — click Build!`);
+            } catch (_) {
+              URL.revokeObjectURL(url);
+              showToast('Could not read video frames — try MP4 or WebM');
+            }
+          }, { once: true });
+        } else if (file.type && file.type.startsWith('image/')) {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const fA = twoFrameSetStudio.cloneSourceCanvas(img);
+            URL.revokeObjectURL(url);
+            this.setCustomFrames(fA, fA, `${file.name} (Photo Ready)`);
+            showToast(`Loaded room photo "${file.name}" — click Build!`);
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); showToast('Could not load room photo'); };
+          img.src = url;
+        }
+      },
+
+      // Clear default template hero props so the reconstructed 3D video set is 100% clean & pure!
+      clearNonSetTemplateProps() {
+        project.objects = project.objects.filter(o => o.type === 'captured_prop' || o.type === 'video_subject');
+      },
+
+      async buildInteractive3DSet({ startWalk = false } = {}) {
+        if (this.building) return;
+        this.building = true;
+        const clearTemplate = !!document.getElementById('wiz-clear-template')?.checked;
+        const modelObjects = !!document.getElementById('wiz-model-objects')?.checked;
+        const includeCam = !!document.getElementById('wiz-include-cam')?.checked;
+
+        this.resetSteps();
+        this.setStepState(1, 'active');
+        await new Promise(r => setTimeout(r, 25));
+
+        try {
+          snapshotProject();
+          if (!twoFrameSetStudio.frameA || !twoFrameSetStudio.frameB) {
+            twoFrameSetStudio.generateDemoTwoFramePair(this.selectedStyle || 'loft');
+          }
+          if (clearTemplate) {
+            this.clearNonSetTemplateProps();
+          }
+
+          // Step 1 & 2: Reconstruct 3D Room + Side Walls + Movable 3D Objects (Gemini Architect if key connected!)
+          const es = ensureEnvStageState();
+          if (geminiStudio.isConnected()) {
+            this.setStepState(1, 'done');
+            this.setStepState(2, 'active');
+            await geminiStudio.analyzeTwoFrameSetWithGemini();
+            this.setStepState(2, 'done');
+          } else {
+            const cap = envStageStudio.createOrUpdateCaptureFromCanvas(twoFrameSetStudio.frameA, this.sourceLabel, 'main', true);
+            if (cap) {
+              const stereo = twoFrameSetStudio.estimateTwoFrameParallax(twoFrameSetStudio.frameA, twoFrameSetStudio.frameB);
+              es.architecture = 'room_box';
+              es.width = Number(clamp(11.4 + stereo.parallaxMag * 14.0, 10.6, 15.0).toFixed(1));
+              es.depth = Number(clamp(10.6 + stereo.parallaxMag * 22.0, 9.5, 15.5).toFixed(1));
+              es.height = 6.4;
+              es.baseWidth = es.width; es.baseHeight = es.height; es.baseDepth = es.depth; es.spaciousness = 1.0;
+              es.enabled = true;
+
+              const fW = twoFrameSetStudio.frameB.width, fH = twoFrameSetStudio.frameB.height;
+              const makeSide = (sx, sw) => {
+                const sc = document.createElement('canvas'); sc.width = 512; sc.height = 512;
+                sc.getContext('2d').drawImage(twoFrameSetStudio.frameB, sx, Math.round(fH * 0.04), sw, Math.round(fH * 0.90), 0, 0, 512, 512);
+                return sc;
+              };
+              cap.canvases.left = makeSide(0, Math.max(64, Math.round(fW * 0.28)));
+              cap.canvases.right = makeSide(Math.round(fW * 0.72), Math.max(64, Math.round(fW * 0.28)));
+              if (engine.ok) {
+                cap.textures.left = envStageStudio.uploadCanvasPixelPerfect(gl, cap.canvases.left, cap.textures.left);
+                cap.textures.right = envStageStudio.uploadCanvasPixelPerfect(gl, cap.canvases.right, cap.textures.right);
+              }
+              envStageStudio.meshCacheKey = '';
+              this.setStepState(1, 'done');
+
+              // Step 2: Model movable 3D room objects
+              this.setStepState(2, 'active');
+              await new Promise(r => setTimeout(r, 15));
+              if (modelObjects) {
+                roomObjectScanner.scanAndModelRoomObjects(true);
+              }
+              es.lightMatchMode = 'captured';
+              envStageStudio.analyzeCapturedEnvironment(true);
+              this.setStepState(2, 'done');
+            }
+          }
+
+          // Step 3: Camera Alignment & Real-Time Render Polish
+          this.setStepState(3, 'active');
+          await new Promise(r => setTimeout(r, 15));
+          const floorY = (project.lighting.floorY ?? -1.05) + (es.yOffset || 0);
+          const H = (es.height || 6.4) * (es.scale || 1.0);
+          const D = (es.depth || 11.0) * (es.scale || 1.0);
+          project.camera.yaw = 0; project.camera.pitch = 0; project.camera.roll = 0;
+          project.camera.target = [0, Number((floorY + H * 0.48).toFixed(2)), Number((-D * 0.22).toFixed(2))];
+          project.camera.dist = Number(clamp(D * 0.62, 4.2, 11.5).toFixed(2));
+          project.camera.fov = 44;
+          camManualOverride = true;
+          updateCamDirtyBadge();
+          await geminiStudio.polishRealtimeRender(true);
+          this.setStepState(3, 'done');
+
+          // Step 4: Optional Live Camera Presenter Placement + Enter Clean Interactive Set Editor
+          this.setStepState(4, 'active');
+          await new Promise(r => setTimeout(r, 15));
+          if (includeCam && !startWalk) {
+            const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+            if (!mediaStudio.webcamActive) {
+              mediaStudio.startDemo(subj);
+              if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                Promise.race([mediaStudio.startWebcam(subj), new Promise(r => setTimeout(r, 900))]).catch(() => {});
+              }
+            }
+            await geminiStudio.calibrateBackgroundRemoval(subj, true);
+            const halfH = (subj.params.height || 1.75) * 0.5 * (subj.scale[1] || 1);
+            subj.pos = [0, Number((floorY + halfH).toFixed(2)), 0.72];
+            autoBlendSubjectToScene();
+            virtualCamStudio.active = true;
+            es.lightMatchMode = 'realtime';
+            envStageStudio.lastRealtimeProbeMs = 0;
+            envStageStudio.tickRealtimeLightMatcher(performance.now() + 200, currentTime);
+            virtualCamStudio.syncButtons();
+          }
+          this.setStepState(4, 'done');
+
+          closeWizardModal();
+          syncAllUI();
+          if (startWalk) {
+            setGizmoMode('walk');
+            showToast('🎮 Pure 3D Video Set Ready! Walk with WASD, drag to look, click any object to edit!');
+          } else {
+            showToast('✨ Pure Interactive 3D Video Set Ready! Click any object, speak/type edits, or hit Walk (F)!');
+            setTimeout(() => twoFrameSetStudio.runIterativePixelMatch(3), 80);
+          }
+        } finally {
+          this.building = false;
+        }
+      }
+    };
+
+    function openWizardModal() {
+      roomSetWizard.populateDemoThumbs();
+      roomSetWizard.syncGeminiBadge();
+      roomSetWizard.resetSteps();
+      if (!twoFrameSetStudio.frameA) roomSetWizard.selectDemoRoom(roomSetWizard.selectedStyle || 'loft');
+      else {
+        const prev = document.getElementById('wiz-preview-img');
+        if (prev) prev.src = envStageStudio.makeThumbDataUrl(twoFrameSetStudio.frameA);
+      }
+      document.getElementById('wizard-modal').classList.remove('hidden');
+    }
+    function closeWizardModal() {
+      document.getElementById('wizard-modal').classList.add('hidden');
+    }
+
+    // Voice Co-Pilot (Speak edits directly to Gemini Set Director!)
+    const voiceDirector = {
+      rec: null,
+      listening: false,
+      toggle() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const btn = document.getElementById('btn-dir-voice');
+        if (!SpeechRec) {
+          showToast('Voice input uses browser SpeechRecognition — type your edit in the box!');
+          return;
+        }
+        if (this.listening && this.rec) {
+          this.rec.stop();
+          return;
+        }
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        this.rec = rec;
+        this.listening = true;
+        if (btn) { btn.classList.add('mic-btn-live'); btn.textContent = '🎤 Listening…'; }
+        rec.onresult = (ev) => {
+          const transcript = ev.results?.[0]?.[0]?.transcript || '';
+          if (transcript) {
+            const inp = document.getElementById('set-director-input');
+            if (inp) inp.value = transcript;
+            setDirector.executePrompt(transcript, true);
+          }
+        };
+        rec.onerror = () => showToast('Could not hear speech — try again or type your edit');
+        rec.onend = () => {
+          this.listening = false;
+          if (btn) { btn.classList.remove('mic-btn-live'); btn.textContent = '🎤 Speak'; }
+        };
+        rec.start();
+      }
+    };
+
+    // Contextual Selected-Object Quick-Edit Bar (shown when a 3D video set is active & an object is selected)
+    function syncSelectedObjectQuickBar() {
+      const bar = document.getElementById('set-obj-quick-bar');
+      if (!bar) return;
+      const es = ensureEnvStageState();
+      const cap = envStageStudio.getActiveCapture();
+      const setActive = !!(es.enabled && cap);
+      const obj = selectedObjId ? project.objects.find(o => o.id === selectedObjId) : null;
+      const shouldShow = setActive && !!obj;
+      const wasHidden = bar.classList.contains('hidden');
+      bar.classList.toggle('hidden', !shouldShow);
+      if (wasHidden !== !shouldShow) setTimeout(resizeViewportBox, 25);
+      if (!shouldShow) return;
+
+      const nameEl = document.getElementById('obj-quick-name');
+      if (nameEl) nameEl.textContent = obj.name;
+      const swapBtn = document.getElementById('btn-qobj-swapart');
+      if (swapBtn) {
+        const isWallArt = obj.type === 'captured_prop' && (obj.params?.onWall || /art|frame|pic|paint|poster|wall/i.test(obj.name));
+        swapBtn.classList.toggle('hidden', !isWallArt);
+      }
     }
 
     function smoothstepVal(e0, e1, x) {
@@ -18510,6 +19255,7 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
       updateAudioUI();
       syncLiveCamDock();
       syncEnvStageBadge();
+      syncSelectedObjectQuickBar();
       resizeViewportBox();
     }
 
@@ -19527,6 +20273,98 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
       if (e.key === 'Enter') { e.preventDefault(); runGeminiModalPrompt(); }
     });
 
+    // Guided Room -> 3D Video Set Wizard, Voice Co-Pilot, Render Polish & Selected-Object Quick-Edit Bar
+    document.getElementById('btn-open-wizard').addEventListener('click', openWizardModal);
+    document.getElementById('btn-dir-wizard').addEventListener('click', openWizardModal);
+    document.getElementById('btn-close-wizard').addEventListener('click', closeWizardModal);
+    document.getElementById('wizard-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'wizard-modal') closeWizardModal();
+    });
+    document.getElementById('wiz-gemini-badge').addEventListener('click', () => {
+      closeWizardModal();
+      openGeminiModal();
+    });
+    document.getElementById('btn-wiz-cam').addEventListener('click', () => roomSetWizard.captureFromCamera());
+    document.getElementById('btn-wiz-video').addEventListener('click', () => document.getElementById('input-wiz-video').click());
+    document.getElementById('btn-wiz-photo').addEventListener('click', () => document.getElementById('input-wiz-photo').click());
+    document.getElementById('input-wiz-video').addEventListener('change', (e) => {
+      if (e.target.files[0]) roomSetWizard.handleFile(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('input-wiz-photo').addEventListener('change', (e) => {
+      if (e.target.files[0]) roomSetWizard.handleFile(e.target.files[0]);
+      e.target.value = '';
+    });
+    const wizDrop = document.getElementById('wiz-dropzone');
+    if (wizDrop) {
+      wizDrop.addEventListener('dragover', (e) => { e.preventDefault(); wizDrop.classList.add('dragover'); });
+      wizDrop.addEventListener('dragleave', () => wizDrop.classList.remove('dragover'));
+      wizDrop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        wizDrop.classList.remove('dragover');
+        if (e.dataTransfer?.files?.[0]) roomSetWizard.handleFile(e.dataTransfer.files[0]);
+      });
+    }
+    document.querySelectorAll('.wiz-demo-card').forEach(btn => {
+      btn.addEventListener('click', () => roomSetWizard.selectDemoRoom(btn.dataset.wizDemo));
+    });
+    document.getElementById('btn-wiz-build').addEventListener('click', () => roomSetWizard.buildInteractive3DSet({ startWalk: false }));
+    document.getElementById('btn-wiz-build-walk').addEventListener('click', () => roomSetWizard.buildInteractive3DSet({ startWalk: true }));
+    document.getElementById('btn-wiz-pro-calib').addEventListener('click', () => {
+      closeWizardModal();
+      openEnvStageBuilder();
+    });
+
+    // Voice Co-Pilot & Gemini Real-Time Render Polish
+    document.getElementById('btn-dir-voice').addEventListener('click', () => voiceDirector.toggle());
+    document.getElementById('btn-dir-render-polish').addEventListener('click', () => geminiStudio.polishRealtimeRender(false));
+
+    // Selected-Object Contextual Quick-Edit Bar
+    document.getElementById('btn-qobj-move').addEventListener('click', () => setGizmoMode('move'));
+    document.getElementById('btn-qobj-rot').addEventListener('click', () => setGizmoMode('rotate'));
+    document.getElementById('btn-qobj-scale').addEventListener('click', () => setGizmoMode('scale'));
+    document.getElementById('btn-qobj-swapart').addEventListener('click', () => setDirector.swapWallArtwork(null));
+    document.getElementById('btn-qobj-floor').addEventListener('click', () => {
+      const obj = project.objects.find(o => o.id === selectedObjId);
+      if (!obj) return;
+      snapshotProject();
+      const fy = project.lighting.floorY ?? -1.05;
+      const halfH = obj.type === 'captured_prop' ? (obj.params.worldH || 1.2) * 0.5 * (obj.scale[1] || 1)
+        : obj.type === 'video_subject' ? (obj.params.height || 1.75) * 0.5 * (obj.scale[1] || 1)
+        : 0.5 * (obj.scale[1] || 1);
+      obj.pos[1] = Number((fy + halfH).toFixed(2));
+      renderInspector();
+      showToast(`Snapped "${obj.name}" to 3D room floor`);
+    });
+    document.getElementById('btn-qobj-restyle').addEventListener('click', () => {
+      const obj = project.objects.find(o => o.id === selectedObjId);
+      if (obj) geminiStudio.restyleSelectedObject(obj);
+    });
+    document.getElementById('btn-qobj-dup').addEventListener('click', () => {
+      const obj = project.objects.find(o => o.id === selectedObjId);
+      if (!obj) return;
+      snapshotProject();
+      const clone = JSON.parse(JSON.stringify(obj, (k, v) => k === '_customImgEl' ? undefined : v));
+      clone.id = makeId(obj.type); clone.name = obj.name + ' Copy';
+      clone.pos = [obj.pos[0] + 0.65, obj.pos[1], obj.pos[2]]; clone.keyframes = [];
+      project.objects.push(clone); selectedObjId = clone.id; syncAllUI();
+      showToast(`Duplicated "${obj.name}"`);
+    });
+    document.getElementById('btn-qobj-del').addEventListener('click', () => {
+      const obj = project.objects.find(o => o.id === selectedObjId);
+      if (!obj) return;
+      snapshotProject();
+      const wasCapId = obj.type === 'captured_prop' ? obj.params?.captureId : null;
+      project.objects = project.objects.filter(o => o.id !== obj.id);
+      selectedObjId = project.objects[0] ? project.objects[0].id : null;
+      if (wasCapId) {
+        const c = envStageStudio.captures.find(x => x.id === wasCapId);
+        if (c) roomObjectScanner.inpaintRoomBackground(c);
+      }
+      syncAllUI();
+      showToast(`Removed "${obj.name}" from 3D set`);
+    });
+
     // Interactive Pixel-Perfect Corner, Horizon & Box-Select Drag Calibration on #env-calib-canvas
     const envCalibCanvas = document.getElementById('env-calib-canvas');
     if (envCalibCanvas) {
@@ -19614,6 +20452,7 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
         closeGreenScreenStudio();
         closeEnvStageBuilder();
         closeGeminiModal();
+        closeWizardModal();
         closeTakeReadyModal();
         closeRenderModal();
         return;
@@ -19704,7 +20543,8 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
       const m2 = document.getElementById('template-modal');
       const m3 = document.getElementById('preset-modal');
       const m4 = document.getElementById('gemini-modal');
-      return (m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')) || (m3 && !m3.classList.contains('hidden')) || (m4 && !m4.classList.contains('hidden'));
+      const m5 = document.getElementById('wizard-modal');
+      return (m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')) || (m3 && !m3.classList.contains('hidden')) || (m4 && !m4.classList.contains('hidden')) || (m5 && !m5.classList.contains('hidden'));
     }
 
     function tick(now) {
