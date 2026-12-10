@@ -2,2139 +2,2157 @@ TAP version 13
 # Subtest: actual mesh arrays, normals, UVs and triangles become editable Blender data
 ok 1 - actual mesh arrays, normals, UVs and triangles become editable Blender data
   ---
-  duration_ms: 7.43907
+  duration_ms: 4.843483
   type: 'test'
   ...
 # Subtest: axis conversion preserves affine world transforms including rotation and nonuniform scale
 ok 2 - axis conversion preserves affine world transforms including rotation and nonuniform scale
   ---
-  duration_ms: 1.068633
+  duration_ms: 0.545316
   type: 'test'
   ...
 # Subtest: mesh instances share geometry while retaining independent materials and transforms
 ok 3 - mesh instances share geometry while retaining independent materials and transforms
   ---
-  duration_ms: 1.065559
+  duration_ms: 1.452509
   type: 'test'
   ...
 # Subtest: vertex shader taper and twist are baked at the snapshot time without changing source buffers
 ok 4 - vertex shader taper and twist are baked at the snapshot time without changing source buffers
   ---
-  duration_ms: 2.061753
+  duration_ms: 0.381027
   type: 'test'
   ...
 # Subtest: camera pose, roll-up, vertical FOV, aspect and native DOF are retained
 ok 5 - camera pose, roll-up, vertical FOV, aspect and native DOF are retained
   ---
-  duration_ms: 0.549394
+  duration_ms: 0.340626
   type: 'test'
   ...
 # Subtest: invalid geometry, transforms, camera and capacity are rejected before emitting a script
 ok 6 - invalid geometry, transforms, camera and capacity are rejected before emitting a script
   ---
-  duration_ms: 9.13878
+  duration_ms: 1.278065
   type: 'test'
   ...
 # Subtest: only explicit render data is exported; credentials and arbitrary project fields never enter the payload
 ok 7 - only explicit render data is exported; credentials and arbitrary project fields never enter the payload
   ---
-  duration_ms: 1.93352
+  duration_ms: 1.166176
   type: 'test'
   ...
 # Subtest: PNG image data is embedded, deduplicated and supplied by local callbacks only
 ok 8 - PNG image data is embedded, deduplicated and supplied by local callbacks only
   ---
-  duration_ms: 1.707431
+  duration_ms: 1.238675
   type: 'test'
   ...
 # Subtest: texture URLs, SVG, wrong magic and malformed base64 are rejected
 ok 9 - texture URLs, SVG, wrong magic and malformed base64 are rejected
   ---
-  duration_ms: 1.125719
+  duration_ms: 0.51552
   type: 'test'
   ...
 # Subtest: valid JPEGs are embedded while oversized decoded image dimensions are rejected
 ok 10 - valid JPEGs are embedded while oversized decoded image dimensions are rejected
   ---
-  duration_ms: 0.924427
+  duration_ms: 0.584515
   type: 'test'
   ...
 # Subtest: missing or unreadable texture is explicitly reported while editable mesh data survives
 ok 11 - missing or unreadable texture is explicitly reported while editable mesh data survives
   ---
-  duration_ms: 0.754121
+  duration_ms: 0.694342
   type: 'test'
   ...
 # Subtest: room geometry, texture orientation, shader limits and unsupported effects are explicit
 ok 12 - room geometry, texture orientation, shader limits and unsupported effects are explicit
   ---
-  duration_ms: 0.534833
+  duration_ms: 36.835928
   type: 'test'
   ...
 # Subtest: camera samples are sorted, converted and reject duplicate animation frames
 ok 13 - camera samples are sorted, converted and reject duplicate animation frames
   ---
-  duration_ms: 2.714602
+  duration_ms: 0.612236
   type: 'test'
   ...
 # Subtest: creating a script performs no browser download; downloadPython is explicit
 ok 14 - creating a script performs no browser download; downloadPython is explicit
   ---
-  duration_ms: 3.749716
+  duration_ms: 0.78586
   type: 'test'
   ...
 # Subtest: Blender 4.3+ imports actual mesh, packed image, PBR, camera animation and DOF without deleting existing data
 ok 15 - Blender 4.3+ imports actual mesh, packed image, PBR, camera animation and DOF without deleting existing data
   ---
-  duration_ms: 1705.160084
+  duration_ms: 1530.086393
   type: 'test'
   ...
 # Subtest: real studio integration includes the displayed default floor and reports actual export counts
 ok 16 - real studio integration includes the displayed default floor and reports actual export counts
   ---
-  duration_ms: 6.82871
+  duration_ms: 16.422443
   type: 'test'
   ...
 # Subtest: captured room surfaces preserve evaluated transforms and local images; hidden default floor stays hidden
 ok 17 - captured room surfaces preserve evaluated transforms and local images; hidden default floor stays hidden
   ---
-  duration_ms: 2.414202
+  duration_ms: 7.552174
   type: 'test'
   ...
 # Subtest: captured room plus visible default floor uses renderer opacity; chroma backdrop excludes the room
 ok 18 - captured room plus visible default floor uses renderer opacity; chroma backdrop excludes the room
   ---
-  duration_ms: 2.474623
+  duration_ms: 5.889627
   type: 'test'
   ...
 # Subtest: live webcam/video planes and generated contact shadows are excluded before image readback
 ok 19 - live webcam/video planes and generated contact shadows are excluded before image readback
   ---
-  duration_ms: 2.02031
+  duration_ms: 3.041384
   type: 'test'
   ...
 # Subtest: saved local prop and title images are embedded without any live camera/provider access
 ok 20 - saved local prop and title images are embedded without any live camera/provider access
   ---
-  duration_ms: 1.74674
+  duration_ms: 3.380569
   type: 'test'
   ...
 # Subtest: walk camera, portrait FOV, autofocus and ambient match use the displayed evaluated values
 ok 21 - walk camera, portrait FOV, autofocus and ambient match use the displayed evaluated values
   ---
-  duration_ms: 2.169805
+  duration_ms: 2.473235
   type: 'test'
   ...
 # Subtest: missing WebGL or module and invalid geometry fail gracefully without downloading a partial file
 ok 22 - missing WebGL or module and invalid geometry fail gracefully without downloading a partial file
   ---
-  duration_ms: 5.416225
+  duration_ms: 3.200495
   type: 'test'
   ...
 # Subtest: an empty set exports camera and lights with a clear zero-mesh note
 ok 23 - an empty set exports camera and lights with a clear zero-mesh note
   ---
-  duration_ms: 3.858088
+  duration_ms: 3.203
   type: 'test'
   ...
 # Subtest: the entire inline studio script still parses without changing renderer script mode
 ok 24 - the entire inline studio script still parses without changing renderer script mode
   ---
-  duration_ms: 25.066695
+  duration_ms: 75.287473
   type: 'test'
   ...
 # Subtest: initialization is local, removes legacy secrets, and strips hostile setup fragments without importing
 ok 25 - initialization is local, removes legacy secrets, and strips hostile setup fragments without importing
   ---
-  duration_ms: 7.264749
+  duration_ms: 16.648625
   type: 'test'
   ...
 # Subtest: an explicitly saved safe endpoint is remembered while consent is never restored
 ok 26 - an explicitly saved safe endpoint is remembered while consent is never restored
   ---
-  duration_ms: 2.402464
+  duration_ms: 1.596877
   type: 'test'
   ...
 # Subtest: personal keys remain in memory and changing credentials revokes consent
 ok 27 - personal keys remain in memory and changing credentials revokes consent
   ---
-  duration_ms: 2.658378
+  duration_ms: 6.185204
   type: 'test'
   ...
 # Subtest: unsafe endpoints are rejected and safe Settings changes require another opt-in
 ok 28 - unsafe endpoints are rejected and safe Settings changes require another opt-in
   ---
-  duration_ms: 3.833401
+  duration_ms: 11.662557
   type: 'test'
   ...
 # Subtest: all tested studio workflows remain local before opt-in
 ok 29 - all tested studio workflows remain local before opt-in
   ---
-  duration_ms: 346.030175
+  duration_ms: 444.93353
   type: 'test'
   ...
 # Subtest: camera calibration falls back to local vision after a shared service error
 ok 30 - camera calibration falls back to local vision after a shared service error
   ---
-  duration_ms: 9.180663
+  duration_ms: 9.932177
   type: 'test'
   ...
 # Subtest: two-frame reconstruction invokes the existing local builder on quota failure
 ok 31 - two-frame reconstruction invokes the existing local builder on quota failure
   ---
-  duration_ms: 3.416826
+  duration_ms: 8.794454
   type: 'test'
   ...
 # Subtest: vision matching still performs local pixel refinement after upstream failure
 ok 32 - vision matching still performs local pixel refinement after upstream failure
   ---
-  duration_ms: 92.892718
+  duration_ms: 93.191704
   type: 'test'
   ...
 # Subtest: three-pass refinement preserves the current set and completes locally after the first provider failure
 ok 33 - three-pass refinement preserves the current set and completes locally after the first provider failure
   ---
-  duration_ms: 235.400638
+  duration_ms: 246.506008
   type: 'test'
   ...
 # Subtest: wall art uses the existing curated fallback if remote generation fails
 ok 34 - wall art uses the existing curated fallback if remote generation fails
   ---
-  duration_ms: 2.16604
+  duration_ms: 3.225663
   type: 'test'
   ...
 # Subtest: director failure returns control to the actual existing local command parser
 ok 35 - director failure returns control to the actual existing local command parser
   ---
-  duration_ms: 3.508954
+  duration_ms: 3.652089
   type: 'test'
   ...
 # Subtest: render polish keeps its local lighting and material adjustment path
 ok 36 - render polish keeps its local lighting and material adjustment path
   ---
-  duration_ms: 1.259619
+  duration_ms: 1.486931
   type: 'test'
   ...
 # Subtest: selected object restyle still changes material locally without changing its geometry
 ok 37 - selected object restyle still changes material locally without changing its geometry
   ---
-  duration_ms: 1.119118
+  duration_ms: 1.174709
   type: 'test'
   ...
 # Subtest: webcam lighting starts the local realtime matcher even when the remote request fails
 ok 38 - webcam lighting starts the local realtime matcher even when the remote request fails
   ---
-  duration_ms: 1.522834
+  duration_ms: 1.428222
   type: 'test'
   ...
 # Subtest: live-assist tick does not send during quota cooldown or after opt-out
 ok 39 - live-assist tick does not send during quota cooldown or after opt-out
   ---
-  duration_ms: 1.37322
+  duration_ms: 1.457096
   type: 'test'
   ...
 # Subtest: connection check never reports success for null data
 ok 40 - connection check never reports success for null data
   ---
-  duration_ms: 0.996936
+  duration_ms: 1.012613
   type: 'test'
   ...
 # Subtest: connection check refuses to silently save an edited proxy destination
 ok 41 - connection check refuses to silently save an edited proxy destination
   ---
-  duration_ms: 0.794552
+  duration_ms: 0.960575
   type: 'test'
   ...
 # Subtest: shared status states server-selected model and never claims automatic verified access
 ok 42 - shared status states server-selected model and never claims automatic verified access
   ---
-  duration_ms: 0.923505
+  duration_ms: 0.790848
   type: 'test'
   ...
 # Subtest: portrait capture is resized on both axes to fit the Worker validation limit
 ok 43 - portrait capture is resized on both axes to fit the Worker validation limit
   ---
-  duration_ms: 0.875634
+  duration_ms: 1.159576
   type: 'test'
   ...
 # Subtest: missing optional transport leaves local studio fallbacks usable
 ok 44 - missing optional transport leaves local studio fallbacks usable
   ---
-  duration_ms: 0.914993
+  duration_ms: 0.791107
   type: 'test'
   ...
 # Subtest: valid remote camera data still reaches the existing bounded studio adjustment logic
 ok 45 - valid remote camera data still reaches the existing bounded studio adjustment logic
   ---
-  duration_ms: 1.556255
+  duration_ms: 2.704454
   type: 'test'
   ...
 # Subtest: valid remote director response preserves existing actions without local duplication
 ok 46 - valid remote director response preserves existing actions without local duplication
   ---
-  duration_ms: 1.892169
+  duration_ms: 2.271849
   type: 'test'
   ...
 # Subtest: remote requests require explicit consent; configuration is never verification
 ok 47 - remote requests require explicit consent; configuration is never verification
   ---
-  duration_ms: 11.521415
+  duration_ms: 14.702249
   type: 'test'
   ...
 # Subtest: existing two-image studio wire format is preserved and shared credentials are omitted
 ok 48 - existing two-image studio wire format is preserved and shared credentials are omitted
   ---
-  duration_ms: 4.247203
+  duration_ms: 9.06208
   type: 'test'
   ...
 # Subtest: personal key goes only to the fixed Google origin in a header
 ok 49 - personal key goes only to the fixed Google origin in a header
   ---
-  duration_ms: 4.428153
+  duration_ms: 3.44458
   type: 'test'
   ...
 # Subtest: unsafe proxy URLs cannot be configured
 ok 50 - unsafe proxy URLs cannot be configured
   ---
-  duration_ms: 2.458187
+  duration_ms: 5.333474
   type: 'test'
   ...
 # Subtest: invalid personal key is rejected before an HTTP request
 ok 51 - invalid personal key is rejected before an HTTP request
   ---
-  duration_ms: 1.383616
+  duration_ms: 1.171524
   type: 'test'
   ...
 # Subtest: endpoint and key changes revoke consent and verification
 ok 52 - endpoint and key changes revoke consent and verification
   ---
-  duration_ms: 2.055083
+  duration_ms: 6.623157
   type: 'test'
   ...
 # Subtest: monthly 429 Retry-After survives consent toggles and endpoint changes, without retry
 ok 53 - monthly 429 Retry-After survives consent toggles and endpoint changes, without retry
   ---
-  duration_ms: 2.023655
+  duration_ms: 2.288906
   type: 'test'
   ...
 # Subtest: HTTP-date Retry-After is respected
 ok 54 - HTTP-date Retry-After is respected
   ---
-  duration_ms: 1.084357
+  duration_ms: 3.773252
   type: 'test'
   ...
 # Subtest: 404 does not trigger a second model request
 ok 55 - 404 does not trigger a second model request
   ---
-  duration_ms: 0.976134
+  duration_ms: 2.84717
   type: 'test'
   ...
 # Subtest: 503 does not trigger a second model request
 ok 56 - 503 does not trigger a second model request
   ---
-  duration_ms: 1.001552
+  duration_ms: 3.241137
   type: 'test'
   ...
 # Subtest: 503 defaults to a 30-second cooldown and recovers after it expires
 ok 57 - 503 defaults to a 30-second cooldown and recovers after it expires
   ---
-  duration_ms: 1.803887
+  duration_ms: 4.272028
   type: 'test'
   ...
 # Subtest: network exceptions are redacted and trigger a 15-second cooldown
 ok 58 - network exceptions are redacted and trigger a 15-second cooldown
   ---
-  duration_ms: 1.381754
+  duration_ms: 3.669645
   type: 'test'
   ...
 # Subtest: upstream errors never expose provider messages or prompt/key/IP echoes
 ok 59 - upstream errors never expose provider messages or prompt/key/IP echoes
   ---
-  duration_ms: 2.195544
+  duration_ms: 3.530676
   type: 'test'
   ...
 # Subtest: deadline covers a stalled response body after successful headers
 ok 60 - deadline covers a stalled response body after successful headers
   ---
-  duration_ms: 11.586542
+  duration_ms: 14.723411
   type: 'test'
   ...
 # Subtest: a monthly quota header is retained when the error body stalls
 ok 61 - a monthly quota header is retained when the error body stalls
   ---
-  duration_ms: 2.867862
+  duration_ms: 1.919567
   type: 'test'
   ...
 # Subtest: single flight rejects concurrent requests but preserves sequential workflows
 ok 62 - single flight rejects concurrent requests but preserves sequential workflows
   ---
-  duration_ms: 2.11276
+  duration_ms: 1.734025
   type: 'test'
   ...
 # Subtest: revoking consent aborts pending requests and stale responses cannot verify a new endpoint
 ok 63 - revoking consent aborts pending requests and stale responses cannot verify a new endpoint
   ---
-  duration_ms: 2.079029
+  duration_ms: 1.880427
   type: 'test'
   ...
 # Subtest: response size is limited even without Content-Length
 ok 64 - response size is limited even without Content-Length
   ---
-  duration_ms: 2.160842
+  duration_ms: 1.495995
   type: 'test'
   ...
 # Subtest: oversize declared responses are rejected and cancelled before decoding
 ok 65 - oversize declared responses are rejected and cancelled before decoding
   ---
-  duration_ms: 1.890426
+  duration_ms: 1.460591
   type: 'test'
   ...
 # Subtest: malformed outer JSON fails gracefully without verification
 ok 66 - malformed outer JSON fails gracefully without verification
   ---
-  duration_ms: 2.015794
+  duration_ms: 1.541613
   type: 'test'
   ...
 # Subtest: empty candidates fails gracefully without verification
 ok 67 - empty candidates fails gracefully without verification
   ---
-  duration_ms: 1.583436
+  duration_ms: 1.429054
   type: 'test'
   ...
 # Subtest: blocked content fails gracefully without verification
 ok 68 - blocked content fails gracefully without verification
   ---
-  duration_ms: 2.164547
+  duration_ms: 1.428693
   type: 'test'
   ...
 # Subtest: truncated content fails gracefully without verification
 ok 69 - truncated content fails gracefully without verification
   ---
-  duration_ms: 4.416466
+  duration_ms: 1.072013
   type: 'test'
   ...
 # Subtest: primitive studio data fails gracefully without verification
 ok 70 - primitive studio data fails gracefully without verification
   ---
-  duration_ms: 1.314482
+  duration_ms: 1.169721
   type: 'test'
   ...
 # Subtest: invalid model JSON fails gracefully without verification
 ok 71 - invalid model JSON fails gracefully without verification
   ---
-  duration_ms: 1.432659
+  duration_ms: 6.080635
   type: 'test'
   ...
 # Subtest: thought parts are excluded and fenced JSON remains compatible
 ok 72 - thought parts are excluded and fenced JSON remains compatible
   ---
-  duration_ms: 2.035744
+  duration_ms: 1.285877
   type: 'test'
   ...
 # Subtest: plain text response option remains supported
 ok 73 - plain text response option remains supported
   ---
-  duration_ms: 1.864627
+  duration_ms: 1.275311
   type: 'test'
   ...
 # Subtest: invalid model and excessive image count cannot start a request
 ok 74 - invalid model and excessive image count cannot start a request
   ---
-  duration_ms: 1.520852
+  duration_ms: 1.112073
   type: 'test'
   ...
 # Subtest: the configured deployment entry exports only Cloudflare handlers and the quota class
 ok 75 - the configured deployment entry exports only Cloudflare handlers and the quota class
   ---
-  duration_ms: 2.614973
+  duration_ms: 6.801797
   type: 'test'
   ...
 # Subtest: the deployment enables redirect rejection required to keep the provider key on the pinned host
 ok 76 - the deployment enables redirect rejection required to keep the provider key on the pinned host
   ---
-  duration_ms: 0.232579
+  duration_ms: 0.292673
   type: 'test'
   ...
 # Subtest: integration: no consent causes zero browser, quota, or provider requests
 ok 77 - integration: no consent causes zero browser, quota, or provider requests
   ---
-  duration_ms: 4.876666
+  duration_ms: 5.980184
   type: 'test'
   ...
 # Subtest: integration: actual two-JPEG studio payload traverses proxy and persistent quota and parses the reply
 ok 78 - integration: actual two-JPEG studio payload traverses proxy and persistent quota and parses the reply
   ---
-  duration_ms: 25.584101
+  duration_ms: 38.326595
   type: 'test'
   ...
 # Subtest: integration: persistent daily 429 becomes a long client cooldown and prevents a third dispatch
 ok 79 - integration: persistent daily 429 becomes a long client cooldown and prevents a third dispatch
   ---
-  duration_ms: 25.198623
+  duration_ms: 36.878853
   type: 'test'
   ...
 # Subtest: integration: unavailable durable storage returns 503, no provider call, and a client local pause
 ok 80 - integration: unavailable durable storage returns 503, no provider call, and a client local pause
   ---
-  duration_ms: 3.659811
+  duration_ms: 11.200427
   type: 'test'
   ...
 # Subtest: source cloning preserves portrait, landscape, tiny-image ratios and caps the longest axis
 ok 81 - source cloning preserves portrait, landscape, tiny-image ratios and caps the longest axis
   ---
-  duration_ms: 4.081803
+  duration_ms: 5.830246
   type: 'test'
   ...
 # Subtest: cloning rejects undecoded, nonfinite and excessively large image dimensions
 ok 82 - cloning rejects undecoded, nonfinite and excessively large image dimensions
   ---
-  duration_ms: 2.295504
+  duration_ms: 1.463726
   type: 'test'
   ...
 # Subtest: video extraction seeks two local timestamps, preserves portrait ratio and releases every resource
 ok 83 - video extraction seeks two local timestamps, preserves portrait ratio and releases every resource
   ---
-  duration_ms: 7.883537
+  duration_ms: 3.684608
   type: 'test'
   ...
 # Subtest: empty video input is rejected before URL or decoder allocation
 ok 84 - empty video input is rejected before URL or decoder allocation
   ---
-  duration_ms: 3.058869
+  duration_ms: 1.36755
   type: 'test'
   ...
 # Subtest: oversized video input is rejected before URL or decoder allocation
 ok 85 - oversized video input is rejected before URL or decoder allocation
   ---
-  duration_ms: 2.326801
+  duration_ms: 1.674525
   type: 'test'
   ...
 # Subtest: invalid size video input is rejected before URL or decoder allocation
 ok 86 - invalid size video input is rejected before URL or decoder allocation
   ---
-  duration_ms: 1.675253
+  duration_ms: 2.650904
   type: 'test'
   ...
 # Subtest: non-video video input is rejected before URL or decoder allocation
 ok 87 - non-video video input is rejected before URL or decoder allocation
   ---
-  duration_ms: 1.194372
+  duration_ms: 1.161739
   type: 'test'
   ...
 # Subtest: metadata never arrives terminates and revokes its local media URL
 ok 88 - metadata never arrives terminates and revokes its local media URL
   ---
-  duration_ms: 17.159663
+  duration_ms: 23.548743
   type: 'test'
   ...
 # Subtest: seek never finishes terminates and revokes its local media URL
 ok 89 - seek never finishes terminates and revokes its local media URL
   ---
-  duration_ms: 18.420455
+  duration_ms: 18.997572
   type: 'test'
   ...
 # Subtest: decoded frame never arrives terminates and revokes its local media URL
 ok 90 - decoded frame never arrives terminates and revokes its local media URL
   ---
-  duration_ms: 20.772062
+  duration_ms: 17.942264
   type: 'test'
   ...
 # Subtest: decoder errors terminates and revokes its local media URL
 ok 91 - decoder errors terminates and revokes its local media URL
   ---
-  duration_ms: 1.276084
+  duration_ms: 1.772964
   type: 'test'
   ...
 # Subtest: load throws synchronously terminates and revokes its local media URL
 ok 92 - load throws synchronously terminates and revokes its local media URL
   ---
-  duration_ms: 0.785819
+  duration_ms: 1.364376
   type: 'test'
   ...
 # Subtest: seek throws synchronously terminates and revokes its local media URL
 ok 93 - seek throws synchronously terminates and revokes its local media URL
   ---
-  duration_ms: 0.831618
+  duration_ms: 3.912203
   type: 'test'
   ...
 # Subtest: duration is infinite terminates and revokes its local media URL
 ok 94 - duration is infinite terminates and revokes its local media URL
   ---
-  duration_ms: 0.642974
+  duration_ms: 6.888088
   type: 'test'
   ...
 # Subtest: duration exceeds ten minutes terminates and revokes its local media URL
 ok 95 - duration exceeds ten minutes terminates and revokes its local media URL
   ---
-  duration_ms: 5.743167
+  duration_ms: 1.090721
   type: 'test'
   ...
 # Subtest: decoded image is too large terminates and revokes its local media URL
 ok 96 - decoded image is too large terminates and revokes its local media URL
   ---
-  duration_ms: 0.854923
+  duration_ms: 0.921725
   type: 'test'
   ...
 # Subtest: cancelling a decode aborts event waits and retains previous reference frames
 ok 97 - cancelling a decode aborts event waits and retains previous reference frames
   ---
-  duration_ms: 0.925067
+  duration_ms: 1.923292
   type: 'test'
   ...
 # Subtest: a newer file aborts the earlier decoder and only its result can become current
 ok 98 - a newer file aborts the earlier decoder and only its result can become current
   ---
-  duration_ms: 5.259941
+  duration_ms: 20.864693
   type: 'test'
   ...
 # Subtest: a completed old decode cannot overwrite a newer reference selection
 ok 99 - a completed old decode cannot overwrite a newer reference selection
   ---
-  duration_ms: 0.966399
+  duration_ms: 4.869492
   type: 'test'
   ...
 # Subtest: synthetic, duplicated, similar and uncalibrated frame pairs have truthful provenance
 ok 100 - synthetic, duplicated, similar and uncalibrated frame pairs have truthful provenance
   ---
-  duration_ms: 22.332278
+  duration_ms: 8.638258
   type: 'test'
   ...
 # Subtest: replacing references aborts current comparison controllers and clears the old measurement
 ok 101 - replacing references aborts current comparison controllers and clears the old measurement
   ---
-  duration_ms: 3.756406
+  duration_ms: 1.566832
   type: 'test'
   ...
 # Subtest: internal demo initialization can preserve the explicitly requested build iteration
 ok 102 - internal demo initialization can preserve the explicitly requested build iteration
   ---
-  duration_ms: 2.698408
+  duration_ms: 0.809746
   type: 'test'
   ...
 # Subtest: real pixel metric reports exact RGB error for identical and known-difference images
 ok 103 - real pixel metric reports exact RGB error for identical and known-difference images
   ---
-  duration_ms: 39.934199
+  duration_ms: 45.310578
   type: 'test'
   ...
 # Subtest: missing reference is unmeasured and never returns the old invented 92%
 ok 104 - missing reference is unmeasured and never returns the old invented 92%
   ---
-  duration_ms: 3.451648
+  duration_ms: 4.281382
   type: 'test'
   ...
 # Subtest: missing WebGL is unmeasured and never returns the old invented 92%
 ok 105 - missing WebGL is unmeasured and never returns the old invented 92%
   ---
-  duration_ms: 1.149464
+  duration_ms: 5.775774
   type: 'test'
   ...
 # Subtest: pixel access failure is unmeasured and never returns the old invented 92%
 ok 106 - pixel access failure is unmeasured and never returns the old invented 92%
   ---
-  duration_ms: 1.878197
+  duration_ms: 2.649391
   type: 'test'
   ...
 # Subtest: empty render buffer is unmeasured and never returns the old invented 92%
 ok 107 - empty render buffer is unmeasured and never returns the old invented 92%
   ---
-  duration_ms: 2.452269
+  duration_ms: 2.050485
   type: 'test'
   ...
 # Subtest: a one-pass local refinement is awaited, changes grading and preserves calibrated optics and objects
 ok 108 - a one-pass local refinement is awaited, changes grading and preserves calibrated optics and objects
   ---
-  duration_ms: 52.408144
+  duration_ms: 51.049547
   type: 'test'
   ...
 # Subtest: local worsening proposals restore every changed field and stop after two failures
 ok 109 - local worsening proposals restore every changed field and stop after two failures
   ---
-  duration_ms: 46.494731
+  duration_ms: 100.86046
   type: 'test'
   ...
 # Subtest: local passes have a six-pass ceiling and accepted error never increases
 ok 110 - local passes have a six-pass ceiling and accepted error never increases
   ---
-  duration_ms: 91.817065
+  duration_ms: 99.020093
   type: 'test'
   ...
 # Subtest: local cancellation resolves promptly and applies no delayed candidate
 ok 111 - local cancellation resolves promptly and applies no delayed candidate
   ---
-  duration_ms: 13.977969
+  duration_ms: 24.264776
   type: 'test'
   ...
 # Subtest: repeat local calls share the current promise instead of overlapping mutations
 ok 112 - repeat local calls share the current promise instead of overlapping mutations
   ---
-  duration_ms: 35.498465
+  duration_ms: 52.526474
   type: 'test'
   ...
 # Subtest: a user edit during a local wait invalidates the run without rolling back that edit
 ok 113 - a user edit during a local wait invalidates the run without rolling back that edit
   ---
-  duration_ms: 32.813037
+  duration_ms: 36.573251
   type: 'test'
   ...
 # Subtest: replacing references during refinement clears the old score even after cancellation settles
 ok 114 - replacing references during refinement clears the old score even after cancellation settles
   ---
-  duration_ms: 12.324609
+  duration_ms: 10.889176
   type: 'test'
   ...
 # Subtest: cancellation between passes retains only the last accepted state without a delayed mutation
 ok 115 - cancellation between passes retains only the last accepted state without a delayed mutation
   ---
-  duration_ms: 16.132022
+  duration_ms: 31.646031
   type: 'test'
   ...
 # Subtest: a pre-cancelled explicit build cannot change scene or create an undo checkpoint
 ok 116 - a pre-cancelled explicit build cannot change scene or create an undo checkpoint
   ---
-  duration_ms: 0.969865
+  duration_ms: 1.300369
   type: 'test'
   ...
 # Subtest: proposal application allows only finite bounded optical/light/color deltas
 ok 117 - proposal application allows only finite bounded optical/light/color deltas
   ---
-  duration_ms: 0.860301
+  duration_ms: 1.275011
   type: 'test'
   ...
 # Subtest: Gemini refinement keeps the current edited set and measures rather than trusts a model score
 ok 118 - Gemini refinement keeps the current edited set and measures rather than trusts a model score
   ---
-  duration_ms: 46.189388
+  duration_ms: 56.027474
   type: 'test'
   ...
 # Subtest: Gemini vision matching preserves an accepted calibrated FOV and other pose values
 ok 119 - Gemini vision matching preserves an accepted calibrated FOV and other pose values
   ---
-  duration_ms: 50.553551
+  duration_ms: 58.207615
   type: 'test'
   ...
 # Subtest: a worse model proposal restores optics, colors and grading together
 ok 120 - a worse model proposal restores optics, colors and grading together
   ---
-  duration_ms: 49.199269
+  duration_ms: 47.077488
   type: 'test'
   ...
 # Subtest: remote failure falls back to awaited local refinement and never retries that provider in the run
 ok 121 - remote failure falls back to awaited local refinement and never retries that provider in the run
   ---
-  duration_ms: 261.272451
+  duration_ms: 278.111998
   type: 'test'
   ...
 # Subtest: remote passes are capped at three even when six passes are requested
 ok 122 - remote passes are capped at three even when six passes are requested
   ---
-  duration_ms: 382.231303
+  duration_ms: 347.681725
   type: 'test'
   ...
 # Subtest: local-only iteration never sends images and never rebuilds the current set
 ok 123 - local-only iteration never sends images and never rebuilds the current set
   ---
-  duration_ms: 176.65978
+  duration_ms: 167.321042
   type: 'test'
   ...
 # Subtest: unavailable renderer prevents remote image upload and reports no similarity
 ok 124 - unavailable renderer prevents remote image upload and reports no similarity
   ---
-  duration_ms: 1.529254
+  duration_ms: 1.284206
+  type: 'test'
+  ...
+# Subtest: missing WebGL with selected frames and no capture blocks local current-set refinement before any scene bootstrap
+ok 125 - missing WebGL with selected frames and no capture blocks local current-set refinement before any scene bootstrap
+  ---
+  duration_ms: 1.00312
+  type: 'test'
+  ...
+# Subtest: missing WebGL with selected frames and no capture blocks remote current-set refinement before any scene bootstrap
+ok 126 - missing WebGL with selected frames and no capture blocks remote current-set refinement before any scene bootstrap
+  ---
+  duration_ms: 0.587169
+  type: 'test'
+  ...
+# Subtest: missing WebGL with selected frames and no capture blocks an explicit rebuild before any scene bootstrap
+ok 127 - missing WebGL with selected frames and no capture blocks an explicit rebuild before any scene bootstrap
+  ---
+  duration_ms: 0.802415
   type: 'test'
   ...
 # Subtest: an explicit rebuild option invokes architecture; ordinary refine-only matching does not
-ok 125 - an explicit rebuild option invokes architecture; ordinary refine-only matching does not
+ok 128 - an explicit rebuild option invokes architecture; ordinary refine-only matching does not
   ---
-  duration_ms: 102.967497
+  duration_ms: 90.684329
   type: 'test'
   ...
 # Subtest: cancelling a pending comparison aborts its own transport and cannot apply a late answer
-ok 126 - cancelling a pending comparison aborts its own transport and cannot apply a late answer
+ok 129 - cancelling a pending comparison aborts its own transport and cannot apply a late answer
   ---
-  duration_ms: 43.293989
+  duration_ms: 39.81221
   type: 'test'
   ...
 # Subtest: cancelling a comparison does not abort a pre-existing unrelated transport controller
-ok 127 - cancelling a comparison does not abort a pre-existing unrelated transport controller
+ok 130 - cancelling a comparison does not abort a pre-existing unrelated transport controller
   ---
-  duration_ms: 44.253189
+  duration_ms: 41.276558
   type: 'test'
   ...
 # Subtest: a scene edit while Gemini responds discards the stale proposal and preserves the user edit
-ok 128 - a scene edit while Gemini responds discards the stale proposal and preserves the user edit
+ok 131 - a scene edit while Gemini responds discards the stale proposal and preserves the user edit
   ---
-  duration_ms: 52.825493
+  duration_ms: 41.77916
   type: 'test'
   ...
 # Subtest: revoked consent after a pending answer discards remote edits and permits only local refinement
-ok 129 - revoked consent after a pending answer discards remote edits and permits only local refinement
+ok 132 - revoked consent after a pending answer discards remote edits and permits only local refinement
   ---
-  duration_ms: 163.003107
+  duration_ms: 164.904547
   type: 'test'
   ...
 # Subtest: actual director rejects selector "" before scene mutation
-ok 130 - actual director rejects selector "" before scene mutation
+ok 133 - actual director rejects selector "" before scene mutation
   ---
-  duration_ms: 13.623317
+  duration_ms: 8.635675
   type: 'test'
   ...
 # Subtest: actual director rejects selector "  " before scene mutation
-ok 131 - actual director rejects selector "  " before scene mutation
+ok 134 - actual director rejects selector "  " before scene mutation
   ---
-  duration_ms: 1.824567
+  duration_ms: 1.498229
   type: 'test'
   ...
 # Subtest: actual director rejects selector "missing-object" before scene mutation
-ok 132 - actual director rejects selector "missing-object" before scene mutation
+ok 135 - actual director rejects selector "missing-object" before scene mutation
   ---
-  duration_ms: 1.650826
+  duration_ms: 1.805814
   type: 'test'
   ...
 # Subtest: actual director rejects ambiguous selectors rather than editing the first match
-ok 133 - actual director rejects ambiguous selectors rather than editing the first match
+ok 136 - actual director rejects ambiguous selectors rather than editing the first match
   ---
-  duration_ms: 1.227191
+  duration_ms: 1.527052
   type: 'test'
   ...
 # Subtest: actual director protects the presenter even when its exact id is supplied
-ok 134 - actual director protects the presenter even when its exact id is supplied
+ok 137 - actual director protects the presenter even when its exact id is supplied
   ---
-  duration_ms: 1.324727
+  duration_ms: 1.178114
   type: 'test'
   ...
 # Subtest: actual director rejects non-finite movement atomically
-ok 135 - actual director rejects non-finite movement atomically
+ok 138 - actual director rejects non-finite movement atomically
   ---
-  duration_ms: 1.181293
+  duration_ms: 2.316908
   type: 'test'
   ...
 # Subtest: actual director rejects non-finite scale atomically
-ok 136 - actual director rejects non-finite scale atomically
+ok 139 - actual director rejects non-finite scale atomically
   ---
-  duration_ms: 1.144296
+  duration_ms: 1.101287
   type: 'test'
   ...
 # Subtest: actual director rejects non-finite camera atomically
-ok 137 - actual director rejects non-finite camera atomically
+ok 140 - actual director rejects non-finite camera atomically
   ---
-  duration_ms: 1.390706
+  duration_ms: 1.712032
   type: 'test'
   ...
 # Subtest: actual director rejects invalid color atomically
-ok 138 - actual director rejects invalid color atomically
+ok 141 - actual director rejects invalid color atomically
   ---
-  duration_ms: 1.813461
+  duration_ms: 1.292867
   type: 'test'
   ...
 # Subtest: actual director rejects more than eight object edits atomically
-ok 139 - actual director rejects more than eight object edits atomically
+ok 142 - actual director rejects more than eight object edits atomically
   ---
-  duration_ms: 1.315714
+  duration_ms: 1.524688
   type: 'test'
   ...
 # Subtest: actual director rejects more than four props atomically
-ok 140 - actual director rejects more than four props atomically
+ok 143 - actual director rejects more than four props atomically
   ---
-  duration_ms: 1.191828
+  duration_ms: 1.153967
   type: 'test'
   ...
 # Subtest: actual director rejects more than sixteen total edits atomically
-ok 141 - actual director rejects more than sixteen total edits atomically
+ok 144 - actual director rejects more than sixteen total edits atomically
   ---
-  duration_ms: 1.049024
+  duration_ms: 1.120767
   type: 'test'
   ...
 # Subtest: valid direct object edits are applied exactly once with stable ids and bounded values
-ok 142 - valid direct object edits are applied exactly once with stable ids and bounded values
+ok 145 - valid direct object edits are applied exactly once with stable ids and bounded values
   ---
-  duration_ms: 2.136345
+  duration_ms: 3.145162
   type: 'test'
   ...
 # Subtest: generated zero positions, zero emission, zero temperature, and zero depth of field are preserved
-ok 143 - generated zero positions, zero emission, zero temperature, and zero depth of field are preserved
+ok 146 - generated zero positions, zero emission, zero temperature, and zero depth of field are preserved
   ---
-  duration_ms: 1.388964
+  duration_ms: 2.421526
   type: 'test'
   ...
 # Subtest: model camera flags cannot activate hardware for "make the room warmer"
-ok 144 - model camera flags cannot activate hardware for "make the room warmer"
+ok 147 - model camera flags cannot activate hardware for "make the room warmer"
   ---
-  duration_ms: 0.941202
+  duration_ms: 1.372928
   type: 'test'
   ...
 # Subtest: model camera flags cannot activate hardware for "do not open webcam"
-ok 145 - model camera flags cannot activate hardware for "do not open webcam"
+ok 148 - model camera flags cannot activate hardware for "do not open webcam"
   ---
-  duration_ms: 0.760761
+  duration_ms: 1.031792
   type: 'test'
   ...
 # Subtest: model camera flags cannot activate hardware for "never put me in the set"
-ok 146 - model camera flags cannot activate hardware for "never put me in the set"
+ok 149 - model camera flags cannot activate hardware for "never put me in the set"
   ---
-  duration_ms: 1.049435
+  duration_ms: 1.035348
   type: 'test'
   ...
 # Subtest: model camera flags cannot activate hardware for "explain how to open webcam"
-ok 147 - model camera flags cannot activate hardware for "explain how to open webcam"
+ok 150 - model camera flags cannot activate hardware for "explain how to open webcam"
   ---
-  duration_ms: 0.745849
+  duration_ms: 1.488654
   type: 'test'
   ...
 # Subtest: model camera flags cannot activate hardware for "what does my camera do?"
-ok 148 - model camera flags cannot activate hardware for "what does my camera do?"
+ok 151 - model camera flags cannot activate hardware for "what does my camera do?"
   ---
-  duration_ms: 0.689184
+  duration_ms: 1.185905
   type: 'test'
   ...
 # Subtest: model camera flags cannot activate hardware for "Can I open the webcam?"
-ok 149 - model camera flags cannot activate hardware for "Can I open the webcam?"
+ok 152 - model camera flags cannot activate hardware for "Can I open the webcam?"
   ---
-  duration_ms: 0.797006
+  duration_ms: 1.384166
   type: 'test'
   ...
 # Subtest: model camera flags cannot activate hardware for "how does Zoom work?"
-ok 150 - model camera flags cannot activate hardware for "how does Zoom work?"
+ok 153 - model camera flags cannot activate hardware for "how does Zoom work?"
   ---
-  duration_ms: 0.738829
+  duration_ms: 4.995253
   type: 'test'
   ...
 # Subtest: a negated command is stopped before any remote director request
-ok 151 - a negated command is stopped before any remote director request
+ok 154 - a negated command is stopped before any remote director request
   ---
-  duration_ms: 1.329595
+  duration_ms: 3.286926
   type: 'test'
   ...
 # Subtest: local fallback does not acquire camera for "explain my camera framing"
-ok 152 - local fallback does not acquire camera for "explain my camera framing"
+ok 155 - local fallback does not acquire camera for "explain my camera framing"
   ---
-  duration_ms: 1.296686
+  duration_ms: 1.619893
   type: 'test'
   ...
 # Subtest: local fallback does not acquire camera for "what is webcam lighting?"
-ok 153 - local fallback does not acquire camera for "what is webcam lighting?"
+ok 156 - local fallback does not acquire camera for "what is webcam lighting?"
   ---
-  duration_ms: 3.940922
+  duration_ms: 4.784143
   type: 'test'
   ...
 # Subtest: local fallback does not acquire camera for "how does Zoom work?"
-ok 154 - local fallback does not acquire camera for "how does Zoom work?"
+ok 157 - local fallback does not acquire camera for "how does Zoom work?"
   ---
-  duration_ms: 0.624437
+  duration_ms: 0.91865
   type: 'test'
   ...
 # Subtest: local fallback does not acquire camera for "remove background from uploaded footage"
-ok 155 - local fallback does not acquire camera for "remove background from uploaded footage"
+ok 158 - local fallback does not acquire camera for "remove background from uploaded footage"
   ---
-  duration_ms: 0.589904
+  duration_ms: 0.879862
   type: 'test'
   ...
 # Subtest: explicit local camera request remains available for "put me in the set"
-ok 156 - explicit local camera request remains available for "put me in the set"
+ok 159 - explicit local camera request remains available for "put me in the set"
   ---
-  duration_ms: 0.780642
+  duration_ms: 1.411877
   type: 'test'
   ...
 # Subtest: explicit local camera request remains available for "Please open my webcam"
-ok 157 - explicit local camera request remains available for "Please open my webcam"
+ok 160 - explicit local camera request remains available for "Please open my webcam"
   ---
-  duration_ms: 0.716625
+  duration_ms: 1.012013
   type: 'test'
   ...
 # Subtest: explicit local camera request remains available for "Can you enable the virtual cam?"
-ok 158 - explicit local camera request remains available for "Can you enable the virtual cam?"
+ok 161 - explicit local camera request remains available for "Can you enable the virtual cam?"
   ---
-  duration_ms: 0.655423
+  duration_ms: 0.828495
   type: 'test'
   ...
 # Subtest: explicit local camera request remains available for "make it warm and start my camera"
-ok 159 - explicit local camera request remains available for "make it warm and start my camera"
+ok 162 - explicit local camera request remains available for "make it warm and start my camera"
   ---
-  duration_ms: 0.740681
+  duration_ms: 1.205695
   type: 'test'
   ...
 # Subtest: matchWebcamLights flag only invokes existing-source lighting analysis, not camera acquisition
-ok 160 - matchWebcamLights flag only invokes existing-source lighting analysis, not camera acquisition
+ok 163 - matchWebcamLights flag only invokes existing-source lighting analysis, not camera acquisition
   ---
-  duration_ms: 0.779299
+  duration_ms: 3.921437
   type: 'test'
   ...
 # Subtest: local move changes only the named object without adding another matching prop
-ok 161 - local move changes only the named object without adding another matching prop
+ok 164 - local move changes only the named object without adding another matching prop
   ---
-  duration_ms: 0.852129
+  duration_ms: 3.15726
   type: 'test'
   ...
 # Subtest: local remove removes the named object and does not add a replacement
-ok 162 - local remove removes the named object and does not add a replacement
+ok 165 - local remove removes the named object and does not add a replacement
   ---
-  duration_ms: 0.774952
+  duration_ms: 1.118633
   type: 'test'
   ...
 # Subtest: ambiguous local selectors leave the scene unchanged
-ok 163 - ambiguous local selectors leave the scene unchanged
+ok 166 - ambiguous local selectors leave the scene unchanged
   ---
-  duration_ms: 1.344487
+  duration_ms: 1.494022
   type: 'test'
   ...
 # Subtest: remote failure falls back to the actual local parser for a single requested move
-ok 164 - remote failure falls back to the actual local parser for a single requested move
+ok 167 - remote failure falls back to the actual local parser for a single requested move
   ---
-  duration_ms: 0.987312
+  duration_ms: 1.764081
   type: 'test'
   ...
 # Subtest: failed scene application restores project, selection, undo depth and assets without local duplicate edits
-ok 165 - failed scene application restores project, selection, undo depth and assets without local duplicate edits
+ok 168 - failed scene application restores project, selection, undo depth and assets without local duplicate edits
   ---
-  duration_ms: 1.246931
+  duration_ms: 2.809274
   type: 'test'
   ...
 # Subtest: rollback restores UI modes and stops a newly activated webcam
-ok 166 - rollback restores UI modes and stops a newly activated webcam
+ok 169 - rollback restores UI modes and stops a newly activated webcam
   ---
-  duration_ms: 1.111177
+  duration_ms: 1.48009
   type: 'test'
   ...
 # Subtest: rollback restores UI modes and keeps an existing webcam
-ok 167 - rollback restores UI modes and keeps an existing webcam
+ok 170 - rollback restores UI modes and keeps an existing webcam
   ---
-  duration_ms: 0.983145
+  duration_ms: 1.318486
   type: 'test'
   ...
 # Subtest: camera calibration applies zero-valued fields and keeps lens/focus within supported bounds
-ok 168 - camera calibration applies zero-valued fields and keeps lens/focus within supported bounds
+ok 171 - camera calibration applies zero-valued fields and keeps lens/focus within supported bounds
   ---
-  duration_ms: 0.802604
+  duration_ms: 11.230392
   type: 'test'
   ...
 # Subtest: invalid camera calibration is rejected before undo or scene state changes
-ok 169 - invalid camera calibration is rejected before undo or scene state changes
+ok 172 - invalid camera calibration is rejected before undo or scene state changes
   ---
-  duration_ms: 1.107471
+  duration_ms: 1.490647
   type: 'test'
   ...
 # Subtest: saved reference camera restores framing and zero blur after leaving walk mode
-ok 170 - saved reference camera restores framing and zero blur after leaving walk mode
+ok 173 - saved reference camera restores framing and zero blur after leaving walk mode
   ---
-  duration_ms: 1.09971
+  duration_ms: 1.513501
   type: 'test'
   ...
 # Subtest: reference blur with no reference is explicitly unmeasured and leaves camera state unchanged
-ok 171 - reference blur with no reference is explicitly unmeasured and leaves camera state unchanged
+ok 174 - reference blur with no reference is explicitly unmeasured and leaves camera state unchanged
   ---
-  duration_ms: 0.919619
+  duration_ms: 1.438667
   type: 'test'
   ...
 # Subtest: reference blur without WebGL is explicitly unmeasured
-ok 172 - reference blur without WebGL is explicitly unmeasured
+ok 175 - reference blur without WebGL is explicitly unmeasured
   ---
-  duration_ms: 0.610916
+  duration_ms: 0.902136
   type: 'test'
   ...
 # Subtest: flat reference cannot produce a claimed measured blur result
-ok 173 - flat reference cannot produce a claimed measured blur result
+ok 176 - flat reference cannot produce a claimed measured blur result
   ---
-  duration_ms: 9.05253
+  duration_ms: 8.17073
   type: 'test'
   ...
 # Subtest: actual reference-blur loop selects the measured best candidate with no provider requests
-ok 174 - actual reference-blur loop selects the measured best candidate with no provider requests
+ok 177 - actual reference-blur loop selects the measured best candidate with no provider requests
   ---
-  duration_ms: 19.97089
+  duration_ms: 39.055133
   type: 'test'
   ...
 # Subtest: unreadable rendered pixels restore prior blur, autofocus, playback, and track mute
-ok 175 - unreadable rendered pixels restore prior blur, autofocus, playback, and track mute
+ok 178 - unreadable rendered pixels restore prior blur, autofocus, playback, and track mute
   ---
-  duration_ms: 3.248543
+  duration_ms: 7.882925
   type: 'test'
   ...
 # Subtest: blur matching refuses concurrent reconstruction or export work
-ok 176 - blur matching refuses concurrent reconstruction or export work
+ok 179 - blur matching refuses concurrent reconstruction or export work
   ---
-  duration_ms: 0.890196
+  duration_ms: 1.838353
   type: 'test'
   ...
 # Subtest: one uploaded photo is honestly identified as a duplicated reference, with no second-angle claim
-ok 177 - one uploaded photo is honestly identified as a duplicated reference, with no second-angle claim
+ok 180 - one uploaded photo is honestly identified as a duplicated reference, with no second-angle claim
   ---
-  duration_ms: 3.721814
+  duration_ms: 12.332781
   type: 'test'
   ...
 # Subtest: two distinct uploaded photos retain real provenance while visually duplicate photos are identified
-ok 178 - two distinct uploaded photos retain real provenance while visually duplicate photos are identified
+ok 181 - two distinct uploaded photos retain real provenance while visually duplicate photos are identified
   ---
-  duration_ms: 8.486111
+  duration_ms: 6.45337
   type: 'test'
   ...
 # Subtest: the real canvas helper preserves portrait aspect, caps the longest side and never upscales
-ok 179 - the real canvas helper preserves portrait aspect, caps the longest side and never upscales
+ok 182 - the real canvas helper preserves portrait aspect, caps the longest side and never upscales
   ---
-  duration_ms: 1.690135
+  duration_ms: 4.272629
   type: 'test'
   ...
 # Subtest: photo MIME and compressed-size validation reject invalid files before object URL allocation
-ok 180 - photo MIME and compressed-size validation reject invalid files before object URL allocation
+ok 183 - photo MIME and compressed-size validation reject invalid files before object URL allocation
   ---
-  duration_ms: 1.560641
+  duration_ms: 2.436879
   type: 'test'
   ...
 # Subtest: decoded image dimensions reject oversized, zero and non-finite images and always release their URL
-ok 181 - decoded image dimensions reject oversized, zero and non-finite images and always release their URL
+ok 184 - decoded image dimensions reject oversized, zero and non-finite images and always release their URL
   ---
-  duration_ms: 1.451167
+  duration_ms: 2.16637
   type: 'test'
   ...
 # Subtest: decode error, timeout and explicit cancellation clear handlers, timers, abort listeners and object URLs
-ok 182 - decode error, timeout and explicit cancellation clear handlers, timers, abort listeners and object URLs
+ok 185 - decode error, timeout and explicit cancellation clear handlers, timers, abort listeners and object URLs
   ---
-  duration_ms: 2.227111
+  duration_ms: 2.902665
   type: 'test'
   ...
 # Subtest: one video is routed through the bounded two-frame decoder and preserves its timestamps
-ok 183 - one video is routed through the bounded two-frame decoder and preserves its timestamps
+ok 186 - one video is routed through the bounded two-frame decoder and preserves its timestamps
   ---
-  duration_ms: 3.271147
+  duration_ms: 4.358108
   type: 'test'
   ...
 # Subtest: invalid photo batches leave existing references intact and cancel any partial decode work
-ok 184 - invalid photo batches leave existing references intact and cancel any partial decode work
+ok 187 - invalid photo batches leave existing references intact and cancel any partial decode work
   ---
-  duration_ms: 3.036336
+  duration_ms: 1.043961
   type: 'test'
   ...
 # Subtest: a newer wizard import aborts the old one without a stale success or error toast
-ok 185 - a newer wizard import aborts the old one without a stale success or error toast
+ok 188 - a newer wizard import aborts the old one without a stale success or error toast
   ---
-  duration_ms: 1.323606
+  duration_ms: 0.957039
   type: 'test'
   ...
 # Subtest: an explicit reference change during photo decoding discards the stale wizard result
-ok 186 - an explicit reference change during photo decoding discards the stale wizard result
+ok 189 - an explicit reference change during photo decoding discards the stale wizard result
   ---
-  duration_ms: 1.123325
+  duration_ms: 6.617329
   type: 'test'
   ...
 # Subtest: a newer external video import starting during photo decode invalidates that older photo result
-ok 187 - a newer external video import starting during photo decode invalidates that older photo result
+ok 190 - a newer external video import starting during photo decode invalidates that older photo result
   ---
-  duration_ms: 0.920931
+  duration_ms: 1.097431
   type: 'test'
   ...
 # Subtest: failed camera capture preserves references and never silently switches to a demo
-ok 188 - failed camera capture preserves references and never silently switches to a demo
+ok 191 - failed camera capture preserves references and never silently switches to a demo
   ---
-  duration_ms: 0.797637
+  duration_ms: 0.830307
   type: 'test'
   ...
 # Subtest: an active real camera produces one honest duplicated reference without reopening the device
-ok 189 - an active real camera produces one honest duplicated reference without reopening the device
+ok 192 - an active real camera produces one honest duplicated reference without reopening the device
   ---
-  duration_ms: 1.365228
+  duration_ms: 0.985442
   type: 'test'
   ...
 # Subtest: real webcamVideo is sampled instead of an invented demo source, without API or camera activation
-ok 190 - real webcamVideo is sampled instead of an invented demo source, without API or camera activation
+ok 193 - real webcamVideo is sampled instead of an invented demo source, without API or camera activation
   ---
-  duration_ms: 21.384771
+  duration_ms: 17.317839
   type: 'test'
   ...
 # Subtest: actual Gemini frame capture uses the canonical webcam and preserves presenter mirroring
-ok 191 - actual Gemini frame capture uses the canonical webcam and preserves presenter mirroring
+ok 194 - actual Gemini frame capture uses the canonical webcam and preserves presenter mirroring
   ---
-  duration_ms: 5.148314
+  duration_ms: 2.690604
   type: 'test'
   ...
 # Subtest: actual Gemini frame capture respects selected uploadedMap footage over an active webcam
-ok 192 - actual Gemini frame capture respects selected uploadedMap footage over an active webcam
+ok 195 - actual Gemini frame capture respects selected uploadedMap footage over an active webcam
   ---
-  duration_ms: 3.588684
+  duration_ms: 1.536066
   type: 'test'
   ...
 # Subtest: actual Gemini frame capture preserves an explicitly selected demo
-ok 193 - actual Gemini frame capture preserves an explicitly selected demo
+ok 196 - actual Gemini frame capture preserves an explicitly selected demo
   ---
-  duration_ms: 3.131738
+  duration_ms: 9.103703
   type: 'test'
   ...
 # Subtest: actual Gemini capture waits for webcam without silently painting demo
-ok 194 - actual Gemini capture waits for webcam without silently painting demo
+ok 197 - actual Gemini capture waits for webcam without silently painting demo
   ---
-  duration_ms: 3.963456
+  duration_ms: 1.740435
   type: 'test'
   ...
 # Subtest: actual Gemini capture waits for footage without silently painting demo
-ok 195 - actual Gemini capture waits for footage without silently painting demo
+ok 198 - actual Gemini capture waits for footage without silently painting demo
   ---
-  duration_ms: 1.643415
+  duration_ms: 3.118151
   type: 'test'
   ...
 # Subtest: actual Gemini capture waits for no source without silently painting demo
-ok 196 - actual Gemini capture waits for no source without silently painting demo
+ok 199 - actual Gemini capture waits for no source without silently painting demo
   ---
-  duration_ms: 1.760311
+  duration_ms: 7.832638
   type: 'test'
   ...
 # Subtest: actual Gemini capture contains drawing failures and restores its canvas transform
-ok 197 - actual Gemini capture contains drawing failures and restores its canvas transform
+ok 200 - actual Gemini capture contains drawing failures and restores its canvas transform
   ---
-  duration_ms: 1.484978
+  duration_ms: 2.537642
   type: 'test'
   ...
 # Subtest: deep light matching with an unavailable source neither loads a demo room nor requests a provider or camera
-ok 198 - deep light matching with an unavailable source neither loads a demo room nor requests a provider or camera
+ok 201 - deep light matching with an unavailable source neither loads a demo room nor requests a provider or camera
   ---
-  duration_ms: 6.291528
+  duration_ms: 2.235625
   type: 'test'
   ...
 # Subtest: offline deep light matching returns an explicitly local selected-footage estimate without inventing Kelvin
-ok 199 - offline deep light matching returns an explicitly local selected-footage estimate without inventing Kelvin
+ok 202 - offline deep light matching returns an explicitly local selected-footage estimate without inventing Kelvin
   ---
-  duration_ms: 9.397739
+  duration_ms: 16.016408
   type: 'test'
   ...
 # Subtest: deep remote lighting failure keeps the current local estimate without retrying or exposing raw errors
-ok 200 - deep remote lighting failure keeps the current local estimate without retrying or exposing raw errors
+ok 203 - deep remote lighting failure keeps the current local estimate without retrying or exposing raw errors
   ---
-  duration_ms: 6.415244
+  duration_ms: 9.126136
   type: 'test'
   ...
 # Subtest: deep light matching contains image encoding failure before making a provider request
-ok 201 - deep light matching contains image encoding failure before making a provider request
+ok 204 - deep light matching contains image encoding failure before making a provider request
   ---
-  duration_ms: 6.906431
+  duration_ms: 8.571136
   type: 'test'
   ...
 # Subtest: delayed lighting response is discarded when its selected source has changed
-ok 202 - delayed lighting response is discarded when its selected source has changed
+ok 205 - delayed lighting response is discarded when its selected source has changed
   ---
-  duration_ms: 5.439261
+  duration_ms: 4.536819
   type: 'test'
   ...
 # Subtest: explicit demo remote lighting stays labeled as a bounded model estimate
-ok 203 - explicit demo remote lighting stays labeled as a bounded model estimate
+ok 206 - explicit demo remote lighting stays labeled as a bounded model estimate
   ---
-  duration_ms: 4.31335
+  duration_ms: 5.789575
   type: 'test'
   ...
 # Subtest: selected footage uses uploadedMap even if a webcam stream is active
-ok 204 - selected footage uses uploadedMap even if a webcam stream is active
+ok 207 - selected footage uses uploadedMap even if a webcam stream is active
   ---
-  duration_ms: 3.493972
+  duration_ms: 5.024447
   type: 'test'
   ...
 # Subtest: uploaded still image can be measured once and held without duplicate pixel reads
-ok 205 - uploaded still image can be measured once and held without duplicate pixel reads
+ok 208 - uploaded still image can be measured once and held without duplicate pixel reads
   ---
-  duration_ms: 3.780962
+  duration_ms: 4.721198
   type: 'test'
   ...
 # Subtest: a selected undecoded webcam waits instead of silently falling back to demo
-ok 206 - a selected undecoded webcam waits instead of silently falling back to demo
+ok 209 - a selected undecoded webcam waits instead of silently falling back to demo
   ---
-  duration_ms: 0.847492
+  duration_ms: 1.112004
   type: 'test'
   ...
 # Subtest: missing selected footage is a waiting state, not a crash or fabricated demo
-ok 207 - missing selected footage is a waiting state, not a crash or fabricated demo
+ok 210 - missing selected footage is a waiting state, not a crash or fabricated demo
   ---
-  duration_ms: 0.934883
+  duration_ms: 1.181829
   type: 'test'
   ...
 # Subtest: an explicitly selected demo is identified as demo and requires no camera permission
-ok 208 - an explicitly selected demo is identified as demo and requires no camera permission
+ok 211 - an explicitly selected demo is identified as demo and requires no camera permission
   ---
-  duration_ms: 3.387352
+  duration_ms: 3.611998
   type: 'test'
   ...
 # Subtest: no selected source never silently activates a camera or demo
-ok 209 - no selected source never silently activates a camera or demo
+ok 212 - no selected source never silently activates a camera or demo
   ---
-  duration_ms: 1.771447
+  duration_ms: 1.391877
   type: 'test'
   ...
 # Subtest: zero-size webcam cannot be sampled
-ok 210 - zero-size webcam cannot be sampled
+ok 213 - zero-size webcam cannot be sampled
   ---
-  duration_ms: 1.658608
+  duration_ms: 2.986371
   type: 'test'
   ...
 # Subtest: ended-track webcam cannot be sampled
-ok 211 - ended-track webcam cannot be sampled
+ok 214 - ended-track webcam cannot be sampled
   ---
-  duration_ms: 5.288634
+  duration_ms: 0.859901
   type: 'test'
   ...
 # Subtest: disabled-track webcam cannot be sampled
-ok 212 - disabled-track webcam cannot be sampled
+ok 215 - disabled-track webcam cannot be sampled
   ---
-  duration_ms: 1.553751
+  duration_ms: 0.878239
   type: 'test'
   ...
 # Subtest: muted-track webcam cannot be sampled
-ok 213 - muted-track webcam cannot be sampled
+ok 216 - muted-track webcam cannot be sampled
   ---
-  duration_ms: 1.550406
+  duration_ms: 1.269693
   type: 'test'
   ...
 # Subtest: live-light metadata is frozen, bounded, and contains no raw image or DOM references
-ok 214 - live-light metadata is frozen, bounded, and contains no raw image or DOM references
+ok 217 - live-light metadata is frozen, bounded, and contains no raw image or DOM references
   ---
-  duration_ms: 4.877588
+  duration_ms: 9.277736
   type: 'test'
   ...
 # Subtest: black frames remain dark and low confidence instead of receiving bright fallback percentiles
-ok 215 - black frames remain dark and low confidence instead of receiving bright fallback percentiles
+ok 218 - black frames remain dark and low confidence instead of receiving bright fallback percentiles
   ---
-  duration_ms: 5.15272
+  duration_ms: 4.45867
   type: 'test'
   ...
 # Subtest: direction follows a measured bright region and the presenter mirror transform
-ok 216 - direction follows a measured bright region and the presenter mirror transform
+ok 219 - direction follows a measured bright region and the presenter mirror transform
   ---
-  duration_ms: 6.183937
+  duration_ms: 7.302917
   type: 'test'
   ...
 # Subtest: malformed grading and lighting inputs cannot produce non-finite renderer values
-ok 217 - malformed grading and lighting inputs cannot produce non-finite renderer values
+ok 220 - malformed grading and lighting inputs cannot produce non-finite renderer values
   ---
-  duration_ms: 7.236947
+  duration_ms: 8.0648
   type: 'test'
   ...
 # Subtest: smoothing is elapsed-time based and consistent across sample rates
-ok 218 - smoothing is elapsed-time based and consistent across sample rates
+ok 221 - smoothing is elapsed-time based and consistent across sample rates
   ---
-  duration_ms: 1.49997
+  duration_ms: 1.650939
   type: 'test'
   ...
 # Subtest: azimuth smoothing takes the short route across the angle wrap
-ok 219 - azimuth smoothing takes the short route across the angle wrap
+ok 222 - azimuth smoothing takes the short route across the angle wrap
   ---
-  duration_ms: 1.316995
+  duration_ms: 1.0964
   type: 'test'
   ...
 # Subtest: changing the source resets smoothing rather than blending with unrelated old pixels
-ok 220 - changing the source resets smoothing rather than blending with unrelated old pixels
+ok 223 - changing the source resets smoothing rather than blending with unrelated old pixels
   ---
-  duration_ms: 7.235946
+  duration_ms: 8.292745
   type: 'test'
   ...
 # Subtest: cadence is capped and repeated decoded frames avoid expensive pixel reads
-ok 221 - cadence is capped and repeated decoded frames avoid expensive pixel reads
+ok 224 - cadence is capped and repeated decoded frames avoid expensive pixel reads
   ---
-  duration_ms: 5.839891
+  duration_ms: 7.169425
   type: 'test'
   ...
 # Subtest: a stalled webcam becomes waiting and cannot make the same stale frame fresh again
-ok 222 - a stalled webcam becomes waiting and cannot make the same stale frame fresh again
+ok 225 - a stalled webcam becomes waiting and cannot make the same stale frame fresh again
   ---
-  duration_ms: 5.896746
+  duration_ms: 5.699719
   type: 'test'
   ...
 # Subtest: temporarily unreadable webcam holds briefly and expires instead of switching to demo
-ok 223 - temporarily unreadable webcam holds briefly and expires instead of switching to demo
+ok 226 - temporarily unreadable webcam holds briefly and expires instead of switching to demo
   ---
-  duration_ms: 4.599741
+  duration_ms: 4.648728
   type: 'test'
   ...
 # Subtest: tainted canvas errors are contained, do not upload stale textures, and throttle retries
-ok 224 - tainted canvas errors are contained, do not upload stale textures, and throttle retries
+ok 227 - tainted canvas errors are contained, do not upload stale textures, and throttle retries
   ---
-  duration_ms: 3.642454
+  duration_ms: 3.647862
   type: 'test'
   ...
 # Subtest: hidden matcher avoids pixel work and remote requests
-ok 225 - hidden matcher avoids pixel work and remote requests
+ok 228 - hidden matcher avoids pixel work and remote requests
   ---
-  duration_ms: 1.240821
+  duration_ms: 1.516756
   type: 'test'
   ...
 # Subtest: zero-strength matcher avoids pixel work and remote requests
-ok 226 - zero-strength matcher avoids pixel work and remote requests
+ok 229 - zero-strength matcher avoids pixel work and remote requests
   ---
-  duration_ms: 0.854882
+  duration_ms: 0.918421
   type: 'test'
   ...
 # Subtest: off matcher avoids pixel work and remote requests
-ok 227 - off matcher avoids pixel work and remote requests
+ok 230 - off matcher avoids pixel work and remote requests
   ---
-  duration_ms: 1.940331
+  duration_ms: 0.741633
   type: 'test'
   ...
 # Subtest: real-time IBL uses only a valid measured source and discards textures on source change
-ok 228 - real-time IBL uses only a valid measured source and discards textures on source change
+ok 231 - real-time IBL uses only a valid measured source and discards textures on source change
   ---
-  duration_ms: 3.268924
+  duration_ms: 5.46889
   type: 'test'
   ...
 # Subtest: captured environment light analysis remains available and identified as local
-ok 229 - captured environment light analysis remains available and identified as local
+ok 232 - captured environment light analysis remains available and identified as local
   ---
-  duration_ms: 6.908214
+  duration_ms: 6.943623
   type: 'test'
   ...
 # Subtest: returning from captured lighting resamples the webcam even at the same frame time
-ok 230 - returning from captured lighting resamples the webcam even at the same frame time
+ok 233 - returning from captured lighting resamples the webcam even at the same frame time
   ---
-  duration_ms: 9.187563
+  duration_ms: 9.238297
   type: 'test'
   ...
 # Subtest: explicit capture uses the active canonical webcamVideo without another permission prompt
-ok 231 - explicit capture uses the active canonical webcamVideo without another permission prompt
+ok 234 - explicit capture uses the active canonical webcamVideo without another permission prompt
   ---
-  duration_ms: 1.83941
+  duration_ms: 1.683119
   type: 'test'
   ...
 # Subtest: explicit capture initializes the canonical mounted video and requests video only
-ok 232 - explicit capture initializes the canonical mounted video and requests video only
+ok 235 - explicit capture initializes the canonical mounted video and requests video only
   ---
-  duration_ms: 3.530456
+  duration_ms: 1.385819
   type: 'test'
   ...
 # Subtest: denied explicit capture does not manufacture a replacement room or expose the error
-ok 233 - denied explicit capture does not manufacture a replacement room or expose the error
+ok 236 - denied explicit capture does not manufacture a replacement room or expose the error
   ---
-  duration_ms: 2.541392
+  duration_ms: 2.25853
   type: 'test'
   ...
 # Subtest: camera stream that never produces a frame is stopped and no capture is reported
-ok 234 - camera stream that never produces a frame is stopped and no capture is reported
+ok 237 - camera stream that never produces a frame is stopped and no capture is reported
   ---
-  duration_ms: 7.880483
+  duration_ms: 2.626396
   type: 'test'
   ...
 # Subtest: camera setup exception stops the newly opened stream and releases its reference
-ok 235 - camera setup exception stops the newly opened stream and releases its reference
+ok 238 - camera setup exception stops the newly opened stream and releases its reference
   ---
-  duration_ms: 2.03977
+  duration_ms: 8.083118
   type: 'test'
   ...
 # Subtest: timer capture rechecks frame availability before recording a reference
-ok 236 - timer capture rechecks frame availability before recording a reference
+ok 239 - timer capture rechecks frame availability before recording a reference
   ---
-  duration_ms: 2.299119
+  duration_ms: 2.491692
   type: 'test'
   ...
 # Subtest: recording refuses unsupported renderer or codec without opening a stream
-ok 237 - recording refuses unsupported renderer or codec without opening a stream
+ok 240 - recording refuses unsupported renderer or codec without opening a stream
   ---
-  duration_ms: 8.10526
+  duration_ms: 3.382251
   type: 'test'
   ...
 # Subtest: tainted-canvas capture fails gracefully
-ok 238 - tainted-canvas capture fails gracefully
+ok 241 - tainted-canvas capture fails gracefully
   ---
-  duration_ms: 2.058068
+  duration_ms: 0.771778
   type: 'test'
   ...
 # Subtest: failed recorder construction releases only its canvas video track
-ok 239 - failed recorder construction releases only its canvas video track
+ok 242 - failed recorder construction releases only its canvas video track
   ---
-  duration_ms: 1.641863
+  duration_ms: 0.814633
   type: 'test'
   ...
 # Subtest: failed recorder start releases only its canvas video track
-ok 240 - failed recorder start releases only its canvas video track
+ok 243 - failed recorder start releases only its canvas video track
   ---
-  duration_ms: 2.085489
+  duration_ms: 0.741803
   type: 'test'
   ...
 # Subtest: stopping a recording releases the capture but preserves the live microphone
-ok 241 - stopping a recording releases the capture but preserves the live microphone
+ok 244 - stopping a recording releases the capture but preserves the live microphone
   ---
-  duration_ms: 1.097015
+  duration_ms: 0.830397
   type: 'test'
   ...
 # Subtest: runtime capture error clears partial chunks and restores ready UI
-ok 242 - runtime capture error clears partial chunks and restores ready UI
+ok 245 - runtime capture error clears partial chunks and restores ready UI
   ---
-  duration_ms: 1.619329
+  duration_ms: 0.625627
   type: 'test'
   ...
 # Subtest: valid architecture preserves camera/DOF and professional light estimates
-ok 243 - valid architecture preserves camera/DOF and professional light estimates
+ok 246 - valid architecture preserves camera/DOF and professional light estimates
   ---
-  duration_ms: 2.156284
+  duration_ms: 3.902938
   type: 'test'
   ...
 # Subtest: rejects NaN dimension before reconstruction
-ok 244 - rejects NaN dimension before reconstruction
+ok 247 - rejects NaN dimension before reconstruction
   ---
-  duration_ms: 0.351367
+  duration_ms: 0.429761
   type: 'test'
   ...
 # Subtest: rejects string dimension before reconstruction
-ok 245 - rejects string dimension before reconstruction
+ok 248 - rejects string dimension before reconstruction
   ---
-  duration_ms: 0.128763
+  duration_ms: 0.185702
   type: 'test'
   ...
 # Subtest: rejects crossed corners before reconstruction
-ok 246 - rejects crossed corners before reconstruction
+ok 249 - rejects crossed corners before reconstruction
   ---
-  duration_ms: 0.14663
+  duration_ms: 0.263859
   type: 'test'
   ...
 # Subtest: rejects incomplete corners before reconstruction
-ok 247 - rejects incomplete corners before reconstruction
+ok 250 - rejects incomplete corners before reconstruction
   ---
-  duration_ms: 0.156224
+  duration_ms: 0.276629
   type: 'test'
   ...
 # Subtest: rejects infinite camera before reconstruction
-ok 248 - rejects infinite camera before reconstruction
+ok 251 - rejects infinite camera before reconstruction
   ---
-  duration_ms: 0.229764
+  duration_ms: 0.540028
   type: 'test'
   ...
 # Subtest: rejects empty object bounds before reconstruction
-ok 249 - rejects empty object bounds before reconstruction
+ok 252 - rejects empty object bounds before reconstruction
   ---
-  duration_ms: 0.141011
+  duration_ms: 0.2506
   type: 'test'
   ...
 # Subtest: rejects executable object shape before reconstruction
-ok 250 - rejects executable object shape before reconstruction
+ok 253 - rejects executable object shape before reconstruction
   ---
-  duration_ms: 0.121452
+  duration_ms: 0.202396
   type: 'test'
   ...
 # Subtest: rejects oversized object list before reconstruction
-ok 251 - rejects oversized object list before reconstruction
+ok 254 - rejects oversized object list before reconstruction
   ---
-  duration_ms: 0.150806
+  duration_ms: 0.303229
   type: 'test'
   ...
 # Subtest: rejects CSS light color before reconstruction
-ok 252 - rejects CSS light color before reconstruction
+ok 255 - rejects CSS light color before reconstruction
   ---
-  duration_ms: 0.267081
+  duration_ms: 0.540107
   type: 'test'
   ...
 # Subtest: camera calibration bounds finite values and never copies unknown fields
-ok 253 - camera calibration bounds finite values and never copies unknown fields
+ok 256 - camera calibration bounds finite values and never copies unknown fields
   ---
-  duration_ms: 0.210235
+  duration_ms: 0.451834
   type: 'test'
   ...
 # Subtest: director uses object IDs; changes are pure and bounded in absolute scene scale
-ok 254 - director uses object IDs; changes are pure and bounded in absolute scene scale
+ok 257 - director uses object IDs; changes are pure and bounded in absolute scene scale
   ---
-  duration_ms: 2.552359
+  duration_ms: 7.619105
   type: 'test'
   ...
 # Subtest: empty, ambiguous, missing, and presenter selectors are rejected atomically
-ok 255 - empty, ambiguous, missing, and presenter selectors are rejected atomically
+ok 258 - empty, ambiguous, missing, and presenter selectors are rejected atomically
   ---
-  duration_ms: 0.275363
+  duration_ms: 0.509361
   type: 'test'
   ...
 # Subtest: remote camera flags require booleans and explicit camera intent
-ok 256 - remote camera flags require booleans and explicit camera intent
+ok 259 - remote camera flags require booleans and explicit camera intent
   ---
-  duration_ms: 0.468463
+  duration_ms: 0.743385
   type: 'test'
   ...
 # Subtest: invalid numeric edits and excessive action lists reject the entire plan
-ok 257 - invalid numeric edits and excessive action lists reject the entire plan
+ok 260 - invalid numeric edits and excessive action lists reject the entire plan
   ---
-  duration_ms: 0.271518
+  duration_ms: 0.386255
   type: 'test'
   ...
 # Subtest: local move/remove/scale/rotate intent identifies objects without adding furniture
-ok 258 - local move/remove/scale/rotate intent identifies objects without adding furniture
+ok 261 - local move/remove/scale/rotate intent identifies objects without adding furniture
   ---
-  duration_ms: 0.852278
+  duration_ms: 1.028968
   type: 'test'
   ...
 # Subtest: 36mm sensor-width lens conversion produces a narrower view for longer lenses
-ok 259 - 36mm sensor-width lens conversion produces a narrower view for longer lenses
+ok 262 - 36mm sensor-width lens conversion produces a narrower view for longer lenses
   ---
-  duration_ms: 0.195824
+  duration_ms: 0.326003
   type: 'test'
   ...
 # Subtest: reference blur metric distinguishes sharp edges, smooth gradients, flat and unavailable input
-ok 260 - reference blur metric distinguishes sharp edges, smooth gradients, flat and unavailable input
+ok 263 - reference blur metric distinguishes sharp edges, smooth gradients, flat and unavailable input
   ---
-  duration_ms: 1.336595
+  duration_ms: 1.632512
   type: 'test'
   ...
 # Subtest: background blur metric can exclude the center presenter
-ok 261 - background blur metric can exclude the center presenter
+ok 264 - background blur metric can exclude the center presenter
   ---
-  duration_ms: 0.678648
+  duration_ms: 1.028848
   type: 'test'
   ...
 # Subtest: walk bounds follow scaled, rotated room geometry and floor offsets
-ok 262 - walk bounds follow scaled, rotated room geometry and floor offsets
+ok 265 - walk bounds follow scaled, rotated room geometry and floor offsets
   ---
-  duration_ms: 0.302264
+  duration_ms: 0.437142
   type: 'test'
   ...
 # Subtest: module exposes no networking, storage or credential API
-ok 263 - module exposes no networking, storage or credential API
+ok 266 - module exposes no networking, storage or credential API
   ---
-  duration_ms: 0.108613
+  duration_ms: 0.141494
   type: 'test'
   ...
 # Subtest: studio text request keeps the candidates contract and pins the shared model
-ok 264 - studio text request keeps the candidates contract and pins the shared model
+ok 267 - studio text request keeps the candidates contract and pins the shared model
   ---
-  duration_ms: 29.158153
+  duration_ms: 39.844894
   type: 'test'
   ...
 # Subtest: existing two-frame snake_case JPEG requests are canonicalized without losing images
-ok 265 - existing two-frame snake_case JPEG requests are canonicalized without losing images
+ok 268 - existing two-frame snake_case JPEG requests are canonicalized without losing images
   ---
-  duration_ms: 4.918639
+  duration_ms: 5.565656
   type: 'test'
   ...
 # Subtest: canonical inlineData PNG and a user role are accepted
-ok 266 - canonical inlineData PNG and a user role are accepted
+ok 269 - canonical inlineData PNG and a user role are accepted
   ---
-  duration_ms: 2.762193
+  duration_ms: 3.854415
   type: 'test'
   ...
 # Subtest: legacy richer model selections cannot select an expensive shared upstream
-ok 267 - legacy richer model selections cannot select an expensive shared upstream
+ok 270 - legacy richer model selections cannot select an expensive shared upstream
   ---
-  duration_ms: 15.244119
+  duration_ms: 10.199892
   type: 'test'
   ...
 # Subtest: valid preflight is read-only and exposes retry/model headers
-ok 268 - valid preflight is read-only and exposes retry/model headers
+ok 271 - valid preflight is read-only and exposes retry/model headers
   ---
-  duration_ms: 0.559259
+  duration_ms: 0.846512
   type: 'test'
   ...
 # Subtest: rejects disallowed/missing Origin null
-ok 269 - rejects disallowed/missing Origin null
+ok 272 - rejects disallowed/missing Origin null
   ---
-  duration_ms: 0.78049
+  duration_ms: 0.794433
   type: 'test'
   ...
 # Subtest: rejects disallowed/missing Origin null
-ok 270 - rejects disallowed/missing Origin null
+ok 273 - rejects disallowed/missing Origin null
   ---
-  duration_ms: 0.577076
+  duration_ms: 0.599858
   type: 'test'
   ...
 # Subtest: rejects disallowed/missing Origin https://evil.example
-ok 271 - rejects disallowed/missing Origin https://evil.example
+ok 274 - rejects disallowed/missing Origin https://evil.example
   ---
-  duration_ms: 0.272279
+  duration_ms: 3.447409
   type: 'test'
   ...
 # Subtest: rejects disallowed/missing Origin https://damr1440.github.io.evil.example
-ok 272 - rejects disallowed/missing Origin https://damr1440.github.io.evil.example
+ok 275 - rejects disallowed/missing Origin https://damr1440.github.io.evil.example
   ---
-  duration_ms: 0.503936
+  duration_ms: 0.745088
   type: 'test'
   ...
 # Subtest: rejects disallowed/missing Origin http://localhost:8765
-ok 273 - rejects disallowed/missing Origin http://localhost:8765
+ok 276 - rejects disallowed/missing Origin http://localhost:8765
   ---
-  duration_ms: 0.38677
+  duration_ms: 0.526547
   type: 'test'
   ...
 # Subtest: preflight does not grant CORS for a hostile origin
-ok 274 - preflight does not grant CORS for a hostile origin
+ok 277 - preflight does not grant CORS for a hostile origin
   ---
-  duration_ms: 0.390836
+  duration_ms: 0.539697
   type: 'test'
   ...
 # Subtest: preflight rejects unsupported requested headers
-ok 275 - preflight rejects unsupported requested headers
+ok 278 - preflight rejects unsupported requested headers
   ---
-  duration_ms: 0.272709
+  duration_ms: 0.443872
   type: 'test'
   ...
 # Subtest: unsupported route/method cannot consume provider budget
-ok 276 - unsupported route/method cannot consume provider budget
+ok 279 - unsupported route/method cannot consume provider budget
   ---
-  duration_ms: 0.490095
+  duration_ms: 1.436445
   type: 'test'
   ...
 # Subtest: missing CF-Connecting-IP fails closed instead of trusting forwarding headers
-ok 277 - missing CF-Connecting-IP fails closed instead of trusting forwarding headers
+ok 280 - missing CF-Connecting-IP fails closed instead of trusting forwarding headers
   ---
-  duration_ms: 0.315794
+  duration_ms: 0.450472
   type: 'test'
   ...
 # Subtest: invalid edge IP cannot obtain a quota bucket: unknown
-ok 278 - invalid edge IP cannot obtain a quota bucket: unknown
+ok 281 - invalid edge IP cannot obtain a quota bucket: unknown
   ---
-  duration_ms: 0.268924
+  duration_ms: 0.294957
   type: 'test'
   ...
 # Subtest: invalid edge IP cannot obtain a quota bucket: 127.0.0.999
-ok 279 - invalid edge IP cannot obtain a quota bucket: 127.0.0.999
+ok 282 - invalid edge IP cannot obtain a quota bucket: 127.0.0.999
   ---
-  duration_ms: 0.372008
+  duration_ms: 0.405644
   type: 'test'
   ...
 # Subtest: invalid edge IP cannot obtain a quota bucket: 1.2.3.4, 5.6.7.8
-ok 280 - invalid edge IP cannot obtain a quota bucket: 1.2.3.4, 5.6.7.8
+ok 283 - invalid edge IP cannot obtain a quota bucket: 1.2.3.4, 5.6.7.8
   ---
-  duration_ms: 0.299659
+  duration_ms: 0.820573
   type: 'test'
   ...
 # Subtest: invalid edge IP cannot obtain a quota bucket: garbage:ipv6
-ok 281 - invalid edge IP cannot obtain a quota bucket: garbage:ipv6
+ok 284 - invalid edge IP cannot obtain a quota bucket: garbage:ipv6
   ---
-  duration_ms: 0.24015
+  duration_ms: 0.367887
   type: 'test'
   ...
 # Subtest: incorrect Content-Type and Content-Encoding rejected before quota
-ok 282 - incorrect Content-Type and Content-Encoding rejected before quota
+ok 285 - incorrect Content-Type and Content-Encoding rejected before quota
   ---
-  duration_ms: 1.397626
+  duration_ms: 0.815054
   type: 'test'
   ...
 # Subtest: declared and streamed request size limits cannot be bypassed
-ok 283 - declared and streamed request size limits cannot be bypassed
+ok 286 - declared and streamed request size limits cannot be bypassed
   ---
-  duration_ms: 2.409946
+  duration_ms: 1.646332
   type: 'test'
   ...
 # Subtest: a body that never finishes times out before reserving quota
-ok 284 - a body that never finishes times out before reserving quota
+ok 287 - a body that never finishes times out before reserving quota
   ---
-  duration_ms: 8.148755
+  duration_ms: 10.946683
   type: 'test'
   ...
 # Subtest: validation rejects invalid JSON without quota/provider side effects
-ok 285 - validation rejects invalid JSON without quota/provider side effects
+ok 288 - validation rejects invalid JSON without quota/provider side effects
   ---
-  duration_ms: 0.78649
+  duration_ms: 0.710526
   type: 'test'
   ...
 # Subtest: validation rejects null JSON without quota/provider side effects
-ok 286 - validation rejects null JSON without quota/provider side effects
+ok 289 - validation rejects null JSON without quota/provider side effects
   ---
-  duration_ms: 5.872139
+  duration_ms: 0.364491
   type: 'test'
   ...
 # Subtest: validation rejects array JSON without quota/provider side effects
-ok 287 - validation rejects array JSON without quota/provider side effects
+ok 290 - validation rejects array JSON without quota/provider side effects
   ---
-  duration_ms: 0.542664
+  duration_ms: 1.261029
   type: 'test'
   ...
 # Subtest: validation rejects empty contents without quota/provider side effects
-ok 288 - validation rejects empty contents without quota/provider side effects
+ok 291 - validation rejects empty contents without quota/provider side effects
   ---
-  duration_ms: 0.871468
+  duration_ms: 0.413786
   type: 'test'
   ...
 # Subtest: validation rejects missing text without quota/provider side effects
-ok 289 - validation rejects missing text without quota/provider side effects
+ok 292 - validation rejects missing text without quota/provider side effects
   ---
-  duration_ms: 0.39315
+  duration_ms: 0.476792
   type: 'test'
   ...
 # Subtest: validation rejects system role without quota/provider side effects
-ok 290 - validation rejects system role without quota/provider side effects
+ok 293 - validation rejects system role without quota/provider side effects
   ---
-  duration_ms: 0.271217
+  duration_ms: 0.370842
   type: 'test'
   ...
 # Subtest: validation rejects model role without quota/provider side effects
-ok 291 - validation rejects model role without quota/provider side effects
+ok 294 - validation rejects model role without quota/provider side effects
   ---
-  duration_ms: 0.290896
+  duration_ms: 0.44255
   type: 'test'
   ...
 # Subtest: validation rejects unknown top-level tools without quota/provider side effects
-ok 292 - validation rejects unknown top-level tools without quota/provider side effects
+ok 295 - validation rejects unknown top-level tools without quota/provider side effects
   ---
-  duration_ms: 0.672048
+  duration_ms: 1.30808
   type: 'test'
   ...
 # Subtest: validation rejects caller system instruction without quota/provider side effects
-ok 293 - validation rejects caller system instruction without quota/provider side effects
+ok 296 - validation rejects caller system instruction without quota/provider side effects
   ---
-  duration_ms: 0.457777
+  duration_ms: 0.470813
   type: 'test'
   ...
 # Subtest: validation rejects arbitrary model path without quota/provider side effects
-ok 294 - validation rejects arbitrary model path without quota/provider side effects
+ok 297 - validation rejects arbitrary model path without quota/provider side effects
   ---
-  duration_ms: 0.389224
+  duration_ms: 0.346795
   type: 'test'
   ...
 # Subtest: validation rejects nonstring model without quota/provider side effects
-ok 295 - validation rejects nonstring model without quota/provider side effects
+ok 298 - validation rejects nonstring model without quota/provider side effects
   ---
-  duration_ms: 0.298808
+  duration_ms: 0.340485
   type: 'test'
   ...
 # Subtest: validation rejects nonstring text without quota/provider side effects
-ok 296 - validation rejects nonstring text without quota/provider side effects
+ok 299 - validation rejects nonstring text without quota/provider side effects
   ---
-  duration_ms: 0.756845
+  duration_ms: 0.513327
   type: 'test'
   ...
 # Subtest: validation rejects empty text without quota/provider side effects
-ok 297 - validation rejects empty text without quota/provider side effects
+ok 300 - validation rejects empty text without quota/provider side effects
   ---
-  duration_ms: 0.315884
+  duration_ms: 0.267976
   type: 'test'
   ...
 # Subtest: validation rejects oversized text without quota/provider side effects
-ok 298 - validation rejects oversized text without quota/provider side effects
+ok 301 - validation rejects oversized text without quota/provider side effects
   ---
-  duration_ms: 0.947772
+  duration_ms: 0.511364
   type: 'test'
   ...
 # Subtest: validation rejects remote file URL without quota/provider side effects
-ok 299 - validation rejects remote file URL without quota/provider side effects
+ok 302 - validation rejects remote file URL without quota/provider side effects
   ---
-  duration_ms: 0.509885
+  duration_ms: 0.286554
   type: 'test'
   ...
 # Subtest: validation rejects tool result without quota/provider side effects
-ok 300 - validation rejects tool result without quota/provider side effects
+ok 303 - validation rejects tool result without quota/provider side effects
   ---
-  duration_ms: 0.337917
+  duration_ms: 0.338823
   type: 'test'
   ...
 # Subtest: validation rejects invalid base64 without quota/provider side effects
-ok 301 - validation rejects invalid base64 without quota/provider side effects
+ok 304 - validation rejects invalid base64 without quota/provider side effects
   ---
-  duration_ms: 4.120502
+  duration_ms: 0.392314
   type: 'test'
   ...
 # Subtest: validation rejects MIME/header mismatch without quota/provider side effects
-ok 302 - validation rejects MIME/header mismatch without quota/provider side effects
+ok 305 - validation rejects MIME/header mismatch without quota/provider side effects
   ---
-  duration_ms: 0.611017
+  duration_ms: 0.459195
   type: 'test'
   ...
 # Subtest: validation rejects SVG payload without quota/provider side effects
-ok 303 - validation rejects SVG payload without quota/provider side effects
+ok 306 - validation rejects SVG payload without quota/provider side effects
   ---
-  duration_ms: 0.318287
+  duration_ms: 0.489391
   type: 'test'
   ...
 # Subtest: validation rejects third image without quota/provider side effects
-ok 304 - validation rejects third image without quota/provider side effects
+ok 307 - validation rejects third image without quota/provider side effects
   ---
-  duration_ms: 0.871448
+  duration_ms: 0.486126
   type: 'test'
   ...
 # Subtest: validation rejects oversized decoded image without quota/provider side effects
-ok 305 - validation rejects oversized decoded image without quota/provider side effects
+ok 308 - validation rejects oversized decoded image without quota/provider side effects
   ---
-  duration_ms: 70.299833
+  duration_ms: 14.933218
   type: 'test'
   ...
 # Subtest: validation rejects multiple candidates without quota/provider side effects
-ok 306 - validation rejects multiple candidates without quota/provider side effects
+ok 309 - validation rejects multiple candidates without quota/provider side effects
   ---
-  duration_ms: 0.517746
+  duration_ms: 0.457733
   type: 'test'
   ...
 # Subtest: validation rejects unbounded output without quota/provider side effects
-ok 307 - validation rejects unbounded output without quota/provider side effects
+ok 310 - validation rejects unbounded output without quota/provider side effects
   ---
-  duration_ms: 0.297727
+  duration_ms: 0.359494
   type: 'test'
   ...
 # Subtest: validation rejects negative temperature without quota/provider side effects
-ok 308 - validation rejects negative temperature without quota/provider side effects
+ok 311 - validation rejects negative temperature without quota/provider side effects
   ---
-  duration_ms: 0.277336
+  duration_ms: 0.395098
   type: 'test'
   ...
 # Subtest: validation rejects unknown generation option without quota/provider side effects
-ok 309 - validation rejects unknown generation option without quota/provider side effects
+ok 312 - validation rejects unknown generation option without quota/provider side effects
   ---
-  duration_ms: 0.31316
+  duration_ms: 0.979273
   type: 'test'
   ...
 # Subtest: validation rejects unsupported response MIME without quota/provider side effects
-ok 310 - validation rejects unsupported response MIME without quota/provider side effects
+ok 313 - validation rejects unsupported response MIME without quota/provider side effects
   ---
-  duration_ms: 0.265489
+  duration_ms: 0.686189
   type: 'test'
   ...
 # Subtest: validation rejects nested config abuse without quota/provider side effects
-ok 311 - validation rejects nested config abuse without quota/provider side effects
+ok 314 - validation rejects nested config abuse without quota/provider side effects
   ---
-  duration_ms: 0.256755
+  duration_ms: 0.426366
   type: 'test'
   ...
 # Subtest: image dimensions are bounded independently of compressed byte size
-ok 312 - image dimensions are bounded independently of compressed byte size
+ok 315 - image dimensions are bounded independently of compressed byte size
   ---
-  duration_ms: 0.527521
+  duration_ms: 0.830557
   type: 'test'
   ...
 # Subtest: request smaller explicit output cap is retained; shared thinking policy is server owned
-ok 313 - request smaller explicit output cap is retained; shared thinking policy is server owned
+ok 316 - request smaller explicit output cap is retained; shared thinking policy is server owned
   ---
-  duration_ms: 6.415485
+  duration_ms: 10.917009
   type: 'test'
   ...
 # Subtest: missing GEMINI_API_KEY fails closed without a Gemini request
-ok 314 - missing GEMINI_API_KEY fails closed without a Gemini request
+ok 317 - missing GEMINI_API_KEY fails closed without a Gemini request
   ---
-  duration_ms: 0.407512
+  duration_ms: 0.643505
   type: 'test'
   ...
 # Subtest: missing QUOTA_HMAC_SECRET fails closed without a Gemini request
-ok 315 - missing QUOTA_HMAC_SECRET fails closed without a Gemini request
+ok 318 - missing QUOTA_HMAC_SECRET fails closed without a Gemini request
   ---
-  duration_ms: 0.195132
+  duration_ms: 0.333565
   type: 'test'
   ...
 # Subtest: missing GEMINI_QUOTA fails closed without a Gemini request
-ok 316 - missing GEMINI_QUOTA fails closed without a Gemini request
+ok 319 - missing GEMINI_QUOTA fails closed without a Gemini request
   ---
-  duration_ms: 1.988854
+  duration_ms: 2.758326
   type: 'test'
   ...
 # Subtest: invalid limits, weak HMAC secret, wildcard origin and disabled service fail closed
-ok 317 - invalid limits, weak HMAC secret, wildcard origin and disabled service fail closed
+ok 320 - invalid limits, weak HMAC secret, wildcard origin and disabled service fail closed
   ---
-  duration_ms: 1.650706
+  duration_ms: 2.45041
   type: 'test'
   ...
 # Subtest: quota storage failure returns 503 and cannot fall back to an in-memory limiter
-ok 318 - quota storage failure returns 503 and cannot fall back to an in-memory limiter
+ok 321 - quota storage failure returns 503 and cannot fall back to an in-memory limiter
   ---
-  duration_ms: 2.024477
+  duration_ms: 3.199884
   type: 'test'
   ...
 # Subtest: per-IP quota survives Durable Object recreation and a new Worker request
-ok 319 - per-IP quota survives Durable Object recreation and a new Worker request
+ok 322 - per-IP quota survives Durable Object recreation and a new Worker request
   ---
-  duration_ms: 5.973812
+  duration_ms: 7.726338
   type: 'test'
   ...
 # Subtest: persistent global quota covers different IPs and all accepted model labels
-ok 320 - persistent global quota covers different IPs and all accepted model labels
+ok 323 - persistent global quota covers different IPs and all accepted model labels
   ---
-  duration_ms: 9.855536
+  duration_ms: 6.832764
   type: 'test'
   ...
 # Subtest: simultaneous admissions cannot overshoot the persistent global cap
-ok 321 - simultaneous admissions cannot overshoot the persistent global cap
+ok 324 - simultaneous admissions cannot overshoot the persistent global cap
   ---
-  duration_ms: 19.234476
+  duration_ms: 19.638051
   type: 'test'
   ...
 # Subtest: weighted daily and monthly quota independently reject large-cost work
-ok 322 - weighted daily and monthly quota independently reject large-cost work
+ok 325 - weighted daily and monthly quota independently reject large-cost work
   ---
-  duration_ms: 2.865469
+  duration_ms: 3.594061
   type: 'test'
   ...
 # Subtest: provider failures still consume admitted request quota
-ok 323 - provider failures still consume admitted request quota
+ok 326 - provider failures still consume admitted request quota
   ---
-  duration_ms: 3.782695
+  duration_ms: 4.436216
   type: 'test'
   ...
 # Subtest: per-IP minute quota resets without resetting the daily allowance
-ok 324 - per-IP minute quota resets without resetting the daily allowance
+ok 327 - per-IP minute quota resets without resetting the daily allowance
   ---
-  duration_ms: 9.309726
+  duration_ms: 10.00666
   type: 'test'
   ...
 # Subtest: UTC daily reset preserves monthly request quota, then month reset restores service
-ok 325 - UTC daily reset preserves monthly request quota, then month reset restores service
+ok 328 - UTC daily reset preserves monthly request quota, then month reset restores service
   ---
-  duration_ms: 9.85207
+  duration_ms: 13.028405
   type: 'test'
   ...
 # Subtest: global concurrent work is capped and released after completion
-ok 326 - global concurrent work is capped and released after completion
+ok 329 - global concurrent work is capped and released after completion
   ---
-  duration_ms: 5.220812
+  duration_ms: 11.852926
   type: 'test'
   ...
 # Subtest: per-IP concurrent work is capped even when the global pool has space
-ok 327 - per-IP concurrent work is capped even when the global pool has space
+ok 330 - per-IP concurrent work is capped even when the global pool has space
   ---
-  duration_ms: 4.518348
+  duration_ms: 2.631704
   type: 'test'
   ...
 # Subtest: expired crash lease stops blocking admission while preserving charged quota
-ok 328 - expired crash lease stops blocking admission while preserving charged quota
+ok 331 - expired crash lease stops blocking admission while preserving charged quota
   ---
-  duration_ms: 9.748045
+  duration_ms: 6.526911
   type: 'test'
   ...
 # Subtest: IPv6 address rotation inside one /64 shares a quota bucket
-ok 329 - IPv6 address rotation inside one /64 shares a quota bucket
+ok 332 - IPv6 address rotation inside one /64 shares a quota bucket
   ---
-  duration_ms: 6.180612
+  duration_ms: 5.771688
   type: 'test'
   ...
 # Subtest: durable state stores counters/pseudonyms, never prompts, image bytes, keys or raw IPs
-ok 330 - durable state stores counters/pseudonyms, never prompts, image bytes, keys or raw IPs
+ok 333 - durable state stores counters/pseudonyms, never prompts, image bytes, keys or raw IPs
   ---
-  duration_ms: 2.988733
+  duration_ms: 2.349828
   type: 'test'
   ...
 # Subtest: daily pseudonyms rotate and the retention alarm removes old principal counters
-ok 331 - daily pseudonyms rotate and the retention alarm removes old principal counters
+ok 334 - daily pseudonyms rotate and the retention alarm removes old principal counters
   ---
-  duration_ms: 4.0593
+  duration_ms: 3.664167
   type: 'test'
   ...
 # Subtest: provider HTTP 400 is redacted and never automatically retried
-ok 332 - provider HTTP 400 is redacted and never automatically retried
+ok 335 - provider HTTP 400 is redacted and never automatically retried
   ---
-  duration_ms: 1.868033
+  duration_ms: 1.7638
   type: 'test'
   ...
 # Subtest: provider HTTP 401 is redacted and never automatically retried
-ok 333 - provider HTTP 401 is redacted and never automatically retried
+ok 336 - provider HTTP 401 is redacted and never automatically retried
   ---
-  duration_ms: 3.561993
+  duration_ms: 1.245385
   type: 'test'
   ...
 # Subtest: provider HTTP 403 is redacted and never automatically retried
-ok 334 - provider HTTP 403 is redacted and never automatically retried
+ok 337 - provider HTTP 403 is redacted and never automatically retried
   ---
-  duration_ms: 2.164617
+  duration_ms: 1.211974
   type: 'test'
   ...
 # Subtest: provider HTTP 404 is redacted and never automatically retried
-ok 335 - provider HTTP 404 is redacted and never automatically retried
+ok 338 - provider HTTP 404 is redacted and never automatically retried
   ---
-  duration_ms: 2.003135
+  duration_ms: 2.466383
   type: 'test'
   ...
 # Subtest: provider HTTP 429 is redacted and never automatically retried
-ok 336 - provider HTTP 429 is redacted and never automatically retried
+ok 339 - provider HTTP 429 is redacted and never automatically retried
   ---
-  duration_ms: 2.237166
+  duration_ms: 4.890995
   type: 'test'
   ...
 # Subtest: provider HTTP 500 is redacted and never automatically retried
-ok 337 - provider HTTP 500 is redacted and never automatically retried
+ok 340 - provider HTTP 500 is redacted and never automatically retried
   ---
-  duration_ms: 2.227246
+  duration_ms: 1.832004
   type: 'test'
   ...
 # Subtest: provider HTTP 503 is redacted and never automatically retried
-ok 338 - provider HTTP 503 is redacted and never automatically retried
+ok 341 - provider HTTP 503 is redacted and never automatically retried
   ---
-  duration_ms: 1.371258
+  duration_ms: 1.271605
   type: 'test'
   ...
 # Subtest: network exceptions are redacted and release the concurrency lease
-ok 339 - network exceptions are redacted and release the concurrency lease
+ok 342 - network exceptions are redacted and release the concurrency lease
   ---
-  duration_ms: 2.923696
+  duration_ms: 5.741523
   type: 'test'
   ...
 # Subtest: upstream timeout includes reading an indefinitely stalled response body
-ok 340 - upstream timeout includes reading an indefinitely stalled response body
+ok 343 - upstream timeout includes reading an indefinitely stalled response body
   ---
-  duration_ms: 6.802676
+  duration_ms: 7.497892
   type: 'test'
   ...
 # Subtest: automatically decoded gzip upstream body does not fail a compressed Content-Length mismatch
-ok 341 - automatically decoded gzip upstream body does not fail a compressed Content-Length mismatch
+ok 344 - automatically decoded gzip upstream body does not fail a compressed Content-Length mismatch
   ---
-  duration_ms: 1.361752
+  duration_ms: 1.983894
   type: 'test'
   ...
 # Subtest: decoded gzip response remains subject to the actual streamed byte cap
-ok 342 - decoded gzip response remains subject to the actual streamed byte cap
+ok 345 - decoded gzip response remains subject to the actual streamed byte cap
   ---
-  duration_ms: 3.49291
+  duration_ms: 2.360895
   type: 'test'
   ...
 # Subtest: upstream fetch that never resolves observes the abort deadline
-ok 343 - upstream fetch that never resolves observes the abort deadline
+ok 346 - upstream fetch that never resolves observes the abort deadline
   ---
-  duration_ms: 6.867854
+  duration_ms: 7.17335
   type: 'test'
   ...
 # Subtest: oversized upstream response fails closed without returning provider body
-ok 344 - oversized upstream response fails closed without returning provider body
+ok 347 - oversized upstream response fails closed without returning provider body
   ---
-  duration_ms: 3.715505
+  duration_ms: 4.80824
   type: 'test'
   ...
 # Subtest: provider non-JSON response returns a controlled local fallback
-ok 345 - provider non-JSON response returns a controlled local fallback
+ok 348 - provider non-JSON response returns a controlled local fallback
   ---
-  duration_ms: 1.601442
+  duration_ms: 4.067498
   type: 'test'
   ...
 # Subtest: provider missing candidates response returns a controlled local fallback
-ok 346 - provider missing candidates response returns a controlled local fallback
+ok 349 - provider missing candidates response returns a controlled local fallback
   ---
-  duration_ms: 1.592409
+  duration_ms: 1.858163
   type: 'test'
   ...
 # Subtest: provider safety block response returns a controlled local fallback
-ok 347 - provider safety block response returns a controlled local fallback
+ok 350 - provider safety block response returns a controlled local fallback
   ---
-  duration_ms: 1.691618
+  duration_ms: 1.440791
   type: 'test'
   ...
 # Subtest: provider tool call output response returns a controlled local fallback
-ok 348 - provider tool call output response returns a controlled local fallback
+ok 351 - provider tool call output response returns a controlled local fallback
   ---
-  duration_ms: 2.612018
+  duration_ms: 1.47314
   type: 'test'
   ...
 # Subtest: provider image output response returns a controlled local fallback
-ok 349 - provider image output response returns a controlled local fallback
+ok 352 - provider image output response returns a controlled local fallback
   ---
-  duration_ms: 2.115504
+  duration_ms: 1.354591
   type: 'test'
   ...
 # Subtest: provider truncated output response returns a controlled local fallback
-ok 350 - provider truncated output response returns a controlled local fallback
+ok 353 - provider truncated output response returns a controlled local fallback
   ---
-  duration_ms: 2.243376
+  duration_ms: 3.21691
   type: 'test'
   ...
 # Subtest: successful response strips provider debugging/metadata and hidden thoughts
-ok 351 - successful response strips provider debugging/metadata and hidden thoughts
+ok 354 - successful response strips provider debugging/metadata and hidden thoughts
   ---
-  duration_ms: 7.782716
+  duration_ms: 2.35156
   type: 'test'
   ...
 # Subtest: storage transaction mock itself rolls back failed writes
-ok 352 - storage transaction mock itself rolls back failed writes
+ok 355 - storage transaction mock itself rolls back failed writes
   ---
-  duration_ms: 0.452018
+  duration_ms: 0.372784
   type: 'test'
   ...
 # Subtest: historical baseline reproducer: original accepted requests without Origin
-ok 353 - historical baseline reproducer: original accepted requests without Origin
+ok 356 - historical baseline reproducer: original accepted requests without Origin
   ---
-  duration_ms: 4.539119
+  duration_ms: 3.562644
   type: 'test'
   ...
 # Subtest: historical baseline reproducer: recreating an isolate reset the original IP limiter
-ok 354 - historical baseline reproducer: recreating an isolate reset the original IP limiter
+ok 357 - historical baseline reproducer: recreating an isolate reset the original IP limiter
   ---
-  duration_ms: 8.55918
+  duration_ms: 11.337814
   type: 'test'
   ...
 # Subtest: historical baseline reproducer: original forwarded expensive generation settings and URL key
-ok 355 - historical baseline reproducer: original forwarded expensive generation settings and URL key
+ok 358 - historical baseline reproducer: original forwarded expensive generation settings and URL key
   ---
-  duration_ms: 1.776304
+  duration_ms: 2.416549
   type: 'test'
   ...
-1..355
-# tests 355
+1..358
+# tests 358
 # suites 0
-# pass 355
+# pass 358
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2508.31367
+# duration_ms 2606.078369

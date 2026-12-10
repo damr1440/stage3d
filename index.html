@@ -14105,7 +14105,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
       lastAssistMs: 0,
       lastLogLines: [],
       chatHistory: [
-        { role: 'ai', text: 'Ready! Drop a room video/2 photos or pick a Demo Room, click Build & Iterate, or tell me how to redesign this 3D set.' }
+        { role: 'ai', text: 'Ready! Load a room video, one or two photos, or a demo. Choose Build from Frames A + B, then refine the set or describe an edit.' }
       ],
       iterHistory: [], // [{ label, score, thumb, critique }]
       iterRunning: false,
@@ -14748,6 +14748,18 @@ Return STRICT JSON:
 
       async runIterativeGeminiReconstruction(passes = 3, customLabel = '', options = {}) {
         if (this.iterRunning) return { status: 'busy', measured: false, pct: null, history: [] };
+        const result = { status: 'unmeasured', measured: false, pct: null, initialMae: null, finalMae: null,
+          passes: 0, remoteRequests: 0, history: [] };
+        // Rendering is required even for an explicit rebuild; check before any scene bootstrap.
+        if (!engine.ok || !canvas.width || !canvas.height) {
+          result.reason = 'renderer_unavailable';
+          twoFrameSetStudio.lastMatchPct = null;
+          twoFrameSetStudio.updateMatchBadges(null);
+          this.lastIterResult = result;
+          this.addChat('ai', 'A working WebGL2 renderer is required to build or refine a set. Your scene is unchanged; no reference images were sent.');
+          if (!options.silent) showToast('WebGL2 rendering is unavailable. Your scene was left unchanged.');
+          return result;
+        }
         this.iterRunning = true;
         const controller = new AbortController();
         this.iterController = controller;
@@ -14757,8 +14769,6 @@ Return STRICT JSON:
         const signal = controller.signal;
         const passLimit = Number.isFinite(passes) ? clamp(Math.floor(passes), 1, 6) : 3;
         const time = currentTime;
-        const result = { status: 'unmeasured', measured: false, pct: null, initialMae: null, finalMae: null,
-          passes: 0, remoteRequests: 0, history: [] };
         try {
           twoFrameSetStudio.cancelPixelMatch();
           if (twoFrameSetStudio.matchPromise) await twoFrameSetStudio.matchPromise;
@@ -19899,7 +19909,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
         ).join('');
         s3.innerHTML = `
           <div class="studio-step-head">
-            <div class="flex items-center gap-1.5"><span class="studio-step-num">3</span><span class="text-[11px] font-bold text-[var(--foreground)]">Direct Set with Gemini</span></div>
+            <div class="flex items-center gap-1.5"><span class="studio-step-num">3</span><span class="text-[11px] font-bold text-[var(--foreground)]">Direct Your Set</span></div>
             <div class="flex items-center gap-1">
               <button type="button" data-mic class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold" title="Speak a live edit command to Gemini">🎤</button>
               <button type="button" data-undo class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold" title="Undo last edit">↩ Undo</button>

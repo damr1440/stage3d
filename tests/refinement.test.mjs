@@ -330,6 +330,46 @@ test('unavailable renderer prevents remote image upload and reports no similarit
   assert.equal(h.env.exposure, 1);
 });
 
+for (const [label, connected, options] of [
+  ['local current-set refinement', false, {}],
+  ['remote current-set refinement', true, {}],
+  ['an explicit rebuild', true, { rebuild: true }]
+]) test(`missing WebGL with selected frames and no capture blocks ${label} before any scene bootstrap`, async () => {
+  const h = harness({ renderer: false, connected });
+  h.context.envStageStudio.getActiveCapture = () => null;
+  h.context.activeInspectorTab = 'studio';
+  h.two.build3DSetFromTwoFrames = async () => {
+    h.counts.builds++;
+    h.env.width = 99;
+    h.project.objects.push({ id: 'unexpected-bootstrap', type: 'captured_prop' });
+    h.context.activeInspectorTab = 'object';
+  };
+  const original = structuredClone({ project: h.project, env: h.env });
+  const frameA = h.two.frameA, frameB = h.two.frameB;
+  const result = await h.studio.runIterativeGeminiReconstruction(3, 'Selected demo frames', options);
+  assert.equal(result.status, 'unmeasured');
+  assert.equal(result.reason, 'renderer_unavailable');
+  assert.equal(result.measured, false);
+  assert.equal(result.pct, null);
+  assert.equal(result.initialMae, null);
+  assert.equal(result.finalMae, null);
+  assert.equal(result.passes, 0);
+  assert.equal(result.remoteRequests, 0);
+  assert.equal(h.counts.builds, 0);
+  assert.equal(h.counts.requests, 0);
+  assert.equal(h.counts.snapshots, 0);
+  assert.equal(h.counts.renders, 0);
+  assert.deepEqual({ project: h.project, env: h.env }, original);
+  assert.equal(h.two.frameA, frameA);
+  assert.equal(h.two.frameB, frameB);
+  assert.equal(h.context.activeInspectorTab, 'studio');
+  assert.equal(h.studio.iterRunning, false);
+  assert.equal(h.studio.iterController == null, true);
+  assert.equal(h.two.isMatching, false);
+  assert.match(h.messages.join(' '), /WebGL2 renderer is required/);
+  assert.match(h.messages.join(' '), /scene is unchanged/);
+});
+
 test('an explicit rebuild option invokes architecture; ordinary refine-only matching does not', async () => {
   const h = harness({ connected: true });
   await h.studio.runIterativeGeminiReconstruction(1, 'New frames', { rebuild: true });

@@ -2,12 +2,11 @@
   "date": "2026-12-10",
   "base_commit": "5560b769d0bd57b4e9040eabd3206d3c01b08ddb",
   "command": "node --test --test-reporter=tap tests/*.test.mjs",
-  "npm_test_also_passed": true,
   "exit_code": 0,
   "counts": {
-    "tests": 355,
+    "tests": 358,
     "suites": 0,
-    "pass": 355,
+    "pass": 358,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
@@ -62,5 +61,11 @@
   "credential_pattern_scan": {
     "files": 20,
     "findings": []
+  },
+  "release_followup": "Adds unavailable-renderer guard verified in three scene-preservation regressions",
+  "initial_npm_test": {
+    "passed": 355,
+    "failed": 0,
+    "skipped": 0
   }
 }

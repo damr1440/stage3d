@@ -18,7 +18,7 @@ The **Set** tab brings together the workflow demonstrated in [OpenAI's two-frame
 
 Start with **Set → Wizard → 1–2 Photos / Room Video**, or choose a demo. Then select **Build from Frames A + B** in the Set tab. Use **Refine Current Set** for subsequent comparisons and **Camera, Focus & Studio Lights** to adjust framing and lighting.
 
-The reconstruction is an image-based approximation, not calibrated photogrammetry. Visual agreement scores do not establish geometry accuracy. Continuous light matching runs locally; the app does not continuously upload camera video. The existing Gemini integration remains optional and requires the studio's explicit consent controls. This update does not configure OpenAI Codex or the Decisions API.
+The reconstruction is an image-based approximation, not calibrated photogrammetry. Visual agreement scores do not establish geometry accuracy. Continuous light matching runs locally without camera uploads. The existing Gemini integration remains optional and requires the studio's explicit consent controls; its separate remote-assist option remains off by default. This update does not configure OpenAI Codex or the Decisions API.
 
 For meeting software, use **Clean Feed** with OBS Window Capture and OBS Virtual Camera, or share the studio window. A browser page does not install an operating-system camera device.
 
