@@ -2447,17 +2447,17 @@ body.clean-feed-mode #set-obj-quick-bar {
           <button id="btn-gemini-hero-place" type="button" class="w-full py-2.5 px-3 rounded-lg gemini-hero-btn text-xs">✨ Put Me In 3D Video Set (Gemini Auto-Key + Blend + Live Lighting)</button>
         </div>
 
-        <!-- 2. Free Google Gemini API Key (30s Setup) & Shared Proxy Option -->
+        <!-- 2. Automatic Free Google Gemini (Ready Out-of-the-Box) & Optional Personal Key -->
         <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Free Google Gemini Setup (No Credit Card · Stored Locally)</span>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400 text-[11px] text-sky-400 hover:bg-sky-500 hover:text-slate-950 font-semibold transition-colors">1. Get Free Gemini Key ↗</a>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Google Gemini Connected Automatically · Optional Personal Key</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400 text-[11px] text-sky-400 hover:bg-sky-500 hover:text-slate-950 font-semibold transition-colors">Optional Own Free Key ↗</a>
           </div>
           <div class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">
-            <strong>30-Second Free Setup:</strong> Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-sky-400 underline">Google AI Studio</a> → click <strong>Create API key</strong> (free tier includes <code class="font-mono">gemini-flash-lite-latest</code> &amp; <code class="font-mono">gemini-3.5-flash</code>) → click <strong>Paste Key</strong> below. <em>No key yet? Built-in Local Vision AI already works free right now!</em>
+            <strong class="text-emerald-400">Ready to use!</strong> Free Google Gemini (<code class="font-mono">gemini-flash-lite-latest</code> &amp; <code class="font-mono">gemini-3.5-flash</code>) is already set up automatically for all visitors — zero API key required. Optionally paste your own <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-sky-400 underline">Google AI Studio</a> key below to use your private quota.
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <input id="gemini-api-key" type="password" placeholder="Paste your free Google Gemini API key (AIza…)" autocomplete="off" class="flex-1 min-w-[180px] bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+            <input id="gemini-api-key" type="password" placeholder="Optional: paste your own Gemini API key (AIza…) for private quota" autocomplete="off" class="flex-1 min-w-[180px] bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
             <button id="btn-gemini-paste" type="button" class="px-2 py-1.5 rounded-md border border-sky-400/70 bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 text-[11px] font-semibold" title="Paste API key from clipboard, save locally & test connection">📋 Paste Key</button>
             <button id="btn-gemini-toggle-vis" type="button" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[11px] font-medium">Show</button>
             <select id="gemini-model-select" class="bg-[var(--content)] border border-[var(--border)] rounded-md px-2 py-1.5 text-xs text-[var(--foreground)]">
@@ -2471,7 +2471,7 @@ body.clean-feed-mode #set-obj-quick-bar {
             <div class="flex items-center gap-1.5">
               <button id="btn-gemini-save" type="button" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Save &amp; Connect</button>
               <button id="btn-gemini-test" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-xs font-semibold">Test Connection</button>
-              <button id="btn-gemini-clear" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)] text-xs font-medium">Clear</button>
+              <button id="btn-gemini-clear" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)] text-xs font-medium">Reset to Free Auto</button>
             </div>
             <label class="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] cursor-pointer" title="Periodically re-analyze your webcam frame with Gemini Vision every 7s to keep background removal & lighting locked">
               <input id="gemini-live-assist" type="checkbox" class="accent-[var(--primary)]" />
@@ -2479,11 +2479,11 @@ body.clean-feed-mode #set-obj-quick-bar {
             </label>
           </div>
           <details class="pt-1 border-t border-[var(--border)] text-[11px]">
-            <summary class="cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">Host Shared Free Gemini Access for All Visitors (Optional Cloudflare Proxy)</summary>
+            <summary class="cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">Shared Free Gemini Proxy Settings (Active by Default)</summary>
             <div class="pt-2 space-y-1.5">
-              <p class="text-[10.5px] text-[var(--muted-foreground)]">Never commit an API key directly into public GitHub HTML (Google auto-revokes leaked keys). To give all visitors zero-key free Gemini access, deploy <a href="https://github.com/damr1440/stage3d/blob/main/gemini-proxy-worker.js" target="_blank" rel="noopener" class="text-sky-400 underline font-mono">gemini-proxy-worker.js</a> on Cloudflare Workers (free 100k req/day), store <code class="font-mono">GEMINI_API_KEY</code> as a Worker Secret, and paste your Worker URL below:</p>
+              <p class="text-[10.5px] text-[var(--muted-foreground)]">Stage3D routes free zero-key requests through its secure Cloudflare Worker (<a href="https://github.com/damr1440/stage3d/blob/main/gemini-proxy-worker.js" target="_blank" rel="noopener" class="text-sky-400 underline font-mono">gemini-proxy-worker.js</a>) with the API key hidden as a server-side secret. You can override the proxy URL below or leave blank to use the built-in default:</p>
               <div class="flex items-center gap-1.5">
-                <input id="gemini-proxy-url" type="url" placeholder="https://stage3d-gemini.yourname.workers.dev" class="flex-1 bg-[var(--content)] border border-[var(--border)] rounded px-2 py-1 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+                <input id="gemini-proxy-url" type="url" placeholder="https://stage3d-gemini.stage3d-damr1440.workers.dev" class="flex-1 bg-[var(--content)] border border-[var(--border)] rounded px-2 py-1 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
                 <button id="btn-gemini-save-proxy" type="button" class="px-2.5 py-1 rounded border border-sky-400/70 bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 text-[11px] font-semibold shrink-0">Save Proxy</button>
               </div>
             </div>
@@ -13051,8 +13051,8 @@ body.clean-feed-mode #set-obj-quick-bar {
     //     Real-Time AI Background Removal, Seamless Camera-to-3D Placement,
     //     2-Frame 3D Room Architect, Vision Pixel-Match & Creative Set Director
     // =========================================================================
-    // Optional shared Cloudflare Worker proxy URL (see gemini-proxy-worker.js) so visitors need zero API key setup
-    const DEFAULT_GEMINI_PROXY_URL = '';
+    // Shared Cloudflare Worker proxy URL (API key stays encrypted as a Cloudflare Worker secret, never exposed in HTML)
+    const DEFAULT_GEMINI_PROXY_URL = 'https://stage3d-gemini.stage3d-damr1440.workers.dev';
 
     const GEMINI_DEFAULT_MODEL = 'gemini-flash-lite-latest';
     const GEMINI_VALID_MODELS = new Set([
@@ -13158,7 +13158,7 @@ body.clean-feed-mode #set-obj-quick-bar {
           cBadge.className = `gemini-pill ${conn ? 'connected' : ''}`;
           cBadge.textContent = this.busy
             ? 'GEMINI THINKING…'
-            : (viaProxy ? `SHARED PROXY · ${this.model.toUpperCase()}` : (conn ? `LIVE · ${this.model.toUpperCase()}` : 'LOCAL VISION · FREE KEY'));
+            : (viaProxy ? `FREE AUTO · ${this.model.toUpperCase()}` : (conn ? `LIVE · ${this.model.toUpperCase()}` : 'LOCAL VISION · FREE KEY'));
         }
         if (dirBadge) {
           dirBadge.className = `gemini-pill shrink-0 ${conn ? 'connected' : ''}`;
