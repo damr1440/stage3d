@@ -1,6 +1,6 @@
 # Stage3D Gemini activation record
 
-**Production Worker deployed and verified on December 10, 2026.** The studio frontend rollout is recorded separately below. The Worker version and live checks in this record are observed results; the original offline review remains available as historical documentation.
+**Production Worker and studio frontend activated and verified on December 10, 2026.** GitHub Pages deployed source commit `f118db5cc0d12bf3cd898b4f830787f6c9869194` successfully. The live studio verified its Gemini connection, consent controls, and a reversible local scene edit. Temporary Wrangler access was revoked after deployment. The original offline review remains available as historical documentation.
 
 ## Deployed configuration
 
@@ -57,7 +57,7 @@ Cloudflare Wrangler 4.173.0 uploaded the tested Worker and applied its bindings 
 
 | Evidence | Status |
 | --- | --- |
-| Source revision deployed | Activation working tree based on `2a8817f08b5063d354201f45f662a0f1683866cc`; entry/config hashes are in runtime verification records |
+| Source revision deployed | `f118db5cc0d12bf3cd898b4f830787f6c9869194`; all 24 published file blob hashes matched the verified activation working tree |
 | Deployment date/time and timezone | December 10, 2026; live verification completed at 10:34:57 a.m. America/Los_Angeles |
 | Cloudflare deployed version and deployment result | `b2f55c41-0fac-48cd-ab96-e288c649cd76`; upload and trigger deployment succeeded |
 | Existing `GEMINI_API_KEY` preserved | Verified in post-deployment secret listing and successful provider request |
@@ -69,10 +69,18 @@ Cloudflare Wrangler 4.173.0 uploaded the tested Worker and applied its bindings 
 | Missing/disallowed origin rejection | Both HTTP 403 `ORIGIN_DENIED`, with no allow-origin response header |
 | Invalid request rejection | HTTP 400 `INVALID_REQUEST`; no-store response; dispatch prevention also covered by mocked/runtime tests |
 | Shared Gemini smoke request | Actual provider request: HTTP 200, one sanitized candidate containing `{"ok":true}`, model `gemini-3.5-flash-lite` |
-| Browser local-mode and quota-fallback smoke checks | Frontend rollout in progress; mocked studio/transport and real-runtime quota checks passed |
-| Source repository update | Atomic publication follows this Worker verification |
+| Browser consent and connection | Starts in local mode; connection test is blocked before opt-in; after opt-in the UI reports `SHARED VERIFIED · GEMINI-3.5-FLASH-LITE`; Reset to Local clears consent |
+| Browser local command | With remote consent off, “Add a plant to the stage.” adds `Studio Potted Plant`; Undo removes the test object |
+| Quota fallback | Covered by mocked client/integration tests and real-runtime quota exhaustion; production quota was not deliberately exhausted |
+| Source repository update | Atomic main-branch update to `f118db5cc0d12bf3cd898b4f830787f6c9869194`, without overwriting concurrent work |
+| GitHub Pages rollout | [Run 48618367673](https://github.com/damr1440/stage3d/actions/runs/48618367673) completed successfully for the source commit |
+| Temporary deployment access | Wrangler logged out; no local OAuth/refresh credentials remained; Cloudflare confirmed `Access revoked for Wrangler` and displayed no connected applications |
 
 The initial Python verification batch was inconclusive because Cloudflare rejected the library's default client identifier with error 1010. A diagnostic confirmed that edge response. Following Cloudflare's documented requirement for application identification, the test client used `Stage3D-Activation-Check/1.0`; all five live checks then passed. This used an honest application identifier and did not change Cloudflare security settings. The corrected run made one small provider request with a 64-token output allowance; the initial batch had also attempted one provider-shaped request, whose outcome was not captured by that first harness.
+
+The browser connection test subsequently made one further successful provider request through the actual published studio. The observed browser outcomes are recorded in [`browser-verification.json`](browser-verification.json). The browser was left with remote processing disabled after verification, and the added test object was undone. No camera or private image was supplied to the provider.
+
+The live studio is [https://damr1440.github.io/stage3d/](https://damr1440.github.io/stage3d/). Open **Gemini AI**, enable remote processing for the current tab if desired, and select **Test Connection**. The privacy opt-in is intentional and independent of the service being deployed.
 
 ## Operational safeguards
 
@@ -86,4 +94,4 @@ See [`README-HARDENING.md`](../README-HARDENING.md) for the operating guide. `RE
 
 ## Remaining verification limits
 
-Offline tests do not measure real provider quality, current project-specific Gemini availability, billing, or complete WebGL/camera/playback/export behavior. Keep those limits explicit after activation. The existing generated SVG and director-action validation concerns recorded in the original review also remain separate from proxy activation.
+The small live HTTP and browser connection tests establish that the configured model is available to the existing Google key at verification time. They do not measure provider image quality, sustained load, or exact billing. The cloud test browser displayed **WebGL2 Unavailable**, so full 3D rendering, hardware camera capture, playback fidelity, and video export were not visually verified. Local scene mutation and undo were verified through the actual UI, and the targeted regression tests cover the preserved studio integration. Near-limit image CPU behavior under Cloudflare Free enforcement remains unmeasured. The existing generated SVG and director-action validation concerns recorded in the original review remain separate from proxy activation.

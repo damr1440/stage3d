@@ -1,0 +1,65 @@
+{
+  "recorded_at_utc": "2026-12-10T18:43:07.825685+00:00",
+  "site_url": "https://damr1440.github.io/stage3d/",
+  "source_commit": "f118db5cc0d12bf3cd898b4f830787f6c9869194",
+  "pages_run": {
+    "id": 48618367673,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/damr1440/stage3d/actions/runs/48618367673"
+  },
+  "verification_method": "Observed live cloud-browser controls and accessibility state; ordinary UI interactions only.",
+  "checks": [
+    {
+      "check": "initial_local_mode",
+      "passed": true,
+      "observed": "LOCAL STUDIO; remote-processing checkbox unchecked."
+    },
+    {
+      "check": "connection_without_consent",
+      "passed": true,
+      "observed": "Local mode is active. Enable remote processing in Gemini Settings to test."
+    },
+    {
+      "check": "connection_with_consent",
+      "passed": true,
+      "observed": "SHARED VERIFIED · GEMINI-3.5-FLASH-LITE; Remote AI connection verified.",
+      "observed_at_local": "2026-12-10 10:39:37 America/Los_Angeles"
+    },
+    {
+      "check": "reset_to_local",
+      "passed": true,
+      "observed": "LOCAL STUDIO; remote-processing checkbox unchecked; future uploads stopped."
+    },
+    {
+      "check": "local_scene_command",
+      "passed": true,
+      "input": "Add a plant to the stage.",
+      "observed": "Studio Potted Plant added to the scene hierarchy while remote consent was off."
+    },
+    {
+      "check": "undo_local_test_edit",
+      "passed": true,
+      "observed": "Studio Potted Plant removed; Undo disabled and Redo enabled."
+    }
+  ],
+  "provider_connection_tests_in_browser": 1,
+  "final_browser_state": {
+    "remote_processing_enabled": false,
+    "test_object_undone": true,
+    "camera_or_private_images_supplied": false
+  },
+  "temporary_wrangler_access_cleanup": {
+    "cli_logout_succeeded": true,
+    "local_oauth_token_present": false,
+    "local_refresh_token_present": false,
+    "cloudflare_application_revocation_confirmed": true,
+    "cloudflare_confirmation": "Access revoked for Wrangler.",
+    "connected_applications_after_cleanup": 0
+  },
+  "limitations": [
+    "The cloud browser displayed WebGL2 Unavailable. Full 3D visuals, hardware camera capture, and video export were not verified.",
+    "Production quota was not intentionally exhausted. Exhaustion and persistence were tested in isolated real SQLite runtime and mocked integration tests.",
+    "Near-limit image CPU time on Cloudflare Free was not measured."
+  ]
+}
