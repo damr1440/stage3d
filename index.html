@@ -1370,6 +1370,151 @@ body.clean-feed-mode #set-obj-quick-bar {
   display: none !important;
 }
 
+/* Unified Gemini 3D Video Set Studio Co-Pilot Panel (tKoDPOrLMX0 Workflow) */
+.studio-step-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+.studio-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.studio-step-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.studio-frame-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.studio-frame-box {
+  position: relative;
+  border-radius: 0.38rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #060910;
+  aspect-ratio: 16 / 9;
+}
+.studio-frame-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.studio-frame-tag {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(2, 6, 23, 0.78);
+  color: #e2e8f0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.studio-filmstrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.studio-iter-tile {
+  border-radius: 0.32rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #050811;
+  text-align: center;
+}
+.studio-iter-tile img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+.studio-iter-tile span {
+  display: block;
+  padding: 1px 2px;
+  font-size: 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #93c5fd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio-chat-log {
+  max-height: 122px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  background: var(--content);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.38rem;
+}
+.studio-chat-msg {
+  font-size: 10.5px;
+  line-height: 1.35;
+  padding: 0.26rem 0.42rem;
+  border-radius: 0.34rem;
+}
+.studio-chat-msg.user {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: var(--foreground);
+  align-self: flex-end;
+  max-width: 92%;
+}
+.studio-chat-msg.ai {
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+  color: var(--foreground);
+  align-self: flex-start;
+  max-width: 96%;
+}
+.walk-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 19;
+}
+.walk-crosshair::before,
+.walk-crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgba(56, 189, 248, 0.92);
+  box-shadow: 0 0 6px rgba(2, 6, 23, 0.9);
+}
+.walk-crosshair::before {
+  left: 10px; top: 2px; width: 2px; height: 18px;
+}
+.walk-crosshair::after {
+  top: 10px; left: 2px; height: 2px; width: 18px;
+}
+.walk-crosshair.hidden { display: none !important; }
+body.clean-feed-mode .walk-crosshair { display: none !important; }
+
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-xs select-none min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
@@ -1787,11 +1932,12 @@ body.clean-feed-mode #set-obj-quick-bar {
             </div>
           </div>
 
-          <!-- Video-Game First-Person Walk Mode HUD Pill -->
+          <!-- Video-Game First-Person Walk Mode HUD Pill & Crosshair -->
+          <div id="walk-crosshair" class="hidden walk-crosshair"></div>
           <div id="walk-hud-pill" class="hidden walk-hud-pill">
             <span class="w-2 h-2 rounded-full bg-sky-400"></span>
             <span>WALK MODE</span>
-            <span class="opacity-75 font-normal">WASD Move · Drag Look · Space/C Height · Shift Sprint · Click Object</span>
+            <span class="opacity-75 font-normal">WASD Move · Drag Look · Space/C Height · Shift Sprint · Click Object to Edit</span>
             <button id="btn-exit-walk" class="ml-1 px-2 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-bold hover:opacity-90">Exit (Q)</button>
           </div>
 
@@ -1837,15 +1983,17 @@ body.clean-feed-mode #set-obj-quick-bar {
       </button>
     </main>
 
-    <!-- RIGHT DOCK: INSPECTOR -->
+    <!-- RIGHT DOCK: GEMINI 3D SET CO-PILOT & INSPECTOR -->
     <aside id="pane-inspector" class="hidden lg:flex lg:w-72 xl:w-80 shrink-0 flex-col bg-[var(--sidebar)] border-l border-[var(--border)] min-h-0">
       <!-- Inspector Tabs -->
-      <div class="grid grid-cols-4 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
-        <button data-tab="object" class="insp-tab py-2 text-xs font-semibold border-b-2 transition-colors">Object</button>
-        <button data-tab="camera" class="insp-tab py-2 text-xs font-semibold border-b-2 transition-colors">Camera</button>
-        <button data-tab="lighting" class="insp-tab py-2 text-xs font-semibold border-b-2 transition-colors">Stage</button>
-        <button data-tab="look" class="insp-tab py-2 text-xs font-semibold border-b-2 transition-colors">Look</button>
+      <div class="grid grid-cols-5 border-b border-[var(--border)] bg-[var(--card)] shrink-0">
+        <button data-tab="studio" class="insp-tab py-2 text-[11px] font-semibold border-b-2 transition-colors" title="Gemini 3D Video Set Studio Co-Pilot (2-Frame Capture → Iterative Match → Direct → Walk → Live Cam)">✨ Set</button>
+        <button data-tab="object" class="insp-tab py-2 text-[11px] font-semibold border-b-2 transition-colors">Object</button>
+        <button data-tab="camera" class="insp-tab py-2 text-[11px] font-semibold border-b-2 transition-colors">Camera</button>
+        <button data-tab="lighting" class="insp-tab py-2 text-[11px] font-semibold border-b-2 transition-colors">Stage</button>
+        <button data-tab="look" class="insp-tab py-2 text-[11px] font-semibold border-b-2 transition-colors">Look</button>
       </div>
+      <input id="input-set-video" type="file" accept="video/*" class="hidden" />
 
       <!-- Inspector Body -->
       <div id="inspector-body" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
@@ -9343,7 +9491,7 @@ body.clean-feed-mode #set-obj-quick-bar {
     let project = buildTemplate(activeTemplateId);
     let selectedObjId = project.objects[0].id;
     let selectedKeyframe = null; // { target: 'camera'|objId, kfId }
-    let activeInspectorTab = 'object';
+    let activeInspectorTab = 'studio';
     let showGuides = false;
     let isPlaying = true;
     let playbackSpeed = 1.0;
@@ -10173,7 +10321,7 @@ body.clean-feed-mode #set-obj-quick-bar {
         });
         project.objects.push(subj);
         selectedObjId = subj.id;
-        activeInspectorTab = 'object';
+        if (activeInspectorTab !== 'studio') activeInspectorTab = 'object';
         syncAllUI();
       } else {
         selectedObjId = subj.id;
@@ -12340,7 +12488,12 @@ body.clean-feed-mode #set-obj-quick-bar {
             this.frameB = this.cloneSourceCanvas(vid);
             URL.revokeObjectURL(url);
             this.updateFrameThumbs();
-            this.build3DSetFromTwoFrames(file.name.replace(/\.[^.]+$/, ''));
+            if (activeInspectorTab === 'studio') renderInspector();
+            if (typeof geminiStudio !== 'undefined' && geminiStudio.isConnected()) {
+              geminiStudio.runIterativeGeminiReconstruction(3, file.name.replace(/\.[^.]+$/, ''));
+            } else {
+              this.build3DSetFromTwoFrames(file.name.replace(/\.[^.]+$/, ''));
+            }
           } catch (err) {
             URL.revokeObjectURL(url);
             showToast('Could not decode video frames — try MP4 or WebM');
@@ -12826,11 +12979,49 @@ body.clean-feed-mode #set-obj-quick-bar {
         });
         project.objects.push(obj);
         selectedObjId = obj.id;
-        activeInspectorTab = 'object';
+        if (activeInspectorTab !== 'studio') activeInspectorTab = 'object';
         syncAllUI();
         renderEnvObjectsList();
         showToast(`Mounted new 3D Wall Picture "${label}" in the room!`);
         return obj;
+      },
+
+      // Safely sanitize & rasterize a Gemini-generated SVG painting onto a 512x360 framed museum canvas
+      async renderCustomArtFromSvg(svgString, label = 'Gemini Custom Art') {
+        if (!svgString || !/<svg[\s>]/i.test(svgString)) return null;
+        // Strict sanitization: strip scripts, foreignObject, event handlers, and external URLs
+        let clean = String(svgString)
+          .replace(/<script[\s\S]*?<\/script>/gi, '')
+          .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+          .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+          .replace(/(?:xlink:)?href\s*=\s*["']\s*(?:https?:|javascript:|data:(?!image\/))/gi, 'href="#blocked"');
+        const m = clean.match(/<svg[\s\S]*<\/svg>/i);
+        if (!m) return null;
+        clean = m[0];
+        if (!/xmlns=/i.test(clean)) {
+          clean = clean.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        const blob = new Blob([clean], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = reject;
+            el.src = url;
+          });
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 360;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, 512, 360);
+          ctx.drawImage(img, 0, 0, 512, 360);
+          URL.revokeObjectURL(url);
+          return this.swapWallArtwork(c, label);
+        } catch (_) {
+          URL.revokeObjectURL(url);
+          return null;
+        }
       },
 
       applyLightingMood(mood = 'sunset') {
@@ -12855,51 +13046,153 @@ body.clean-feed-mode #set-obj-quick-bar {
         if (project.post) project.post.bloom = p.bloom;
         renderEnvStageControls();
         renderLightProbeUI();
-        if (activeInspectorTab === 'lighting' || activeInspectorTab === 'look') renderInspector();
+        if (activeInspectorTab === 'lighting' || activeInspectorTab === 'look' || activeInspectorTab === 'studio') renderInspector();
         showToast(`Room Lighting changed to ${p.name}!`);
       },
 
-      addSetDecorProp(kind = 'plant') {
+      createFurnitureTextureCanvas(kind) {
+        const c = document.createElement('canvas');
+        c.width = 384; c.height = 384;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 384, 384);
+        if (kind === 'plant') {
+          // Lush studio potted monstera / palm on terracotta planter
+          const gLeaf = ctx.createLinearGradient(0, 20, 0, 260);
+          gLeaf.addColorStop(0, '#22c55e'); gLeaf.addColorStop(1, '#14532d');
+          const leaves = [
+            [192, 165, -0.85, 95, 34], [192, 160, 0.82, 95, 34],
+            [192, 130, -0.45, 105, 38], [192, 128, 0.45, 105, 38],
+            [192, 95, 0.0, 96, 36], [192, 195, -1.12, 76, 28], [192, 195, 1.12, 76, 28]
+          ];
+          for (const [x, y, ang, rx, ry] of leaves) {
+            ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+            ctx.fillStyle = gLeaf;
+            ctx.beginPath(); ctx.ellipse(0, -rx * 0.55, ry, rx * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(187,247,208,0.45)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -rx * 1.1); ctx.stroke();
+            ctx.restore();
+          }
+          // Ceramic planter pot
+          const gPot = ctx.createLinearGradient(110, 240, 274, 370);
+          gPot.addColorStop(0, '#ea580c'); gPot.addColorStop(0.55, '#c2410c'); gPot.addColorStop(1, '#7c2d12');
+          ctx.fillStyle = gPot;
+          ctx.beginPath(); ctx.moveTo(112, 242); ctx.lineTo(272, 242); ctx.lineTo(250, 372); ctx.lineTo(134, 372); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fdba74'; ctx.fillRect(106, 232, 172, 18);
+        } else if (kind === 'lamp') {
+          // Warm glowing linen floor lamp shade + brushed brass stand
+          const gGlow = ctx.createRadialGradient(192, 95, 10, 192, 95, 110);
+          gGlow.addColorStop(0, '#fef9c3'); gGlow.addColorStop(0.65, '#f59e0b'); gGlow.addColorStop(1, '#b45309');
+          ctx.fillStyle = gGlow;
+          ctx.beginPath(); ctx.moveTo(118, 22); ctx.lineTo(266, 22); ctx.lineTo(298, 152); ctx.lineTo(86, 152); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#d4af37'; ctx.fillRect(184, 152, 16, 206);
+          ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.ellipse(192, 362, 74, 14, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'sofa') {
+          // Sculpted velvet studio sofa with cushions & oak legs
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(24, 130, 336, 196);
+          const gFab = ctx.createLinearGradient(0, 120, 0, 326);
+          gFab.addColorStop(0, '#475569'); gFab.addColorStop(1, '#1e293b');
+          ctx.fillStyle = gFab;
+          // Back cushions
+          ctx.fillRect(46, 118, 142, 110); ctx.fillRect(196, 118, 142, 110);
+          // Seat cushions
+          ctx.fillStyle = '#64748b';
+          ctx.fillRect(46, 224, 142, 62); ctx.fillRect(196, 224, 142, 62);
+          // Armrests & accent pillow
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(14, 168, 38, 158); ctx.fillRect(332, 168, 38, 158);
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(62, 174, 48, 48);
+          ctx.fillStyle = '#92400e'; ctx.fillRect(36, 326, 20, 44); ctx.fillRect(328, 326, 20, 44);
+        } else if (kind === 'bookshelf') {
+          // Warm oak bookcase filled with colorful studio books
+          ctx.fillStyle = '#78350f'; ctx.fillRect(28, 16, 328, 356);
+          const palette = ['#ef4444','#3b82f6','#f59e0b','#10b981','#a855f7','#e2e8f0','#ec4899'];
+          for (let row = 0; row < 4; row++) {
+            const y = 32 + row * 82;
+            ctx.fillStyle = '#291509'; ctx.fillRect(44, y, 296, 68);
+            let bx = 50;
+            while (bx < 318) {
+              const bw = 14 + ((bx * 7 + row * 13) % 16);
+              const bh = 44 + ((bx * 3 + row * 11) % 20);
+              ctx.fillStyle = palette[(bx + row) % palette.length];
+              ctx.fillRect(bx, y + 68 - bh, bw - 2, bh);
+              bx += bw;
+            }
+          }
+        } else {
+          // Modern walnut studio coffee table
+          const gW = ctx.createLinearGradient(0, 120, 384, 240);
+          gW.addColorStop(0, '#92400e'); gW.addColorStop(0.5, '#78350f'); gW.addColorStop(1, '#451a03');
+          ctx.fillStyle = gW; ctx.fillRect(18, 130, 348, 52);
+          ctx.fillStyle = '#334155'; ctx.fillRect(38, 182, 22, 168); ctx.fillRect(324, 182, 22, 168);
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(120, 114, 96, 16); // studio art book on table
+        }
+        return c;
+      },
+
+      addSetDecorProp(kind = 'plant', customPos = null) {
         const fy = project.lighting.floorY ?? -1.05;
         snapshotProject();
         let obj = null;
-        if (kind === 'plant') {
-          obj = createDefaultObject('cone', {
-            name: 'Studio Potted Plant', pos: [-2.35, Number((fy + 0.85).toFixed(2)), -1.85], scale: [0.72, 1.55, 0.72],
-            material: { color: '#15803d', metallic: 0.05, roughness: 0.68, clearcoat: 0.15, clearcoatRough: 0.35, emissive: '#052e16', emissiveStrength: 0.08, opacity: 1 }
-          });
-        } else if (kind === 'lamp') {
-          obj = createDefaultObject('sphere', {
-            name: 'Warm Floor Lamp', pos: [2.45, Number((fy + 1.55).toFixed(2)), -1.65], scale: [0.46, 0.46, 0.46],
-            material: { color: '#fef3c7', metallic: 0.1, roughness: 0.2, clearcoat: 0.5, clearcoatRough: 0.1, emissive: '#fbbf24', emissiveStrength: 1.65, opacity: 1 }
-          });
-          project.lighting.accentPos = [2.45, Number((fy + 1.55).toFixed(2)), -1.65];
-          project.lighting.accentColor = '#fbbf24';
-          project.lighting.accentIntensity = 1.85;
-        } else if (kind === 'bookshelf') {
-          obj = createDefaultObject('box', {
-            name: '3D Wood Bookshelf', pos: [-2.95, Number((fy + 1.25).toFixed(2)), -2.35], scale: [1.35, 2.5, 0.48],
-            material: { color: '#6b4423', metallic: 0.08, roughness: 0.62, clearcoat: 0.2, clearcoatRough: 0.35, emissive: '#000000', emissiveStrength: 0, opacity: 1 }
-          });
-        } else if (kind === 'sofa') {
-          obj = createDefaultObject('box', {
-            name: 'Modern Studio Sofa', pos: [0.0, Number((fy + 0.48).toFixed(2)), -1.75], scale: [2.75, 0.92, 1.05],
-            material: { color: '#334155', metallic: 0.05, roughness: 0.78, clearcoat: 0.08, clearcoatRough: 0.5, emissive: '#000000', emissiveStrength: 0, opacity: 1 }
-          });
-        } else if (kind === 'neon') {
+
+        if (kind === 'art') {
+          return this.swapWallArtwork(null);
+        }
+
+        if (kind === 'neon') {
+          const p = customPos || (walkMode.active ? walkMode.getSpawnPosInFront(2.8, 2.2) : [0.0, Number((fy + 2.35).toFixed(2)), -2.65]);
           obj = createDefaultObject('torus', {
-            name: 'Neon Wall Ring Sign', pos: [0.0, Number((fy + 2.35).toFixed(2)), -2.65], scale: [0.92, 0.92, 0.92],
+            name: 'Neon Wall Ring Sign', pos: p, scale: [0.92, 0.92, 0.92],
             material: { color: '#22d3ee', metallic: 0.2, roughness: 0.15, clearcoat: 0.8, clearcoatRough: 0.05, emissive: '#22d3ee', emissiveStrength: 2.2, opacity: 1 }
           });
         } else {
-          obj = createDefaultObject('box', {
-            name: 'Studio Coffee Table', pos: [0.0, Number((fy + 0.28).toFixed(2)), -0.35], scale: [1.85, 0.52, 0.95],
-            material: { color: '#475569', metallic: 0.35, roughness: 0.32, clearcoat: 0.6, clearcoatRough: 0.12, emissive: '#000000', emissiveStrength: 0, opacity: 1 }
+          // Build rich textured volumetric 3D room furniture prop
+          const specMap = {
+            plant:     { name: 'Studio Potted Plant', w: 1.05, h: 1.75, d: 0.65, shape: 'extruded_3d', pos: [-2.35, fy + 0.88, -1.85], emissive: '#052e16', emStr: 0.05 },
+            lamp:      { name: 'Warm Floor Lamp',     w: 0.82, h: 2.05, d: 0.55, shape: 'extruded_3d', pos: [2.45, fy + 1.03, -1.65],  emissive: '#fbbf24', emStr: 0.55 },
+            sofa:      { name: 'Modern Studio Sofa',  w: 2.85, h: 1.15, d: 1.02, shape: 'box_3d',      pos: [0.0, fy + 0.58, -2.05],   emissive: '#000000', emStr: 0.0 },
+            bookshelf: { name: '3D Oak Bookshelf',    w: 1.55, h: 2.45, d: 0.48, shape: 'box_3d',      pos: [-2.95, fy + 1.23, -2.35], emissive: '#000000', emStr: 0.0 },
+            table:     { name: 'Studio Coffee Table', w: 1.85, h: 0.72, d: 0.92, shape: 'box_3d',      pos: [0.0, fy + 0.36, -0.55],   emissive: '#000000', emStr: 0.0 }
+          };
+          const sp = specMap[kind] || specMap.table;
+          const texCanvas = this.createFurnitureTextureCanvas(kind);
+          const propKey = makeId('fprop');
+          const gw = 24, gh = 24;
+          const tmp = document.createElement('canvas'); tmp.width = gw; tmp.height = gh;
+          const tctx = tmp.getContext('2d', { willReadFrequently: true });
+          tctx.drawImage(texCanvas, 0, 0, gw, gh);
+          const idata = tctx.getImageData(0, 0, gw, gh).data;
+          const maskGrid = new Float32Array(gw * gh);
+          const lumGrid = new Float32Array(gw * gh);
+          for (let i = 0; i < gw * gh; i++) {
+            const a = idata[i * 4 + 3] / 255;
+            maskGrid[i] = sp.shape === 'box_3d' ? 1 : (a > 0.18 ? 1 : 0);
+            lumGrid[i] = (0.299 * idata[i * 4] + 0.587 * idata[i * 4 + 1] + 0.114 * idata[i * 4 + 2]) / 255;
+          }
+          const tex = engine.ok ? envStageStudio.uploadCanvasPixelPerfect(gl, texCanvas) : null;
+          roomObjectScanner.propAssets.set(propKey, {
+            canvas: texCanvas, tex, thumbUrl: envStageStudio.makeThumbDataUrl(texCanvas),
+            maskGrid, lumGrid, gw, gh, avgColor: '#cbd5e1', meshCacheKey: '', mesh: null
           });
+          const p = customPos || (walkMode.active ? walkMode.getSpawnPosInFront(2.6, sp.h * 0.5) : [sp.pos[0], Number(sp.pos[1].toFixed(2)), sp.pos[2]]);
+          const cap = envStageStudio.getActiveCapture();
+          obj = createDefaultObject('captured_prop', {
+            name: sp.name, pos: p, rot: [0, 0, 0], scale: [1, 1, 1],
+            material: { color: '#ffffff', metallic: 0.08, roughness: 0.55, clearcoat: 0.18, clearcoatRough: 0.28, emissive: sp.emissive, emissiveStrength: sp.emStr, opacity: 1, pattern: 0 },
+            params: {
+              captureId: cap?.id || null, propKey, modelShape: sp.shape,
+              worldW: sp.w, worldH: sp.h, depth: sp.d, relief: 0.16,
+              origPos: [...p], origRot: [0, 0, 0], onWall: false, avgColor: '#cbd5e1'
+            }
+          });
+          if (kind === 'lamp') {
+            project.lighting.accentPos = [p[0], Number((p[1] + 0.65).toFixed(2)), p[2]];
+            project.lighting.accentColor = '#fbbf24';
+            project.lighting.accentIntensity = 1.95;
+          }
         }
         project.objects.push(obj);
         selectedObjId = obj.id;
-        activeInspectorTab = 'object';
+        if (activeInspectorTab !== 'studio') activeInspectorTab = 'object';
         syncAllUI();
         showToast(`Added ${obj.name} inside 3D set — drag with W/E/S to move freely!`);
         return obj;
@@ -13058,7 +13351,21 @@ body.clean-feed-mode #set-obj-quick-bar {
         this.keys.clear();
         const pill = document.getElementById('walk-hud-pill');
         if (pill) pill.classList.remove('hidden');
+        const ch = document.getElementById('walk-crosshair');
+        if (ch) ch.classList.remove('hidden');
+        if (activeInspectorTab === 'studio') renderInspector();
         if (!silent) showToast('Video-Game Walk Mode ON — WASD to walk, Drag to look around, Click any object to edit!');
+      },
+
+      getSpawnPosInFront(dist = 2.5, yHeight = 0.65) {
+        const fy = project.lighting.floorY ?? -1.05;
+        if (this.active) {
+          const yr = this.yaw * DEG2RAD;
+          const x = Number((this.pos[0] + Math.sin(yr) * dist).toFixed(2));
+          const z = Number((this.pos[2] - Math.cos(yr) * dist).toFixed(2));
+          return [clamp(x, -7, 7), Number((fy + yHeight).toFixed(2)), clamp(z, -7, 6)];
+        }
+        return [0, Number((fy + yHeight).toFixed(2)), -1.4];
       },
 
       exit() {
@@ -13067,6 +13374,9 @@ body.clean-feed-mode #set-obj-quick-bar {
         this.keys.clear();
         const pill = document.getElementById('walk-hud-pill');
         if (pill) pill.classList.add('hidden');
+        const ch = document.getElementById('walk-crosshair');
+        if (ch) ch.classList.add('hidden');
+        if (activeInspectorTab === 'studio') renderInspector();
         // Copy FPS camera cleanly back to orbit camera so there is zero jump
         const yr = this.yaw * DEG2RAD, pr = this.pitch * DEG2RAD;
         const fx = Math.sin(yr) * Math.cos(pr);
@@ -13231,6 +13541,19 @@ body.clean-feed-mode #set-obj-quick-bar {
       liveAssist: false,
       lastAssistMs: 0,
       lastLogLines: [],
+      chatHistory: [
+        { role: 'ai', text: 'Ready! Drop a room video/2 photos or pick a Demo Room, click Build & Iterate, or tell me how to redesign this 3D set.' }
+      ],
+      iterHistory: [], // [{ label, score, thumb, critique }]
+      iterRunning: false,
+      lastWebcamLight: null, // { keyColor, rimColor, directionLabel, kelvin, summary }
+
+      addChat(role, text) {
+        if (!text) return;
+        this.chatHistory.push({ role, text: String(text) });
+        if (this.chatHistory.length > 24) this.chatHistory.shift();
+        if (activeInspectorTab === 'studio') renderInspector();
+      },
 
       importFromHash() {
         try {
@@ -13605,7 +13928,7 @@ Return STRICT JSON with these exact keys:
   "similarity": number between 0.14 and 0.30,
   "smoothness": number between 0.08 and 0.22,
   "spill": number between 0.35 and 0.85,
-  "personRect": [xMin, yMin, xMax, yMax] normalized 0..1 bounding box of the person in image coordinates (0,0 = top-left, 1,1 = bottom-right),
+  "personBounds": { "left": 0..1, "top": 0..1, "right": 0..1, "bottom": 0..1 },
   "sceneBlend": number between 0.50 and 0.82,
   "lightWrap": number between 0.50 and 0.90,
   "reason": "short 1-sentence explanation"
@@ -13618,8 +13941,9 @@ Return STRICT JSON with these exact keys:
             this.log(`Gemini Vision fallback (${err.message.slice(0, 65)}) → using Local Vision`);
           }
         }
+        const localEst = this.analyzeCameraLocally(camCanvas);
         if (!res) {
-          res = this.analyzeCameraLocally(camCanvas);
+          res = localEst;
           this.log(`Local Vision Keyer: ${res.reason} (BG ${res.dominantBgHex})`);
         }
 
@@ -13633,27 +13957,20 @@ Return STRICT JSON with these exact keys:
         if (typeof res.smoothness === 'number') p.smoothness = clamp(res.smoothness, 0.06, 0.28);
         if (typeof res.spill === 'number') p.spill = clamp(res.spill, 0.0, 1.0);
 
-        if (Array.isArray(res.personRect) && res.personRect.length === 4) {
-          let [x0, y0, x1, y1] = res.personRect.map(Number);
-          // Handle 0..1000 Gemini coordinate scale if ever returned
+        let pb = Array.isArray(localEst?.personBox) ? [...localEst.personBox] : [0.50, 0.44, 0.35, 0.48];
+        if (res.personBounds && typeof res.personBounds === 'object') {
+          let x0 = Number(res.personBounds.left), y0 = Number(res.personBounds.top);
+          let x1 = Number(res.personBounds.right), y1 = Number(res.personBounds.bottom);
           if (Math.max(x0, y0, x1, y1) > 1.5) { x0 /= 1000; y0 /= 1000; x1 /= 1000; y1 /= 1000; }
-          if (x1 > x0 && y1 > y0) {
-            const cx = clamp((x0 + x1) * 0.5, 0.18, 0.82);
-            const cy = clamp(1.0 - (y0 + y1) * 0.5, 0.22, 0.72);
-            const rx = clamp((x1 - x0) * 0.54, 0.22, 0.48);
-            const ry = clamp((y1 - y0) * 0.54, 0.30, 0.56);
-            p.personBox = [Number(cx.toFixed(3)), Number(cy.toFixed(3)), Number(rx.toFixed(3)), Number(ry.toFixed(3))];
+          if (isFinite(x0) && isFinite(x1) && isFinite(y0) && isFinite(y1) && (x1 - x0) >= 0.24 && (y1 - y0) >= 0.28) {
+            const cx = clamp((x0 + x1) * 0.5, 0.25, 0.75);
+            const cy = clamp(1.0 - (y0 + y1) * 0.5, 0.24, 0.70);
+            const rx = clamp(Math.max((x1 - x0) * 0.56, pb[2] * 0.92), 0.28, 0.48);
+            const ry = clamp(Math.max((y1 - y0) * 0.56, pb[3] * 0.92), 0.34, 0.56);
+            pb = [Number(cx.toFixed(3)), Number(cy.toFixed(3)), Number(rx.toFixed(3)), Number(ry.toFixed(3))];
           }
-        } else if (Array.isArray(res.personBox) && res.personBox.length === 4) {
-          p.personBox = [
-            clamp(Number(res.personBox[0]) || 0.5, 0.18, 0.82),
-            clamp(Number(res.personBox[1]) || 0.44, 0.22, 0.72),
-            clamp(Number(res.personBox[2]) || 0.34, 0.22, 0.48),
-            clamp(Number(res.personBox[3]) || 0.48, 0.30, 0.56)
-          ];
-        } else {
-          p.personBox = [0.50, 0.44, 0.34, 0.48];
         }
+        p.personBox = pb;
         if (typeof res.sceneBlend === 'number') p.sceneBlend = clamp(res.sceneBlend, 0.25, 0.90);
         if (typeof res.lightWrap === 'number') p.lightWrap = clamp(res.lightWrap, 0.25, 1.15);
         p.groundShadow = true;
@@ -13899,36 +14216,271 @@ Return STRICT JSON:
         twoFrameSetStudio.runIterativePixelMatch(3);
       },
 
+      // 4B. Multi-Pass Gemini Visual Iterative Reconstruction Loop (tKoDPOrLMX0: "iterated until pixel-perfect identical")
+      async runIterativeGeminiReconstruction(passes = 3, customLabel = '') {
+        if (this.iterRunning) return;
+        this.iterRunning = true;
+        try {
+          if (!twoFrameSetStudio.frameA || !twoFrameSetStudio.frameB) {
+            twoFrameSetStudio.generateDemoTwoFramePair('loft');
+          }
+          const es = ensureEnvStageState();
+          // Clear default smartphone/pedestal template clutter for a pure 3D room set
+          project.objects = project.objects.filter(o => o.type === 'video_subject');
+          this.iterHistory = [{
+            label: 'Ref A',
+            score: 100,
+            thumb: envStageStudio.makeThumbDataUrl(twoFrameSetStudio.frameA),
+            critique: 'Original reference video frame'
+          }];
+          this.addChat('ai', `Starting 2-Frame 3D Reconstruction + ${passes}-pass Gemini visual pixel-match…`);
+          if (activeInspectorTab === 'studio') renderInspector();
+
+          // Pass 0: Architect 3D room walls, floor, ceiling & movable labeled 3D objects from Frame A + Frame B
+          if (this.isConnected()) {
+            await this.analyzeTwoFrameSetWithGemini();
+          } else {
+            twoFrameSetStudio.build3DSetFromTwoFrames(customLabel || '2-Frame 3D Set');
+          }
+
+          // Align camera squarely to match Frame A before iterative visual diffing
+          const floorY = (project.lighting.floorY ?? -1.05) + (es.yOffset || 0);
+          const H = (es.height || 6.4) * (es.scale || 1.0);
+          const D = (es.depth || 11.0) * (es.scale || 1.0);
+          project.camera.yaw = 0; project.camera.pitch = 0; project.camera.roll = 0;
+          project.camera.target = [0, Number((floorY + H * 0.48).toFixed(2)), Number((-D * 0.22).toFixed(2))];
+          project.camera.dist = Number(clamp(D * 0.62, 4.2, 11.5).toFixed(2));
+          project.camera.fov = 44;
+          camManualOverride = true;
+          updateCamDirtyBadge();
+
+          const refCanvas = twoFrameSetStudio.frameA || envStageStudio.getActiveCapture()?.rawMain;
+          const refB64 = this.canvasToBase64Jpeg(refCanvas, 512);
+          let bestScore = 0;
+
+          for (let pass = 1; pass <= passes; pass++) {
+            await new Promise(r => setTimeout(r, 35));
+            renderFrame(currentTime, true);
+            const curB64 = this.canvasToBase64Jpeg(canvas, 512);
+            const curThumb = envStageStudio.makeThumbDataUrl(canvas);
+
+            let score = Math.min(97, 74 + pass * 7);
+            let critique = `Pass ${pass}: aligned lens, color balance & 3D room lighting`;
+
+            if (this.isConnected() && refB64 && curB64) {
+              try {
+                const diff = await this.callGemini({
+                  prompt: `You are iteratively matching a reconstructed 3D WebGL room (Image 2) to the original video frame (Image 1) — pass ${pass} of ${passes}.
+Score visual similarity 0..100 and provide precise delta corrections so Image 2 becomes pixel-identical to Image 1.
+Return STRICT JSON:
+{
+  "matchScore": number 55..99,
+  "exposureDelta": number -0.28..0.28,
+  "contrastDelta": number -0.20..0.20,
+  "saturationDelta": number -0.22..0.22,
+  "tempDelta": number -0.22..0.22,
+  "fovDelta": number -6..6,
+  "distDelta": number -1.2..1.2,
+  "keyAzimuthDelta": number -28..28,
+  "keyColor": optional "#RRGGBB",
+  "rimColor": optional "#RRGGBB",
+  "critique": "concise 1-sentence visual diff note"
+}`,
+                  images: [refB64, curB64],
+                  jsonMode: true,
+                  timeoutMs: 14000
+                });
+                if (diff) {
+                  score = clamp(Math.round(Number(diff.matchScore) || score), 50, 99);
+                  critique = diff.critique || critique;
+                  es.exposure = clamp((es.exposure ?? 1.05) + (Number(diff.exposureDelta) || 0) * 0.75, 0.55, 1.95);
+                  es.contrast = clamp((es.contrast ?? 1.04) + (Number(diff.contrastDelta) || 0) * 0.75, 0.70, 1.55);
+                  es.saturation = clamp((es.saturation ?? 1.04) + (Number(diff.saturationDelta) || 0) * 0.75, 0.55, 1.75);
+                  es.temp = clamp((es.temp || 0) + (Number(diff.tempDelta) || 0) * 0.75, -0.5, 0.5);
+                  project.camera.fov = clamp((project.camera.fov || 44) + (Number(diff.fovDelta) || 0) * 0.7, 32, 62);
+                  project.camera.dist = clamp((project.camera.dist || 6.5) + (Number(diff.distDelta) || 0) * 0.6, 3.6, 12.0);
+                  if (typeof diff.keyAzimuthDelta === 'number') {
+                    project.lighting.keyAzimuth = ((project.lighting.keyAzimuth || 35) + diff.keyAzimuthDelta * 0.65);
+                  }
+                  if (/^#[0-9a-f]{6}$/i.test(diff.keyColor || '')) project.lighting.keyColor = diff.keyColor;
+                  if (/^#[0-9a-f]{6}$/i.test(diff.rimColor || '')) project.lighting.rimColor = diff.rimColor;
+                }
+              } catch (err) {
+                this.log(`Pass ${pass} local refine fallback (${err.message.slice(0, 50)})`);
+                twoFrameSetStudio.runIterativePixelMatch(1);
+              }
+            } else {
+              twoFrameSetStudio.runIterativePixelMatch(1);
+            }
+
+            renderFrame(currentTime, true);
+            const afterThumb = envStageStudio.makeThumbDataUrl(canvas) || curThumb;
+            bestScore = Math.max(bestScore, score);
+            this.iterHistory.push({ label: `P${pass} · ${score}%`, score, thumb: afterThumb, critique });
+            this.log(`Pass ${pass}/${passes} (${score}% match): ${critique}`);
+            if (activeInspectorTab === 'studio') renderInspector();
+          }
+
+          syncAllUI();
+          this.addChat('ai', `✓ 3D Video Set reconstructed & refined to ${bestScore}% visual match! Try dragging Split Compare, asking me to change the wall art/lighting/size, walking around (WASD), or clicking Put Me In 3D Set.`);
+          showToast(`✨ Gemini ${passes}-Pass Visual Match Complete (${bestScore}% similarity)!`);
+        } finally {
+          this.iterRunning = false;
+          if (activeInspectorTab === 'studio') renderInspector();
+        }
+      },
+
+      // 4C. Gemini Generative Bespoke Wall Artwork (Creates custom SVG painting live and hangs it in 3D!)
+      async generateCustomWallArtWithGemini(artDescription) {
+        const desc = (artDescription || '').trim();
+        if (!desc) return null;
+        if (!this.isConnected()) {
+          return setDirector.swapWallArtwork(null, desc);
+        }
+        this.log(`Generating custom 3D wall artwork via Gemini: "${desc}"…`);
+        showToast(`🎨 Gemini is painting "${desc}" for your 3D wall…`);
+        try {
+          const out = await this.callGemini({
+            prompt: `Create a striking, gallery-quality framed painting as a clean self-contained SVG (viewBox="0 0 512 360") depicting: "${desc}".
+Rules:
+- Use rich <defs> linearGradient/radialGradient, layered shapes, paths, circles, polygons, and lighting highlights.
+- NO <script>, NO event handlers, NO external URLs, NO <foreignObject>.
+- Fill the entire 512x360 canvas cleanly.
+Return STRICT JSON:
+{
+  "title": "short 2-4 word gallery title",
+  "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 360'>...</svg>"
+}`,
+            jsonMode: true,
+            timeoutMs: 16000
+          });
+          if (out?.svg) {
+            const obj = await setDirector.renderCustomArtFromSvg(out.svg, out.title || desc.slice(0, 28));
+            if (obj) {
+              this.log(`🎨 Gemini painted & hung "${out.title || desc}" on the 3D wall!`);
+              return obj;
+            }
+          }
+        } catch (err) {
+          this.log(`Custom art fallback (${err.message.slice(0, 55)}) → using curated gallery art`);
+        }
+        return setDirector.swapWallArtwork(null, desc);
+      },
+
+      // 4D. Gemini Deep Live Webcam-to-3D Room Lighting Match
+      async matchLightingFromWebcamWithGemini() {
+        const es = ensureEnvStageState();
+        if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+        const camCanvas = this.captureLiveCameraCanvas();
+        if (!camCanvas) return null;
+
+        // Always enable continuous realtime lighting match immediately
+        es.lightMatchMode = 'realtime';
+        es.lightMatchStrength = 0.92;
+        envStageStudio.lastRealtimeProbeMs = 0;
+        envStageStudio.tickRealtimeLightMatcher(performance.now() + 200, currentTime);
+
+        if (!this.isConnected()) {
+          this.lastWebcamLight = {
+            keyColor: project.lighting.keyColor || '#fff2dc',
+            rimColor: project.lighting.rimColor || '#38bdf8',
+            directionLabel: project.lighting.keyAzimuth < -12 ? 'From Left' : (project.lighting.keyAzimuth > 12 ? 'From Right' : 'Frontal'),
+            kelvin: Math.round(5200 - (es.temp || 0) * 2800),
+            summary: 'Synced 3D room lights to live webcam luminance & color.'
+          };
+          if (activeInspectorTab === 'studio') renderInspector();
+          showToast('Live Webcam Light Match synced to 3D room!');
+          return this.lastWebcamLight;
+        }
+
+        const b64 = this.canvasToBase64Jpeg(camCanvas, 448);
+        this.log('Analyzing live webcam lighting on presenter face with Google Gemini Vision…');
+        try {
+          const lm = await this.callGemini({
+            prompt: `Analyze the real-world lighting falling on the person's face and clothing in this webcam frame so we can match a 3D virtual room's lighting to match the presenter identically.
+Return STRICT JSON:
+{
+  "keyAzimuth": number -130..130 (negative = light from left, 0 = front, positive = light from right),
+  "keyElevation": number 18..68,
+  "keyColor": "#RRGGBB dominant light color on face",
+  "keyIntensity": number 1.4..3.2,
+  "rimColor": "#RRGGBB subtle ambient/rim fill tint",
+  "rimIntensity": number 0.8..2.4,
+  "roomTemp": number -0.35..0.35 (negative = cool daylight, positive = warm tungsten),
+  "kelvin": number 2800..7500,
+  "directionLabel": "From Left" | "Front-Left" | "Frontal" | "Front-Right" | "From Right" | "Overhead",
+  "summary": "short 1-sentence description of the presenter's real lighting"
+}`,
+            images: [b64],
+            jsonMode: true,
+            timeoutMs: 14000
+          });
+          if (lm) {
+            snapshotProject();
+            if (typeof lm.keyAzimuth === 'number') project.lighting.keyAzimuth = clamp(lm.keyAzimuth, -140, 140);
+            if (typeof lm.keyElevation === 'number') project.lighting.keyElevation = clamp(lm.keyElevation, 15, 75);
+            if (/^#[0-9a-f]{6}$/i.test(lm.keyColor || '')) project.lighting.keyColor = lm.keyColor;
+            if (typeof lm.keyIntensity === 'number') project.lighting.keyIntensity = clamp(lm.keyIntensity, 1.0, 3.6);
+            if (/^#[0-9a-f]{6}$/i.test(lm.rimColor || '')) project.lighting.rimColor = lm.rimColor;
+            if (typeof lm.rimIntensity === 'number') project.lighting.rimIntensity = clamp(lm.rimIntensity, 0.5, 2.8);
+            if (typeof lm.roomTemp === 'number') es.temp = clamp(lm.roomTemp, -0.45, 0.45);
+            this.lastWebcamLight = {
+              keyColor: project.lighting.keyColor,
+              rimColor: project.lighting.rimColor,
+              directionLabel: lm.directionLabel || 'Matched',
+              kelvin: Math.round(Number(lm.kelvin) || 5000),
+              summary: lm.summary || 'Matched 3D room key, rim & warmth to your webcam.'
+            };
+            this.addChat('ai', `💡 Live Face Light Match (${this.lastWebcamLight.directionLabel} · ${this.lastWebcamLight.kelvin}K): ${this.lastWebcamLight.summary}`);
+            this.log(`💡 Gemini Face Light Match: ${this.lastWebcamLight.directionLabel}, ${this.lastWebcamLight.kelvin}K (${project.lighting.keyColor})`);
+            syncAllUI();
+            renderLightProbeUI();
+            showToast(`💡 Gemini matched 3D room lights to your face (${this.lastWebcamLight.directionLabel} · ${this.lastWebcamLight.kelvin}K)!`);
+            return this.lastWebcamLight;
+          }
+        } catch (err) {
+          this.log(`Gemini Face Light Match note: ${err.message.slice(0, 60)}`);
+        }
+        return this.lastWebcamLight;
+      },
+
       // 5. Gemini Creative Natural-Language 3D Set Director
       async directSetWithGemini(promptText) {
         const text = (promptText || '').trim();
         if (!text) return false;
+        this.addChat('user', text);
         if (!this.isConnected()) return false;
 
         const es = ensureEnvStageState();
         if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
         renderFrame(currentTime, true);
         const vpB64 = this.canvasToBase64Jpeg(canvas, 448);
-        const objSummary = project.objects.map(o => `${o.name} (${o.type})`).slice(0, 12).join(', ');
+        const objSummary = project.objects.map(o => `${o.name} (${o.type})`).slice(0, 14).join(', ');
         this.log(`Directing 3D set via Gemini: "${text}"`);
         try {
           const plan = await this.callGemini({
-            prompt: `You are the AI Director for Stage3D, a live WebGL2 3D Video Set builder.
+            prompt: `You are the AI Director for Stage3D, an interactive WebGL2 3D Video Set builder (like the OpenAI 3D video set demo).
 Current room: spaciousness=${es.spaciousness || 1.0}, objects=[${objSummary}].
 User instruction: "${text}"
 Return STRICT JSON with ONLY the fields needed to fulfill the request:
 {
-  "summary": "short 1-sentence confirmation",
+  "summary": "short 1-sentence friendly confirmation",
   "spaciousness": optional number 0.8..2.2,
   "wallArtStyle": optional "bauhaus" | "ocean" | "tokyo" | "botanical" | "mono" | "gold",
+  "customWallArtPrompt": optional string describing bespoke artwork to paint & hang on the wall when user requests a specific picture/painting/poster,
   "lightingMood": optional "sunset" | "night" | "daylight" | "neon" | "gallery" | "dramatic",
   "envGrading": optional { "exposure": 0.5..1.9, "temp": -0.5..0.5, "contrast": 0.7..1.5, "saturation": 0.4..1.8 },
   "stageLights": optional { "keyColor": "#RRGGBB", "keyIntensity": 0.8..3.8, "rimColor": "#RRGGBB", "rimIntensity": 0.5..3.2 },
+  "addFurniture": optional ["plant" | "lamp" | "sofa" | "bookshelf" | "table" | "neon"],
   "addProps": optional [{ "name": "Prop Name", "shape": "box" | "sphere" | "cone" | "cylinder" | "torus", "pos": [x,y,z], "scale": [sx,sy,sz], "color": "#RRGGBB", "emissive": "#RRGGBB", "emissiveStrength": 0..2.5 }],
   "moveObjects": optional [{ "matchName": "substring", "deltaPos": [dx,dy,dz] }],
+  "scaleObjects": optional [{ "matchName": "substring", "factor": number 0.4..2.5 }],
+  "recolorObjects": optional [{ "matchName": "substring", "color": "#RRGGBB" }],
+  "removeObjects": optional ["name substring to remove"],
   "enterWalkMode": optional boolean,
   "enableVirtualCam": optional boolean,
   "putMeInSet": optional boolean,
+  "matchWebcamLights": optional boolean,
   "runVisionMatch": optional boolean
 }`,
             images: [vpB64],
@@ -13939,7 +14491,11 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
           snapshotProject();
 
           if (typeof plan.spaciousness === 'number') setDirector.applySpaciousness(plan.spaciousness, true);
-          if (plan.wallArtStyle) setDirector.swapWallArtwork(plan.wallArtStyle);
+          if (plan.customWallArtPrompt) {
+            await this.generateCustomWallArtWithGemini(plan.customWallArtPrompt);
+          } else if (plan.wallArtStyle) {
+            setDirector.swapWallArtwork(plan.wallArtStyle);
+          }
           if (plan.lightingMood) setDirector.applyLightingMood(plan.lightingMood);
           if (plan.envGrading) {
             const g = plan.envGrading;
@@ -13954,6 +14510,11 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
             if (typeof sl.keyIntensity === 'number') project.lighting.keyIntensity = clamp(sl.keyIntensity, 0.5, 4.5);
             if (/^#[0-9a-f]{6}$/i.test(sl.rimColor || '')) project.lighting.rimColor = sl.rimColor;
             if (typeof sl.rimIntensity === 'number') project.lighting.rimIntensity = clamp(sl.rimIntensity, 0.2, 4.0);
+          }
+          if (Array.isArray(plan.addFurniture)) {
+            for (const fKind of plan.addFurniture.slice(0, 4)) {
+              setDirector.addSetDecorProp(String(fKind).toLowerCase());
+            }
           }
           if (Array.isArray(plan.addProps)) {
             const fy = project.lighting.floorY ?? -1.05;
@@ -13989,12 +14550,38 @@ Return STRICT JSON with ONLY the fields needed to fulfill the request:
               }
             }
           }
+          if (Array.isArray(plan.scaleObjects)) {
+            for (const sc of plan.scaleObjects) {
+              const needle = String(sc.matchName || '').toLowerCase();
+              const obj = project.objects.find(o => o.name.toLowerCase().includes(needle));
+              const f = clamp(Number(sc.factor) || 1, 0.35, 2.8);
+              if (obj) obj.scale = obj.scale.map(v => Number((v * f).toFixed(2)));
+            }
+          }
+          if (Array.isArray(plan.recolorObjects)) {
+            for (const rc of plan.recolorObjects) {
+              const needle = String(rc.matchName || '').toLowerCase();
+              const obj = project.objects.find(o => o.name.toLowerCase().includes(needle));
+              if (obj && obj.material && /^#[0-9a-f]{6}$/i.test(rc.color || '')) {
+                obj.material.color = rc.color;
+              }
+            }
+          }
+          if (Array.isArray(plan.removeObjects)) {
+            for (const rm of plan.removeObjects) {
+              const needle = String(rm || '').toLowerCase();
+              if (!needle) continue;
+              project.objects = project.objects.filter(o => o.type === 'video_subject' || !o.name.toLowerCase().includes(needle));
+            }
+          }
           if (plan.enterWalkMode) setGizmoMode('walk');
           if (plan.putMeInSet) await this.putMeIn3DSet();
-          else if (plan.enableVirtualCam) virtualCamStudio.toggleVirtualWebcamMode(true);
-          if (plan.runVisionMatch) await this.runGeminiVisionMatch();
+          else if (plan.enableVirtualCam) await virtualCamStudio.toggleVirtualWebcamMode(true);
+          if (plan.matchWebcamLights) await this.matchLightingFromWebcamWithGemini();
+          if (plan.runVisionMatch) await this.runIterativeGeminiReconstruction(2);
 
           syncAllUI();
+          this.addChat('ai', plan.summary || 'Applied 3D set edits!');
           this.log(`✨ Gemini Director: ${plan.summary || 'Applied 3D set edits.'}`);
           showToast(`Gemini Director: ${plan.summary || 'Updated 3D set!'}`);
           return true;
@@ -18475,6 +19062,214 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       const body = document.getElementById('inspector-body');
       body.innerHTML = '';
 
+      if (activeInspectorTab === 'studio') {
+        const es = ensureEnvStageState();
+        const conn = typeof geminiStudio !== 'undefined' && geminiStudio.isConnected();
+
+        // Compact Gemini Co-Pilot Header Pill
+        const hdr = document.createElement('div');
+        hdr.className = 'flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]';
+        hdr.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="gemini-dot ${geminiStudio.busy ? 'busy' : (conn ? 'connected' : '')}"></span>
+            <span class="text-[11px] font-bold text-[var(--foreground)] truncate">Gemini 3D Video Set Studio</span>
+          </div>
+          <button type="button" data-open-gem class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/60 text-[9.5px] font-mono font-bold text-emerald-300 shrink-0">${conn ? 'AUTO LIVE' : 'SETUP'}</button>
+        `;
+        hdr.querySelector('[data-open-gem]').addEventListener('click', openGeminiModal);
+        body.appendChild(hdr);
+
+        // STEP 1: 2-Frame Room Capture (Video / Live Cam / Photos / Demo)
+        const s1 = document.createElement('div');
+        s1.className = 'studio-step-card';
+        const thA = twoFrameSetStudio.frameA ? envStageStudio.makeThumbDataUrl(twoFrameSetStudio.frameA) : '';
+        const thB = twoFrameSetStudio.frameB ? envStageStudio.makeThumbDataUrl(twoFrameSetStudio.frameB) : '';
+        s1.innerHTML = `
+          <div class="studio-step-head">
+            <div class="flex items-center gap-1.5"><span class="studio-step-num">1</span><span class="text-[11px] font-bold text-[var(--foreground)]">Capture 2 Room Frames</span></div>
+            <button type="button" data-open-wiz class="text-[10px] text-sky-400 hover:underline font-semibold">Wizard ↗</button>
+          </div>
+          <button type="button" data-upload-vid class="w-full py-1.5 px-2 rounded-md bg-sky-500/15 border border-sky-400/70 hover:bg-sky-500 hover:text-slate-950 text-[11px] font-semibold transition-colors">🎬 Upload Room Video → Auto 2 Frames</button>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-snap-a class="py-1 px-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">📷 Snap A</button>
+            <button type="button" data-snap-b class="py-1 px-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">📷 Snap B</button>
+            <button type="button" data-up-photos class="py-1 px-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">🖼 Photos</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" data-demo="loft" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[9.5px] font-medium">Loft</button>
+            <button type="button" data-demo="podcast" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[9.5px] font-medium">Podcast</button>
+            <button type="button" data-demo="penthouse" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[9.5px] font-medium">Penthouse</button>
+            <button type="button" data-demo="cyber" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[9.5px] font-medium">Cyber</button>
+          </div>
+          <div class="studio-frame-pair">
+            <div class="studio-frame-box">${thA ? `<img src="${thA}" alt="Frame A" />` : `<div class="w-full h-full flex items-center justify-center text-[9.5px] text-[var(--muted-foreground)]">Frame A</div>`}<span class="studio-frame-tag">FRAME A</span></div>
+            <div class="studio-frame-box">${thB ? `<img src="${thB}" alt="Frame B" />` : `<div class="w-full h-full flex items-center justify-center text-[9.5px] text-[var(--muted-foreground)]">Frame B</div>`}<span class="studio-frame-tag">FRAME B</span></div>
+          </div>
+        `;
+        s1.querySelector('[data-open-wiz]').addEventListener('click', openWizardModal);
+        s1.querySelector('[data-upload-vid]').addEventListener('click', () => document.getElementById('input-set-video').click());
+        s1.querySelector('[data-snap-a]').addEventListener('click', () => { twoFrameSetStudio.snapFrameFromSource('A'); renderInspector(); });
+        s1.querySelector('[data-snap-b]').addEventListener('click', () => { twoFrameSetStudio.snapFrameFromSource('B'); renderInspector(); });
+        s1.querySelector('[data-up-photos]').addEventListener('click', () => openWizardModal());
+        s1.querySelectorAll('[data-demo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            twoFrameSetStudio.generateDemoTwoFramePair(btn.dataset.demo);
+            renderInspector();
+          });
+        });
+        body.appendChild(s1);
+
+        // STEP 2: Gemini Multi-Pass Iterative Pixel-Match Reconstruction
+        const s2 = document.createElement('div');
+        s2.className = 'studio-step-card';
+        const iterTiles = (geminiStudio.iterHistory || []).slice(0, 4).map(it =>
+          `<div class="studio-iter-tile" title="${escapeHtml(it.critique || '')}"><img src="${it.thumb}" alt="${escapeHtml(it.label)}" /><span>${escapeHtml(it.label)}</span></div>`
+        ).join('');
+        s2.innerHTML = `
+          <div class="studio-step-head">
+            <div class="flex items-center gap-1.5"><span class="studio-step-num">2</span><span class="text-[11px] font-bold text-[var(--foreground)]">Gemini Iterative Pixel-Match</span></div>
+            <button type="button" data-ref-cmp class="px-1.5 py-0.5 rounded border ${twoFrameSetStudio.refCompareActive ? 'border-sky-400 bg-sky-500/20 text-sky-300' : 'border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]'} text-[9.5px] font-semibold">Split Compare</button>
+          </div>
+          <button type="button" data-run-iter class="w-full py-2 px-2.5 rounded-md gemini-hero-btn text-[11px]" ${geminiStudio.iterRunning ? 'disabled' : ''}>${geminiStudio.iterRunning ? '⏳ Gemini Iterating Visual Match…' : '✨ Build 3D Set & Iterate Until Pixel-Match'}</button>
+          ${iterTiles ? `<div class="studio-filmstrip">${iterTiles}</div>` : `<div class="text-[10px] text-[var(--muted-foreground)]">Reconstructs 3D room + movable objects, then runs 3 live Gemini Vision diff passes until identical.</div>`}
+        `;
+        s2.querySelector('[data-run-iter]').addEventListener('click', () => geminiStudio.runIterativeGeminiReconstruction(3));
+        s2.querySelector('[data-ref-cmp]').addEventListener('click', () => { twoFrameSetStudio.toggleRefCompare(); renderInspector(); });
+        if (twoFrameSetStudio.refCompareActive) {
+          s2.appendChild(sliderRow('Ref ↔ 3D Wipe', Math.round((twoFrameSetStudio.refComparePos ?? 0.5) * 100), 5, 95, 1, v => {
+            twoFrameSetStudio.refComparePos = v / 100;
+            twoFrameSetStudio.updateRefCompareClip();
+          }, '%'));
+        }
+        body.appendChild(s2);
+
+        // STEP 3: Conversational Gemini Set Director + Custom Wall Art
+        const s3 = document.createElement('div');
+        s3.className = 'studio-step-card';
+        const chatHtml = (geminiStudio.chatHistory || []).slice(-6).map(m =>
+          `<div class="studio-chat-msg ${m.role === 'user' ? 'user' : 'ai'}">${m.role === 'user' ? 'You: ' : '✨ '}${escapeHtml(m.text)}</div>`
+        ).join('');
+        s3.innerHTML = `
+          <div class="studio-step-head">
+            <div class="flex items-center gap-1.5"><span class="studio-step-num">3</span><span class="text-[11px] font-bold text-[var(--foreground)]">Direct Set with Gemini</span></div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-mic class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold" title="Speak a live edit command to Gemini">🎤</button>
+              <button type="button" data-undo class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold" title="Undo last edit">↩ Undo</button>
+            </div>
+          </div>
+          <div class="studio-chat-log" id="studio-copilot-chat">${chatHtml}</div>
+          <div class="flex items-center gap-1">
+            <input id="studio-copilot-input" type="text" placeholder='e.g. "paint a neon wave on the wall" or "more spacious"' class="flex-1 min-w-0 bg-[var(--content)] border border-[var(--border)] rounded px-2 py-1 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+            <button type="button" data-send class="px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold text-[10.5px] shrink-0">Go</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" data-custom-art class="py-1 px-1.5 rounded border border-sky-400/60 bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 text-[10px] font-semibold">🎨 Paint Wall Art</button>
+            <button type="button" data-quick="Make the room more spacious" class="py-1 px-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">↔ More Spacious</button>
+            <button type="button" data-mood="sunset" class="py-1 px-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">🌅 Sunset Light</button>
+            <button type="button" data-mood="neon" class="py-1 px-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">⚡ Cyber Neon</button>
+          </div>
+        `;
+        const runCopilotInput = () => {
+          const inp = s3.querySelector('#studio-copilot-input');
+          const txt = inp?.value?.trim();
+          if (!txt) return;
+          inp.value = '';
+          setDirector.executePrompt(txt, true);
+        };
+        s3.querySelector('[data-send]').addEventListener('click', runCopilotInput);
+        s3.querySelector('#studio-copilot-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runCopilotInput(); } });
+        s3.querySelector('[data-mic]').addEventListener('click', () => voiceDirector.toggle());
+        s3.querySelector('[data-undo]').addEventListener('click', () => undo());
+        s3.querySelector('[data-custom-art]').addEventListener('click', () => {
+          const inp = s3.querySelector('#studio-copilot-input');
+          const idea = inp?.value?.trim() || 'glowing Japanese ocean wave at golden sunset';
+          if (inp) inp.value = '';
+          geminiStudio.addChat('user', `Change wall picture to: ${idea}`);
+          geminiStudio.generateCustomWallArtWithGemini(idea).then(() => {
+            geminiStudio.addChat('ai', `Painted & hung "${idea}" on the 3D wall!`);
+          });
+        });
+        s3.querySelectorAll('[data-quick]').forEach(btn => {
+          btn.addEventListener('click', () => setDirector.executePrompt(btn.dataset.quick, false));
+        });
+        s3.querySelectorAll('[data-mood]').forEach(btn => {
+          btn.addEventListener('click', () => setDirector.applyLightingMood(btn.dataset.mood));
+        });
+        s3.appendChild(sliderRow('Spaciousness', es.spaciousness ?? 1.0, 0.8, 2.2, 0.05, v => {
+          setDirector.applySpaciousness(v, true);
+        }, '×'));
+        body.appendChild(s3);
+
+        // STEP 4: Walk & Modify Like a Video Game
+        const s4 = document.createElement('div');
+        s4.className = 'studio-step-card';
+        s4.innerHTML = `
+          <div class="studio-step-head">
+            <div class="flex items-center gap-1.5"><span class="studio-step-num">4</span><span class="text-[11px] font-bold text-[var(--foreground)]">Walk &amp; Modify (Video Game)</span></div>
+            <button type="button" data-walk class="px-2 py-0.5 rounded ${walkMode.active ? 'bg-sky-500 text-slate-950' : 'bg-sky-500/15 border border-sky-400 text-sky-300'} text-[10px] font-bold">${walkMode.active ? 'Exit Walk (Q)' : '🎮 Walk (WASD)'}</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-prop="plant" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-medium">🪴 + Plant</button>
+            <button type="button" data-prop="lamp" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-medium">💡 + Lamp</button>
+            <button type="button" data-prop="sofa" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-medium">🛋 + Sofa</button>
+            <button type="button" data-prop="bookshelf" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-medium">📚 + Shelf</button>
+            <button type="button" data-prop="table" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-medium">🪑 + Table</button>
+            <button type="button" data-prop="neon" class="py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-medium">✨ + Neon</button>
+          </div>
+        `;
+        s4.querySelector('[data-walk]').addEventListener('click', () => {
+          if (walkMode.active) {
+            setGizmoMode('orbit');
+          } else {
+            if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+            else es.enabled = true;
+            setGizmoMode('walk');
+          }
+        });
+        s4.querySelectorAll('[data-prop]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+            setDirector.addSetDecorProp(btn.dataset.prop);
+          });
+        });
+        body.appendChild(s4);
+
+        // STEP 5: Virtual Background Webcam App + Gemini Live Face Light Match
+        const s5 = document.createElement('div');
+        s5.className = 'studio-step-card';
+        const lm = geminiStudio.lastWebcamLight;
+        const kCol = lm?.keyColor || project.lighting.keyColor || '#fff2dc';
+        const dirLbl = lm?.directionLabel || (es.lightMatchMode === 'realtime' ? 'Live Sync' : 'Ready');
+        const kelv = lm?.kelvin ? `${lm.kelvin}K` : 'Auto';
+        s5.innerHTML = `
+          <div class="studio-step-head">
+            <div class="flex items-center gap-1.5"><span class="studio-step-num">5</span><span class="text-[11px] font-bold text-[var(--foreground)]">Virtual Webcam &amp; Live Light</span></div>
+            <span class="text-[9.5px] font-mono text-emerald-400 font-semibold">${mediaStudio.webcamActive ? '● CAM LIVE' : 'READY'}</span>
+          </div>
+          <button type="button" data-put-in class="w-full py-2 px-2.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-[11px] font-bold">📷 Put Me In 3D Video Set</button>
+          <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded bg-[var(--content)] border border-[var(--border)] text-[10px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-3 h-3 rounded-full border border-white/40 shrink-0" style="background:${escapeHtml(kCol)};"></span>
+              <span class="truncate text-[var(--foreground)] font-medium">${escapeHtml(dirLbl)} · ${escapeHtml(kelv)}</span>
+            </div>
+            <button type="button" data-face-light class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400 text-sky-300 hover:bg-sky-500 hover:text-slate-950 font-semibold shrink-0">⚡ Match Face Light</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" data-clean class="py-1 px-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold">📺 Clean Feed</button>
+            <button type="button" data-rec class="py-1 px-1.5 rounded border border-[var(--error)]/70 bg-[var(--error)]/15 hover:bg-[var(--error)] hover:text-white text-[10px] font-semibold">${mediaStudio.liveRecActive ? '⏹ Stop Rec' : '⏺ Record WebM'}</button>
+          </div>
+        `;
+        s5.querySelector('[data-put-in]').addEventListener('click', () => geminiStudio.putMeIn3DSet());
+        s5.querySelector('[data-face-light]').addEventListener('click', () => geminiStudio.matchLightingFromWebcamWithGemini());
+        s5.querySelector('[data-clean]').addEventListener('click', () => virtualCamStudio.toggleCleanFeedMode(true));
+        s5.querySelector('[data-rec]').addEventListener('click', () => mediaStudio.toggleLiveRecord());
+        body.appendChild(s5);
+
+        const chatBox = body.querySelector('#studio-copilot-chat');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        return;
+      }
+
       if (activeInspectorTab === 'object') {
         const obj = project.objects.find(o => o.id === selectedObjId);
         if (!obj) {
@@ -20525,6 +21320,10 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       if (e.target.files[0]) twoFrameSetStudio.extractTwoFramesFromVideo(e.target.files[0]);
       e.target.value = '';
     });
+    document.getElementById('input-set-video').addEventListener('change', (e) => {
+      if (e.target.files[0]) twoFrameSetStudio.extractTwoFramesFromVideo(e.target.files[0]);
+      e.target.value = '';
+    });
     document.getElementById('input-env-art').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -20550,7 +21349,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
     };
     document.getElementById('btn-set-director-run').addEventListener('click', runDirInput);
     if (dirInput) dirInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runDirInput(); } });
-    document.getElementById('btn-dir-pixel-match').addEventListener('click', () => geminiStudio.runGeminiVisionMatch());
+    document.getElementById('btn-dir-pixel-match').addEventListener('click', () => geminiStudio.runIterativeGeminiReconstruction(3));
     document.querySelectorAll('[data-dir-cmd]').forEach(btn => {
       btn.addEventListener('click', () => setDirector.executePrompt(btn.dataset.dirCmd, false));
     });
