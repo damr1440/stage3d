@@ -4618,51 +4618,89 @@ body.clean-feed-mode #set-obj-quick-bar {
             alpha *= smoothstep(lo, hi, metric);
           }
         } else if (!cropOut && uKeyMode == 6) {
-          // Mode 6: Gemini AI Person Cutout (Hybrid Spatial Person Prior + Multi-Edge Backdrop + Optional Clean Plate)
+          // Mode 6: Gemini AI Person Cutout (Works reliably on BOTH real rooms AND green/blue screens)
           vec3 py = rgb2ycbcr(srgb);
           vec3 ky = rgb2ycbcr(uKeyColor);
-          float dMain = length(py.yz - ky.yz) + abs(py.x - ky.x) * 0.24;
 
-          // Sample 4 perimeter room backdrop colors live to handle real-world lighting gradients
-          vec3 bgTL = rgb2ycbcr(texture(uTex, vec2(0.04, 0.93)).rgb);
-          vec3 bgTR = rgb2ycbcr(texture(uTex, vec2(0.96, 0.93)).rgb);
-          vec3 bgML = rgb2ycbcr(texture(uTex, vec2(0.04, 0.54)).rgb);
-          vec3 bgMR = rgb2ycbcr(texture(uTex, vec2(0.96, 0.54)).rgb);
+          // Detect saturated chroma screen (green/blue) vs normal indoor room backdrop
+          float kMax = max(uKeyColor.r, max(uKeyColor.g, uKeyColor.b));
+          float kMin = min(uKeyColor.r, min(uKeyColor.g, uKeyColor.b));
+          bool isChromaBackdrop = (kMax - kMin) > 0.22 && (
+            (uKeyColor.g > uKeyColor.r * 1.18 && uKeyColor.g > uKeyColor.b * 1.15) ||
+            (uKeyColor.b > uKeyColor.r * 1.18 && uKeyColor.b > uKeyColor.g * 1.12)
+          );
+
+          // Gemini Vision calibrated head-and-shoulders spatial person envelope (cx, cy, rx, ry)
+          vec2 pDelta = (uv - uPersonBox.xy) / max(vec2(0.14), uPersonBox.zw);
+          // Wider across shoulders/torso in lower half, naturally rounded around head in upper half
+          float shoulderExpand = mix(1.24, 0.86, smoothstep(0.32, 0.88, uv.y));
+          float pRad = length(vec2(pDelta.x / shoulderExpand, pDelta.y));
+
+          // Sample 4 perimeter room backdrop colors live to handle lighting gradients
+          vec3 bgTL = rgb2ycbcr(texture(uTex, vec2(0.04, 0.94)).rgb);
+          vec3 bgTR = rgb2ycbcr(texture(uTex, vec2(0.96, 0.94)).rgb);
+          vec3 bgML = rgb2ycbcr(texture(uTex, vec2(0.04, 0.56)).rgb);
+          vec3 bgMR = rgb2ycbcr(texture(uTex, vec2(0.96, 0.56)).rgb);
           vec3 bgSide = mix(mix(bgML, bgTL, clamp((uv.y - 0.5) * 2.0, 0.0, 1.0)),
                             mix(bgMR, bgTR, clamp((uv.y - 0.5) * 2.0, 0.0, 1.0)), clamp(uv.x, 0.0, 1.0));
-          float dPeri = length(py.yz - bgSide.yz) + abs(py.x - bgSide.x) * 0.24;
-          float metric = min(dMain, dPeri * 1.08);
 
-          // If an empty-room clean plate is also captured, fuse it for ultra-clean real-room edges
-          if (uHasBgRef == 1) {
-            float dRoom = roomDiffMetric(srgb, texture(uBgRefTex, uv).rgb);
-            metric = max(metric, dRoom * 0.92);
+          if (isChromaBackdrop) {
+            // Crisp YCbCr chroma keying for green / blue screens
+            float dMain = length(py.yz - ky.yz) + abs(py.x - ky.x) * 0.18;
+            float dPeri = length(py.yz - bgSide.yz) + abs(py.x - bgSide.x) * 0.18;
+            float metric = min(dMain, dPeri * 1.08);
+            float lo = clamp(uSimilarity + uChoke * 0.24, 0.02, 0.92);
+            float hi = lo + max(0.02, uSmoothness);
+            alpha *= smoothstep(lo, hi, metric);
+          } else if (uHasBgRef == 1) {
+            // Clean-plate empty-room difference matte (pixel-accurate real room cutout)
+            vec2 stepUV = vec2(1.0 / 360.0, 1.0 / 202.0);
+            float d0 = roomDiffMetric(srgb, texture(uBgRefTex, uv).rgb);
+            float d1 = roomDiffMetric(texture(uTex, uv + vec2(stepUV.x, 0.0)).rgb, texture(uBgRefTex, uv + vec2(stepUV.x, 0.0)).rgb);
+            float d2 = roomDiffMetric(texture(uTex, uv - vec2(stepUV.x, 0.0)).rgb, texture(uBgRefTex, uv - vec2(stepUV.x, 0.0)).rgb);
+            float d3 = roomDiffMetric(texture(uTex, uv + vec2(0.0, stepUV.y)).rgb, texture(uBgRefTex, uv + vec2(0.0, stepUV.y)).rgb);
+            float d4 = roomDiffMetric(texture(uTex, uv - vec2(0.0, stepUV.y)).rgb, texture(uBgRefTex, uv - vec2(0.0, stepUV.y)).rgb);
+            float dRoom = d0 * 0.44 + (d1 + d2 + d3 + d4) * 0.14;
+            float lo = clamp(uSimilarity * 0.85 + uChoke * 0.22, 0.02, 0.88);
+            float hi = lo + max(0.025, uSmoothness * 1.1);
+            alpha *= smoothstep(lo, hi, dRoom);
+          } else {
+            // Real-room webcam WITHOUT green screen or clean plate:
+            // High-sensitivity chroma+luma separation from perimeter walls + tight inner torso safety core
+            // removes the room wall cleanly right up to hair/shoulders with zero halo!
+            float dMain = length(py.yz - ky.yz) * 1.90 + abs(py.x - ky.x) * 0.62;
+            float dPeri = length(py.yz - bgSide.yz) * 1.90 + abs(py.x - bgSide.x) * 0.62;
+            float metric = min(dMain, dPeri * 1.06);
+
+            // Outer spatial envelope trims far room clutter (doorframes, lamps, distant walls)
+            float outerTrim = 1.0 - smoothstep(0.96, 1.32, pRad);
+            // Tighter threshold inside calibrated person silhouette, stricter outside
+            float insideEase = (1.0 - smoothstep(0.45, 0.98, pRad)) * 0.035;
+            float outsideBias = smoothstep(0.85, 1.25, pRad) * 0.14;
+            float lo = clamp(uSimilarity * 0.44 + uChoke * 0.16 + outsideBias - insideEase, 0.035, 0.55);
+            float hi = lo + max(0.035, uSmoothness * 0.72);
+            float colorMask = smoothstep(lo, hi, metric);
+
+            // Inner safety core protects center of chest/face ONLY where pixel isn't an exact wall match
+            float innerCore = (1.0 - smoothstep(0.32, 0.62, pRad)) * smoothstep(0.025, 0.075, metric);
+
+            float mask = max(innerCore, colorMask * outerTrim);
+            float bottomTrim = smoothstep(0.0, 0.02, uv.y);
+            alpha *= clamp(mask * bottomTrim, 0.0, 1.0);
           }
 
-          // Gemini Vision calibrated person spatial envelope (cx, cy, rx, ry)
-          vec2 pDelta = (uv - uPersonBox.xy) / max(vec2(0.12), uPersonBox.zw);
-          // Slightly wider shoulders in lower half of person box
-          float shoulderExpand = mix(1.18, 0.88, smoothstep(0.35, 0.92, uv.y));
-          float pRad = length(vec2(pDelta.x / shoulderExpand, pDelta.y));
-          float insidePrior = 1.0 - smoothstep(0.76, 1.32, pRad);
-          float outsidePenalty = smoothstep(0.98, 1.48, pRad) * 0.16;
-
-          float lo = clamp(uSimilarity * 0.88 + uChoke * 0.22 + outsidePenalty - insidePrior * 0.04, 0.02, 0.92);
-          float hi = lo + max(0.022, uSmoothness * 1.08);
-          float mask = smoothstep(lo, hi, metric) * (1.0 - smoothstep(1.38, 1.72, pRad) * 0.85);
-          alpha *= clamp(mask, 0.0, 1.0);
-
-          // Adaptive edge spill suppression
-          if (uSpill > 0.001) {
-            float luma = dot(srgb, vec3(0.299, 0.587, 0.114));
-            if (uKeyColor.g >= uKeyColor.b && uKeyColor.g >= uKeyColor.r && (uKeyColor.g - max(uKeyColor.r, uKeyColor.b)) > 0.12) {
+          // Adaptive chroma spill suppression (only when keying a green/blue screen)
+          if (uSpill > 0.001 && isChromaBackdrop) {
+            if (uKeyColor.g >= uKeyColor.b && uKeyColor.g >= uKeyColor.r) {
               float avgRB = 0.5 * (srgb.r + srgb.b);
               float despill = clamp(max(0.0, srgb.g - avgRB) * uSpill * 1.4, 0.0, srgb.g);
               srgb.g -= despill;
               srgb += vec3(despill * 0.15, 0.0, despill * 0.12);
             } else {
-              float edgeSpill = (1.0 - smoothstep(lo, hi + 0.16, metric)) * uSpill * 0.55;
-              srgb = mix(srgb, vec3(luma), edgeSpill);
+              float avgRG = 0.5 * (srgb.r + srgb.g);
+              float despill = clamp(max(0.0, srgb.b - avgRG) * uSpill * 1.4, 0.0, srgb.b);
+              srgb.b -= despill;
+              srgb += vec3(despill * 0.14, despill * 0.10, 0.0);
             }
           }
         }
@@ -9547,11 +9585,37 @@ body.clean-feed-mode #set-obj-quick-bar {
         } catch {}
       },
 
-      async startWebcam(targetObj = null, forcedDeviceId = null) {
+      async waitForVideoFrame(videoEl, timeoutMs = 3500) {
+        if (!videoEl) return false;
+        if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) return true;
+        return new Promise(resolve => {
+          let done = false;
+          const finish = (ok) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            clearInterval(poller);
+            videoEl.removeEventListener('loadeddata', check);
+            videoEl.removeEventListener('canplay', check);
+            videoEl.removeEventListener('playing', check);
+            resolve(ok);
+          };
+          const check = () => {
+            if (videoEl.readyState >= 2 && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) finish(true);
+          };
+          videoEl.addEventListener('loadeddata', check);
+          videoEl.addEventListener('canplay', check);
+          videoEl.addEventListener('playing', check);
+          const poller = setInterval(check, 60);
+          const timer = setTimeout(() => finish(videoEl.videoWidth > 0 && videoEl.videoHeight > 0), timeoutMs);
+        });
+      },
+
+      async startWebcam(targetObj = null, forcedDeviceId = null, opts = {}) {
         this.dockHidden = false;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showToast('Webcam unavailable in this browser — Live Demo Talent placed on 3D stage');
-          this.startDemo(targetObj);
+          if (!opts.noDemoFallback) this.startDemo(targetObj);
           return false;
         }
         try {
@@ -9559,9 +9623,9 @@ body.clean-feed-mode #set-obj-quick-bar {
           const devId = forcedDeviceId !== null
             ? forcedDeviceId
             : (document.getElementById('dock-device-select')?.value || document.getElementById('gs-device-select')?.value || '');
-          const resH = parseInt(document.getElementById('gs-res-select')?.value || '1080', 10);
+          const resH = parseInt(document.getElementById('gs-res-select')?.value || '720', 10);
           const withAudio = !!document.getElementById('gs-mic-check')?.checked;
-          const constraints = {
+          const primaryConstraints = {
             video: {
               ...(devId ? { deviceId: { exact: devId } } : { facingMode: 'user' }),
               width: { ideal: resH === 1080 ? 1920 : 1280 },
@@ -9569,39 +9633,94 @@ body.clean-feed-mode #set-obj-quick-bar {
             },
             audio: withAudio
           };
-          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+          let stream = null;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(primaryConstraints);
+          } catch (firstErr) {
+            // If exact device/resolution or mic failed, retry universal video-only constraints
+            if (firstErr && (firstErr.name === 'NotAllowedError' || firstErr.name === 'SecurityError')) {
+              throw firstErr;
+            }
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+
           this.webcamStream = stream;
           if (!this.webcamVideo) {
             const v = document.createElement('video');
             v.muted = true;
             v.playsInline = true;
             v.autoplay = true;
+            v.setAttribute('muted', '');
+            v.setAttribute('playsinline', '');
+            v.setAttribute('autoplay', '');
+            v.id = 'stage3d-live-webcam-video';
+            // Keep mounted inside viewport (1x1 invisible) so Safari/Chrome never throttle offscreen video decoding
+            v.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1;';
+            document.body.appendChild(v);
             this.webcamVideo = v;
           }
           this.webcamVideo.srcObject = stream;
-          await this.webcamVideo.play();
+          try { await this.webcamVideo.play(); } catch (_) {}
+          const hasFrame = await this.waitForVideoFrame(this.webcamVideo, 3500);
+          if (!hasFrame) {
+            try { await this.webcamVideo.play(); } catch (_) {}
+          }
+
           this.webcamActive = true;
           this.demoActive = false;
+          // Auto-clean up if user revokes/unplugs camera
+          const vTrack = stream.getVideoTracks()[0];
+          if (vTrack) {
+            vTrack.onended = () => {
+              if (this.webcamStream === stream) {
+                this.webcamActive = false;
+                this.updateBadge('Camera Disconnected');
+                syncLiveCamDock();
+              }
+            };
+          }
+
           await this.refreshDevices();
           const subj = targetObj || ensureVideoSubjectOnStage('webcam');
+          subj.visible = true;
+          if (subj.material) subj.material.opacity = 1.0;
           subj.params.sourceMode = 'webcam';
           subj.params.mediaName = 'Live Camera Feed';
           subj.params.flipX = true;
+          subj.params.cropL = 0; subj.params.cropR = 0; subj.params.cropT = 0; subj.params.cropB = 0;
           const vw = this.webcamVideo.videoWidth || 1280;
           const vh = this.webcamVideo.videoHeight || 720;
           const asp = vw / Math.max(1, vh);
-          const h = subj.params.height || 1.85;
+          const h = Math.max(subj.params.height || 2.15, 2.15);
+          subj.params.height = Number(h.toFixed(2));
           subj.params.width = Number((h * asp).toFixed(2));
           // Position cleanly on main 3D stage floor
           const floorY = project.lighting.floorY ?? -1.05;
-          if (subj.pos[1] < floorY + h * 0.45) subj.pos[1] = Number((floorY + h * 0.5).toFixed(2));
+          subj.pos[1] = Number((floorY + h * 0.5).toFixed(2));
+          // Switch away from Demo Green Screen key if user opened real webcam directly
+          if (subj.params.keyMode === 0 && (subj.params.keyColor || '').toLowerCase() === '#00b140') {
+            subj.params.keyMode = 6;
+            subj.params.similarity = 0.16;
+            subj.params.smoothness = 0.12;
+          }
           this.updateBadge(`LIVE CAMERA · ${vw}×${vh}`);
           syncAllUI();
-          showToast('Live camera feed is now on the main 3D stage! Use Clean Room or Chroma to remove BG.');
+          if (!opts.silent) {
+            showToast(`Live camera active (${vw}×${vh}) on the 3D stage!`);
+          }
+          if (!opts.skipAutoCalibrate && subj.params.keyMode === 6 && typeof geminiStudio !== 'undefined') {
+            setTimeout(() => geminiStudio.calibrateBackgroundRemoval(subj, true), 180);
+          }
           return true;
         } catch (err) {
-          showToast('No webcam permission/device — Demo Talent placed live on main 3D stage');
-          this.startDemo(targetObj);
+          const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+          if (denied) {
+            showToast('Camera permission denied — allow camera access in your browser address bar, then click Webcam');
+          } else {
+            showToast('No webcam found — Demo Talent placed live on main 3D stage');
+          }
+          if (!opts.noDemoFallback) this.startDemo(targetObj);
           return false;
         }
       },
@@ -9782,12 +9901,12 @@ body.clean-feed-mode #set-obj-quick-bar {
 
       getSourceElement(obj, t) {
         const p = obj.params || {};
-        if (p.sourceMode === 'webcam' && this.webcamActive && this.webcamVideo && this.webcamVideo.readyState >= 2) {
+        if (p.sourceMode === 'webcam' && this.webcamActive && this.webcamVideo && this.webcamVideo.readyState >= 2 && this.webcamVideo.videoWidth > 0 && this.webcamVideo.videoHeight > 0) {
           return this.webcamVideo;
         }
         if (p.sourceMode === 'footage' && p.mediaId && this.uploadedMap.has(p.mediaId)) {
           const entry = this.uploadedMap.get(p.mediaId);
-          if (entry.kind === 'video' && entry.el.readyState >= 2) return entry.el;
+          if (entry.kind === 'video' && entry.el.readyState >= 2 && entry.el.videoWidth > 0) return entry.el;
           if (entry.kind === 'image' && entry.el.complete && entry.el.naturalWidth > 0) return entry.el;
         }
         this.paintDemoTalent(t);
@@ -10145,6 +10264,38 @@ body.clean-feed-mode #set-obj-quick-bar {
       renderGreenScreenControls();
       if (activeInspectorTab === 'object' || activeInspectorTab === 'lighting') renderInspector();
       showToast('Auto-Blended subject lighting, silhouette rim, contact shadow & reflection into 3D scene!');
+    }
+
+    function frameCameraForPresenterInSet(subj) {
+      if (!subj) return;
+      const p = subj.params || (subj.params = {});
+      const floorY = project.lighting.floorY ?? -1.05;
+      const vw = (p.sourceMode === 'webcam' && mediaStudio.webcamVideo?.videoWidth) ? mediaStudio.webcamVideo.videoWidth : 1280;
+      const vh = (p.sourceMode === 'webcam' && mediaStudio.webcamVideo?.videoHeight) ? mediaStudio.webcamVideo.videoHeight : 720;
+      const asp = clamp(vw / Math.max(1, vh), 0.75, 2.2);
+      const h = 2.24;
+      p.height = h;
+      p.width = Number((h * asp).toFixed(2));
+      p.billboard = true;
+      p.groundShadow = true;
+      p.cropL = 0; p.cropR = 0; p.cropT = 0; p.cropB = 0;
+      subj.visible = true;
+      if (subj.material) subj.material.opacity = 1.0;
+      subj.scale = [1, 1, 1];
+      subj.rot = [0, 0, 0];
+      subj.pos = [0, Number((floorY + h * 0.5).toFixed(2)), 0.95];
+
+      // Frame 3D camera cleanly onto presenter inside the 3D room set (never below viewport edge!)
+      if (walkMode.active) setGizmoMode('orbit');
+      project.camera.trackObjId = null;
+      project.camera.yaw = 0;
+      project.camera.pitch = 2;
+      project.camera.roll = 0;
+      project.camera.fov = 44;
+      project.camera.target = [0, Number((floorY + h * 0.54).toFixed(2)), 0.15];
+      project.camera.dist = 4.35;
+      camManualOverride = true;
+      updateCamDirtyBadge();
     }
 
     // =========================================================================
@@ -12987,7 +13138,7 @@ body.clean-feed-mode #set-obj-quick-bar {
         if (cfBtn) cfBtn.classList.toggle('hidden', !this.active);
       },
 
-      toggleVirtualWebcamMode(forceOn = null) {
+      async toggleVirtualWebcamMode(forceOn = null) {
         const next = forceOn !== null ? !!forceOn : !this.active;
         this.active = next;
         const es = ensureEnvStageState();
@@ -12999,12 +13150,28 @@ body.clean-feed-mode #set-obj-quick-bar {
           } else {
             es.enabled = true;
           }
-          // 2. Place live keyed presenter on stage + seamlessly blend into 3D set immediately
+          // 2. Start & await physical hardware webcam first, falling back to Demo Talent if unavailable
           const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
-          if (!mediaStudio.webcamActive) {
+          let usingRealCam = mediaStudio.webcamActive && mediaStudio.webcamVideo && mediaStudio.webcamVideo.videoWidth > 0;
+          if (!usingRealCam && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            usingRealCam = await mediaStudio.startWebcam(subj, null, { silent: true, skipAutoCalibrate: true });
+          }
+          if (usingRealCam) {
+            subj.params.sourceMode = 'webcam';
+            subj.params.keyMode = 6;
+            subj.params.personBox = [0.50, 0.44, 0.35, 0.48];
+            subj.params.similarity = 0.16;
+            subj.params.smoothness = 0.12;
+          } else {
             mediaStudio.startDemo(subj);
           }
+          frameCameraForPresenterInSet(subj);
           autoBlendSubjectToScene();
+          if (usingRealCam && typeof geminiStudio !== 'undefined') {
+            await new Promise(r => setTimeout(r, 140));
+            await geminiStudio.calibrateBackgroundRemoval(subj, true);
+            frameCameraForPresenterInSet(subj);
+          }
 
           // 3. Turn ON Real-Time Live Webcam Lighting Matching so room lights react live to webcam!
           es.lightMatchMode = 'realtime';
@@ -13016,15 +13183,9 @@ body.clean-feed-mode #set-obj-quick-bar {
           renderLightProbeUI();
           syncLiveCamDock();
           this.syncButtons();
-          showToast('Virtual Webcam Studio ON — live keyed presenter + 3D set + real-time webcam lighting match!');
-
-          // Upgrade to physical hardware webcam asynchronously without blocking the studio UI
-          if (!mediaStudio.webcamActive && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            Promise.race([
-              mediaStudio.startWebcam(subj),
-              new Promise(resolve => setTimeout(resolve, 1200))
-            ]).catch(() => {});
-          }
+          showToast(usingRealCam
+            ? 'Virtual Webcam Studio ON — your live camera is in the 3D Video Set!'
+            : 'Virtual Webcam Studio ON — Demo presenter active (allow camera permission for your live webcam)');
         } else {
           if (this.cleanFeed) this.toggleCleanFeedMode(false);
           es.lightMatchMode = 'captured';
@@ -13439,14 +13600,14 @@ body.clean-feed-mode #set-obj-quick-bar {
 Return STRICT JSON with these exact keys:
 {
   "backdropType": "green_screen" | "blue_screen" | "real_room" | "bright_wall" | "dark_room",
-  "dominantBgHex": "#RRGGBB hex color of the backdrop behind the person",
+  "dominantBgHex": "#RRGGBB hex color of the wall or backdrop behind the person",
   "recommendedKeyMode": 6,
-  "similarity": number between 0.16 and 0.42,
-  "smoothness": number between 0.08 and 0.24,
-  "spill": number between 0.35 and 0.90,
-  "personBox": [cx, cy, rx, ry] where cx,cy are normalized center in WebGL UV (0=bottom,1=top) and rx,ry are half-width/half-height (0.18..0.52),
-  "sceneBlend": number between 0.55 and 0.85,
-  "lightWrap": number between 0.55 and 0.95,
+  "similarity": number between 0.14 and 0.30,
+  "smoothness": number between 0.08 and 0.22,
+  "spill": number between 0.35 and 0.85,
+  "personRect": [xMin, yMin, xMax, yMax] normalized 0..1 bounding box of the person in image coordinates (0,0 = top-left, 1,1 = bottom-right),
+  "sceneBlend": number between 0.50 and 0.82,
+  "lightWrap": number between 0.50 and 0.90,
   "reason": "short 1-sentence explanation"
 }`,
               images: [b64],
@@ -13463,21 +13624,38 @@ Return STRICT JSON with these exact keys:
         }
 
         const p = subj.params;
+        const isChroma = res.backdropType === 'green_screen' || res.backdropType === 'blue_screen';
         p.keyMode = (res.recommendedKeyMode >= 0 && res.recommendedKeyMode <= 6) ? res.recommendedKeyMode : 6;
         if (res.dominantBgHex && /^#[0-9a-f]{6}$/i.test(res.dominantBgHex)) p.keyColor = res.dominantBgHex;
-        if (typeof res.similarity === 'number') p.similarity = clamp(res.similarity, 0.10, 0.55);
-        if (typeof res.smoothness === 'number') p.smoothness = clamp(res.smoothness, 0.04, 0.32);
-        if (typeof res.spill === 'number') p.spill = clamp(res.spill, 0.0, 1.0);
-        if (Array.isArray(res.personBox) && res.personBox.length === 4) {
-          p.personBox = [
-            clamp(Number(res.personBox[0]) || 0.5, 0.15, 0.85),
-            clamp(Number(res.personBox[1]) || 0.44, 0.15, 0.82),
-            clamp(Number(res.personBox[2]) || 0.32, 0.16, 0.52),
-            clamp(Number(res.personBox[3]) || 0.48, 0.22, 0.58)
-          ];
+        if (typeof res.similarity === 'number') {
+          p.similarity = isChroma ? clamp(res.similarity, 0.16, 0.42) : clamp(res.similarity, 0.12, 0.24);
         }
-        if (typeof res.sceneBlend === 'number') p.sceneBlend = clamp(res.sceneBlend, 0.25, 0.95);
-        if (typeof res.lightWrap === 'number') p.lightWrap = clamp(res.lightWrap, 0.25, 1.2);
+        if (typeof res.smoothness === 'number') p.smoothness = clamp(res.smoothness, 0.06, 0.28);
+        if (typeof res.spill === 'number') p.spill = clamp(res.spill, 0.0, 1.0);
+
+        if (Array.isArray(res.personRect) && res.personRect.length === 4) {
+          let [x0, y0, x1, y1] = res.personRect.map(Number);
+          // Handle 0..1000 Gemini coordinate scale if ever returned
+          if (Math.max(x0, y0, x1, y1) > 1.5) { x0 /= 1000; y0 /= 1000; x1 /= 1000; y1 /= 1000; }
+          if (x1 > x0 && y1 > y0) {
+            const cx = clamp((x0 + x1) * 0.5, 0.18, 0.82);
+            const cy = clamp(1.0 - (y0 + y1) * 0.5, 0.22, 0.72);
+            const rx = clamp((x1 - x0) * 0.54, 0.22, 0.48);
+            const ry = clamp((y1 - y0) * 0.54, 0.30, 0.56);
+            p.personBox = [Number(cx.toFixed(3)), Number(cy.toFixed(3)), Number(rx.toFixed(3)), Number(ry.toFixed(3))];
+          }
+        } else if (Array.isArray(res.personBox) && res.personBox.length === 4) {
+          p.personBox = [
+            clamp(Number(res.personBox[0]) || 0.5, 0.18, 0.82),
+            clamp(Number(res.personBox[1]) || 0.44, 0.22, 0.72),
+            clamp(Number(res.personBox[2]) || 0.34, 0.22, 0.48),
+            clamp(Number(res.personBox[3]) || 0.48, 0.30, 0.56)
+          ];
+        } else {
+          p.personBox = [0.50, 0.44, 0.34, 0.48];
+        }
+        if (typeof res.sceneBlend === 'number') p.sceneBlend = clamp(res.sceneBlend, 0.25, 0.90);
+        if (typeof res.lightWrap === 'number') p.lightWrap = clamp(res.lightWrap, 0.25, 1.15);
         p.groundShadow = true;
         p.billboard = true;
 
@@ -13496,33 +13674,50 @@ Return STRICT JSON with these exact keys:
         closeGeminiModal();
         closeGreenScreenStudio();
         closeEnvStageBuilder();
-        showToast('✨ Gemini Auto-Studio: Setting up 3D Video Set & AI background removal…');
+        showToast('📷 Opening live camera & setting up 3D Video Set…');
         await new Promise(r => setTimeout(r, 15));
 
         const es = ensureEnvStageState();
-        // 1. Ensure a 3D video set is active
+        // 1. Ensure a pure 3D video set is active (clear default smartphone/pedestal template clutter if not already built)
         if (!envStageStudio.getActiveCapture()) {
+          project.objects = project.objects.filter(o => o.type === 'captured_prop' || o.type === 'video_subject');
           envStageStudio.loadDemoCapture('loft');
         } else {
           es.enabled = true;
-        }
-        // 2. Ensure live camera or demo presenter is on stage immediately
-        const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
-        if (!mediaStudio.webcamActive) {
-          mediaStudio.startDemo(subj);
-          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            Promise.race([mediaStudio.startWebcam(subj), new Promise(r => setTimeout(r, 1100))]).catch(() => {});
+          if (!project.objects.some(o => o.type === 'captured_prop')) {
+            project.objects = project.objects.filter(o => o.type === 'captured_prop' || o.type === 'video_subject');
           }
         }
-        // 3. Calibrate real-time AI Person Cutout background removal with Gemini Vision / Local AI
-        await this.calibrateBackgroundRemoval(subj, true);
 
-        // 4. Place presenter at natural human scale on the 3D set floor with seamless blending
-        const floorY = project.lighting.floorY ?? -1.05;
-        const halfH = (subj.params.height || 1.75) * 0.5 * (subj.scale[1] || 1);
-        subj.pos = [0, Number((floorY + halfH).toFixed(2)), 0.72];
-        subj.rot = [0, 0, 0];
+        // 2. Start & AWAIT the user's real live webcam FIRST so real frames decode before Gemini calibrates!
+        const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+        let usingRealCam = mediaStudio.webcamActive && mediaStudio.webcamVideo && mediaStudio.webcamVideo.videoWidth > 0;
+        if (!usingRealCam && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          usingRealCam = await mediaStudio.startWebcam(subj, null, { silent: true, skipAutoCalibrate: true });
+        }
+        if (usingRealCam) {
+          subj.params.sourceMode = 'webcam';
+          // Start immediately in Mode 6 with safe portrait envelope so user is visible right away while Gemini refines
+          subj.params.keyMode = 6;
+          subj.params.personBox = [0.50, 0.44, 0.35, 0.48];
+          subj.params.similarity = 0.16;
+          subj.params.smoothness = 0.12;
+        } else {
+          mediaStudio.startDemo(subj);
+        }
+
+        // 3. Immediately position presenter at hero scale & frame the 3D camera directly on them!
+        frameCameraForPresenterInSet(subj);
         autoBlendSubjectToScene();
+        syncLiveCamDock();
+        syncAllUI();
+
+        // Give webcam auto-exposure a tiny moment before capturing frame for Gemini Vision
+        if (usingRealCam) await new Promise(r => setTimeout(r, 150));
+
+        // 4. Calibrate real-time AI Person Cutout background removal on the REAL live camera frame
+        await this.calibrateBackgroundRemoval(subj, true);
+        frameCameraForPresenterInSet(subj);
 
         // 5. Enable Virtual Webcam Studio + Real-Time Webcam-to-3D-Room Lighting Matching
         virtualCamStudio.active = true;
@@ -13541,8 +13736,9 @@ Return STRICT JSON with these exact keys:
         syncAllUI();
 
         const modeTag = this.isConnected() ? 'Google Gemini' : 'Gemini Local AI';
-        this.log(`✓ ${modeTag} placed live camera presenter into 3D Video Set with AI Person Cutout + Real-Time Room Lighting Match.`);
-        showToast(`${modeTag}: You're live in the 3D Video Set — AI background removed & lighting matched!`);
+        const feedTag = usingRealCam ? 'live webcam' : 'demo presenter (allow camera in browser to use your webcam)';
+        this.log(`✓ ${modeTag} placed ${feedTag} into 3D Video Set with AI Person Cutout + Real-Time Room Lighting Match.`);
+        showToast(`${modeTag}: ${usingRealCam ? 'Your live camera is in the 3D Video Set!' : 'Demo presenter in 3D Set — click Webcam & allow permission for your live cam'}`);
       },
 
       // 3. Gemini 2-Frame 3D Video Set Architect (Video Idea Integration!)
@@ -14181,16 +14377,24 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           await new Promise(r => setTimeout(r, 15));
           if (includeCam && !startWalk) {
             const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
-            if (!mediaStudio.webcamActive) {
-              mediaStudio.startDemo(subj);
-              if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                Promise.race([mediaStudio.startWebcam(subj), new Promise(r => setTimeout(r, 900))]).catch(() => {});
-              }
+            let usingRealCam = mediaStudio.webcamActive && mediaStudio.webcamVideo && mediaStudio.webcamVideo.videoWidth > 0;
+            if (!usingRealCam && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+              usingRealCam = await mediaStudio.startWebcam(subj, null, { silent: true, skipAutoCalibrate: true });
             }
-            await geminiStudio.calibrateBackgroundRemoval(subj, true);
-            const halfH = (subj.params.height || 1.75) * 0.5 * (subj.scale[1] || 1);
-            subj.pos = [0, Number((floorY + halfH).toFixed(2)), 0.72];
+            if (usingRealCam) {
+              subj.params.sourceMode = 'webcam';
+              subj.params.keyMode = 6;
+              subj.params.personBox = [0.50, 0.44, 0.35, 0.48];
+              subj.params.similarity = 0.16;
+              subj.params.smoothness = 0.12;
+              await new Promise(r => setTimeout(r, 140));
+            } else {
+              mediaStudio.startDemo(subj);
+            }
+            frameCameraForPresenterInSet(subj);
             autoBlendSubjectToScene();
+            await geminiStudio.calibrateBackgroundRemoval(subj, true);
+            frameCameraForPresenterInSet(subj);
             virtualCamStudio.active = true;
             es.lightMatchMode = 'realtime';
             envStageStudio.lastRealtimeProbeMs = 0;
@@ -14204,6 +14408,8 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           if (startWalk) {
             setGizmoMode('walk');
             showToast('🎮 Pure 3D Video Set Ready! Walk with WASD, drag to look, click any object to edit!');
+          } else if (includeCam) {
+            showToast('✨ Live Camera & 3D Video Set Ready! You are live on stage — click any object or speak/type edits!');
           } else {
             showToast('✨ Pure Interactive 3D Video Set Ready! Click any object, speak/type edits, or hit Walk (F)!');
             setTimeout(() => twoFrameSetStudio.runIterativePixelMatch(3), 80);
