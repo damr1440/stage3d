@@ -2,9 +2,14 @@
   "name": "stage3d-studio",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check gemini-proxy-worker.js && node --check gemini-transport.js && node --check stage3d-video-tools.js && node --check stage3d-blender-export.js"
+    "check": "node --check gemini-proxy-worker.js && node --check gemini-transport.js && node --check stage3d-video-tools.js && node --check stage3d-blender-export.js && node --check stage3d-workspace.js"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.15"
   }
 }

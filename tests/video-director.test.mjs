@@ -184,8 +184,16 @@ for (const prompt of ['make the room warmer', 'do not open webcam', 'never put m
 
 test('a negated command is stopped before any remote director request', async () => {
   const h = harness({ plan: { putMeInSet: true } });
-  await h.context.setDirector.executePrompt("Don't open my webcam");
+  assert.equal(await h.context.setDirector.executePrompt("Don't open my webcam"), false);
   assert.equal(h.calls.remote + h.calls.camera + h.calls.virtual, 0);
+});
+
+test('the actual director explicitly rejects empty and unsupported edits without changing scene data', async () => {
+  for (const prompt of ['', ' ', 'Please create a carousel of unicorns']) {
+    const h = harness({ connected: false }), before = clone(h.project);
+    assert.equal(await h.context.setDirector.executePrompt(prompt, false), false);
+    assert.deepEqual(h.project, before); assert.equal(h.calls.snapshots + h.calls.adds + h.calls.camera + h.calls.virtual, 0);
+  }
 });
 
 for (const prompt of ['explain my camera framing', 'what is webcam lighting?', 'how does Zoom work?', 'remove background from uploaded footage']) {
@@ -213,7 +221,7 @@ test('matchWebcamLights flag only invokes existing-source lighting analysis, not
 
 test('local move changes only the named object without adding another matching prop', async () => {
   const h = harness({ connected: false });
-  await h.context.setDirector.executePrompt('move plant left', false);
+  assert.equal(await h.context.setDirector.executePrompt('move plant left', false), true);
   assert.equal(h.project.objects.find(item => item.id === 'plant').pos[0], 0.25);
   assert.equal(h.project.objects.length, 4);
   assert.equal(h.calls.adds, 0);
@@ -230,7 +238,7 @@ test('local remove removes the named object and does not add a replacement', asy
 test('ambiguous local selectors leave the scene unchanged', async () => {
   const h = harness({ connected: false, objects: [object('a', 'Lamp left'), object('b', 'Lamp right')] });
   const before = clone(h.project);
-  await h.context.setDirector.executePrompt('move lamp left', false);
+  assert.equal(await h.context.setDirector.executePrompt('move lamp left', false), false);
   assert.deepEqual(h.project, before);
   assert.equal(h.calls.snapshots + h.calls.adds, 0);
 });
@@ -251,7 +259,7 @@ test('failed scene application restores project, selection, undo depth and asset
     h.context.roomObjectScanner.propAssets.set('new', { value: 'discard' });
     throw new Error('mesh creation failed');
   };
-  await h.context.setDirector.executePrompt('move plant left');
+  assert.equal(await h.context.setDirector.executePrompt('move plant left'), false);
   assert.deepEqual(clone(h.project), before);
   assert.equal(h.context.selectedObjId, 'plant');
   assert.equal(h.context.camManualOverride, false);
@@ -265,7 +273,7 @@ for (const preexistingCamera of [false, true]) test(`rollback restores UI modes 
   h.context.mediaStudio.webcamActive = preexistingCamera;
   const before = clone(h.project);
   h.context.geminiStudio.matchLightingFromWebcamWithGemini = async () => { throw new Error('lighting step failed'); };
-  assert.equal(await h.context.geminiStudio.directSetWithGemini('put me in the set'), true);
+  assert.deepEqual(clone(await h.context.geminiStudio.directSetWithGemini('put me in the set')), { handled: true, applied: false });
   assert.deepEqual(clone(h.project), before);
   assert.equal(h.context.walkMode.active, false);
   assert.equal(h.context.gizmoMode, 'orbit');

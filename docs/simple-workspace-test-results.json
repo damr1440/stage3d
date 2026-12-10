@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-10",
+  "command": "npm test",
+  "exitCode": 0,
+  "counts": {
+    "tests": 407,
+    "pass": 407,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "newWorkspaceTests": 48,
+  "node": "v24.22.3",
+  "scope": "Mocked regression tests plus installed native Blender integration; no live Gemini calls or camera permissions.",
+  "durationMs": 2289.454855,
+  "syntaxChecks": [
+    "npm run check",
+    "node --check main inline application script"
+  ],
+  "unchangedFiles": [
+    "gemini-proxy-worker.js",
+    "gemini-transport.js",
+    "worker-entry.js",
+    "wrangler.jsonc",
+    "stage3d-video-tools.js",
+    "stage3d-blender-export.js"
+  ]
+}

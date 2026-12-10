@@ -4,9 +4,22 @@ A browser 3D studio for building, lighting, animating and recording editable vid
 
 **[Open the studio](https://damr1440.github.io/stage3d/)**
 
-## Video Set Studio
+## A simpler video-set workspace
 
-The **Set** tab brings together the workflow demonstrated in [OpenAI's two-frame video-set demo](https://www.youtube.com/watch?v=tKoDPOrLMX0):
+Stage3D now opens with four steps around one large scene preview. The workflow is inspired by [OpenAI's two-frame video-set demo](https://www.youtube.com/watch?v=tKoDPOrLMX0):
+
+| Step | What you do |
+| --- | --- |
+| **Room** | Add room photos or a video, build the set, then refine and compare. |
+| **Edit** | Describe an edit, add props, resize the room, or select and adjust objects. |
+| **Camera** | Choose framing, focus, blur, and lighting. Open fine controls when needed. |
+| **Record** | Add a presenter, optionally include a microphone, record a take, open a clean feed, or export to Blender. |
+
+The **Full editor** switch keeps the timeline, templates, materials, imported media, and detailed tools available. **Back to video sets** returns to the same scene and step. Switching layouts does not reload or reset the project. Your prompt draft stays in place across step changes and rejected edits.
+
+Camera access starts only after an explicit capture or presenter action. The microphone is off by default in the simplified workspace. Stop controls stay above the preview while presenter setup, the camera, or recording is active. Advanced camera permissions can be cancelled safely; a late result cannot replace a newer camera request.
+
+## Video Set Studio capabilities
 
 - Import one room video or up to two room photos, with clear labels for distinct, duplicated and synthetic reference views.
 - Build an approximate room with editable props, compare it against the reference, and refine the existing set without rebuilding your edits.
@@ -16,7 +29,7 @@ The **Set** tab brings together the workflow demonstrated in [OpenAI's two-frame
 - Composite a presenter, follow lighting locally, show a clean feed and record a take.
 - Export editable geometry, selected images, the current camera and lighting to Blender.
 
-Start with **Set → Wizard → 1–2 Photos / Room Video**, or choose a demo. Then select **Build from Frames A + B** in the Set tab. Use **Refine Current Set** for subsequent comparisons and **Camera, Focus & Studio Lights** to adjust framing and lighting.
+Start in **Room → Choose photos** or **Video**, or expand **Use a camera or example**. Select **Build my set**, then use **Refine** to improve the current room without rebuilding your edits. **Edit** contains the prompt and object controls; **Camera** contains framing and lighting.
 
 The reconstruction is an image-based approximation, not calibrated photogrammetry. Visual agreement scores do not establish geometry accuracy. Continuous light matching runs locally without camera uploads. The existing Gemini integration remains optional and requires the studio's explicit consent controls; its separate remote-assist option remains off by default. This update does not configure OpenAI Codex or the Decisions API.
 
@@ -24,6 +37,7 @@ For meeting software, use **Clean Feed** with OBS Window Capture and OBS Virtual
 
 ## Documentation
 
+- [Simplified workspace design and verification](docs/SIMPLE-WORKSPACE.md)
 - [Video workflow, feature mapping and limitations](docs/VIDEO-WORKFLOW-UPGRADE.md)
 - [Blender export guide and verified native tests](docs/BLENDER-EXPORT.md)
 - [Upgrade regression results](docs/VIDEO-UPGRADE-VERIFICATION.md)
@@ -45,6 +59,7 @@ Open `http://localhost:8000`. A WebGL2-capable browser is required for 3D render
 Use Node.js 22 or later:
 
 ```sh
+npm ci
 npm test
 npm run check
 ```

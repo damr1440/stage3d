@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stage3D — Dynamic 3D Scene Studio for YouTube</title>
-  <meta name="description" content="Render dynamic 3D scenes, animated title cards, product reveals, and audio-reactive visuals for YouTube videos right in the browser." />
+  <title>Stage3D — Your 3D Video Set</title>
+  <meta name="description" content="Build a 3D video set from your room. Capture, edit, light and record in a simple browser studio, with optional AI and Blender export." />
   <meta name="theme-color" content="#0f1115" />
-  <meta property="og:title" content="Stage3D — Dynamic 3D Scene Studio for YouTube" />
-  <meta property="og:description" content="Real-time WebGL2 3D scene studio with keyframe camera rigs, 3D typography, audio-reactive visuals, Chroma Key Green, and direct 1080p video export." />
+  <meta property="og:title" content="Stage3D — Your 3D Video Set" />
+  <meta property="og:description" content="Your room, rebuilt for video. Four simple steps: Room, Edit, Camera, Record. Includes local tools, optional AI and Blender export." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e5484d'/%3E%3Cpath d='M16 7L6 12l10 5 10-5-10-5zM6 20l10 5 10-5M6 16l10 5 10-5' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
@@ -1516,11 +1516,12 @@ body.clean-feed-mode #set-obj-quick-bar {
 body.clean-feed-mode .walk-crosshair { display: none !important; }
 
   </style>
+  <link rel="stylesheet" href="./stage3d-workspace.css" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-xs select-none min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
 
   <!-- TOP STUDIO TOOLBAR -->
-  <header class="h-12 shrink-0 bg-[var(--sidebar)] border-b border-[var(--border)] px-2.5 flex items-center justify-between gap-1.5 overflow-x-auto">
+  <header id="legacy-toolbar" class="h-12 shrink-0 bg-[var(--sidebar)] border-b border-[var(--border)] px-2.5 flex items-center justify-between gap-1.5 overflow-x-auto">
     <div class="flex items-center gap-1.5 shrink-0">
       <div class="flex items-center gap-1.5 pr-2 border-r border-[var(--border)]">
         <div class="w-6 h-6 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shadow-sm">
@@ -1609,7 +1610,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
   </header>
 
   <!-- MOBILE PANEL SWITCHER (< lg) -->
-  <nav class="lg:hidden flex items-center gap-1 px-3 py-1.5 bg-[var(--sidebar)] border-b border-[var(--border)] overflow-x-auto">
+  <nav id="legacy-mobile-nav" class="lg:hidden flex items-center gap-1 px-3 py-1.5 bg-[var(--sidebar)] border-b border-[var(--border)] overflow-x-auto">
     <button data-mobile-pane="viewport" class="mobile-pane-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Viewport</button>
     <button data-mobile-pane="outliner" class="mobile-pane-btn px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)]">Objects</button>
     <button data-mobile-pane="inspector" class="mobile-pane-btn px-2.5 py-1 rounded-md text-xs font-medium text-[var(--muted-foreground)]">Inspector</button>
@@ -1617,7 +1618,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
   </nav>
 
   <!-- MAIN WORKSPACE ROW -->
-  <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+  <div id="studio-workspace" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
 
     <!-- LEFT DOCK: SCENE OUTLINER & ADD OBJECT -->
     <aside id="pane-outliner" class="hidden lg:flex lg:w-56 xl:w-60 shrink-0 flex-col bg-[var(--sidebar)] border-r border-[var(--border)] min-h-0">
@@ -2804,9 +2805,11 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
   <script src="./gemini-transport.js"></script>
   <script src="./stage3d-video-tools.js"></script>
   <script src="./stage3d-blender-export.js"></script>
+  <script src="./stage3d-workspace.js"></script>
   <script>
   (() => {
     'use strict';
+    let simpleWorkspace = null;
 
     // =========================================================================
     // 0. DARK / LIGHT STUDIO THEME TOGGLE (Persisted in localStorage)
@@ -9775,13 +9778,29 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           if (!opts.noDemoFallback) this.startDemo(targetObj);
           return false;
         }
+        let stream = null, webcamRequest = null;
+        const requestIsCurrent = () => this.webcamRequestSequence === webcamRequest
+          && (typeof opts.isCurrent !== 'function' || opts.isCurrent());
+        const discardCancelledStream = () => {
+          if (requestIsCurrent()) return false;
+          if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            if (this.webcamStream === stream) {
+              this.webcamStream = null;
+              if (this.webcamVideo?.srcObject === stream) this.webcamVideo.srcObject = null;
+              this.webcamActive = false;
+            }
+          }
+          return true;
+        };
         try {
           this.stopWebcam(true);
+          webcamRequest = this.webcamRequestSequence;
           const devId = forcedDeviceId !== null
             ? forcedDeviceId
             : (document.getElementById('dock-device-select')?.value || document.getElementById('gs-device-select')?.value || '');
           const resH = parseInt(document.getElementById('gs-res-select')?.value || '720', 10);
-          const withAudio = !!document.getElementById('gs-mic-check')?.checked;
+          const withAudio = typeof opts.audio === 'boolean' ? opts.audio : !!document.getElementById('gs-mic-check')?.checked;
           const primaryConstraints = {
             video: {
               ...(devId ? { deviceId: { exact: devId } } : { facingMode: 'user' }),
@@ -9791,16 +9810,17 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
             audio: withAudio
           };
 
-          let stream = null;
           try {
             stream = await navigator.mediaDevices.getUserMedia(primaryConstraints);
           } catch (firstErr) {
+            if (!requestIsCurrent()) return false;
             // If exact device/resolution or mic failed, retry universal video-only constraints
             if (firstErr && (firstErr.name === 'NotAllowedError' || firstErr.name === 'SecurityError')) {
               throw firstErr;
             }
             stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
           }
+          if (discardCancelledStream()) return false;
 
           this.webcamStream = stream;
           if (!this.webcamVideo) {
@@ -9819,9 +9839,12 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           }
           this.webcamVideo.srcObject = stream;
           try { await this.webcamVideo.play(); } catch (_) {}
+          if (discardCancelledStream()) return false;
           const hasFrame = await this.waitForVideoFrame(this.webcamVideo, 3500);
+          if (discardCancelledStream()) return false;
           if (!hasFrame) {
             try { await this.webcamVideo.play(); } catch (_) {}
+            if (discardCancelledStream()) return false;
           }
 
           this.webcamActive = true;
@@ -9839,6 +9862,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           }
 
           await this.refreshDevices();
+          if (discardCancelledStream()) return false;
           const subj = targetObj || ensureVideoSubjectOnStage('webcam');
           subj.visible = true;
           if (subj.material) subj.material.opacity = 1.0;
@@ -9871,6 +9895,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           }
           return true;
         } catch (err) {
+          if (discardCancelledStream()) return false;
           const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
           if (denied) {
             showToast('Camera permission denied — allow camera access in your browser address bar, then click Webcam');
@@ -9883,6 +9908,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
       },
 
       stopWebcam(silent = false) {
+        this.webcamRequestSequence = (this.webcamRequestSequence || 0) + 1;
         if (this.webcamStream) {
           this.webcamStream.getTracks().forEach(tr => tr.stop());
           this.webcamStream = null;
@@ -13652,22 +13678,22 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
       // Natural-Language 3D Set Director: uses Google Gemini when connected, instant local parser otherwise!
       async executePrompt(rawPrompt, allowGemini = true) {
         const text = (rawPrompt || '').trim();
-        if (!text) return;
+        if (!text) return false;
         const lower = text.toLowerCase().replace(/[’‘]/g, "'");
         if (/\b(?:don't|do not|never)\b/.test(lower)) {
-          showToast('No local changes made. State the edit you want to apply.'); return;
+          showToast('No local changes made. State the edit you want to apply.'); return false;
         }
         const es = ensureEnvStageState();
 
         if (allowGemini && typeof geminiStudio !== 'undefined' && geminiStudio.isConnected()) {
           const handled = await geminiStudio.directSetWithGemini(text);
-          if (handled) return;
+          if (handled) return handled.applied !== false;
         }
 
         const actions = [];
         const intent = Stage3DVideoTools.localObjectIntent(text, project.objects, typeof selectedObjId !== 'undefined' ? selectedObjId : null);
         if (intent) {
-          if (intent.error) { showToast(intent.error); return; }
+          if (intent.error) { showToast(intent.error); return false; }
           const obj = project.objects.find(o => o.id === intent.objectId);
           snapshotProject();
           if (intent.kind === 'remove' || intent.kind === 'delete') {
@@ -13680,7 +13706,7 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
           } else {
             obj.pos = obj.pos.map((v, i) => clamp(v + intent.value[i], -50, 50));
           }
-          syncAllUI(); showToast(`Set Director: ${intent.kind} ${obj.name}`); return;
+          syncAllUI(); showToast(`Set Director: ${intent.kind} ${obj.name}`); return true;
         }
 
         // 1. Spaciousness / room size
@@ -13789,8 +13815,10 @@ body.clean-feed-mode .walk-crosshair { display: none !important; }
 
         if (actions.length) {
           showToast(`Set Director: ${actions.join(' · ')}`);
+          return true;
         } else {
           showToast('Try: "make room more spacious", "change picture on wall", "warm sunset lighting", "add plant", or "walk mode"');
+          return false;
         }
       }
     };
@@ -15191,7 +15219,8 @@ Use unique object names or objectId for object edits. Never use an empty or ambi
             syncAllUI();
             this.log('Director could not complete this edit; scene changes were rolled back.');
             showToast('The edit was rolled back. Your previous scene is restored.');
-            return true;
+            // Truthy prevents local fallback after rollback; applied=false keeps the draft.
+            return { handled: true, applied: false };
           }
           this.log(`Gemini Director fallback (${err.message.slice(0, 65)}) → running instant local director`);
           return false;
@@ -19795,6 +19824,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
     }
 
     function renderInspector() {
+      if (typeof simpleWorkspace !== 'undefined') simpleWorkspace?.refresh();
       document.querySelectorAll('.insp-tab').forEach(btn => {
         const active = btn.dataset.tab === activeInspectorTab;
         btn.className = `insp-tab py-2 text-xs font-semibold border-b-2 transition-colors ${
@@ -21166,6 +21196,300 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       document.getElementById('play-label').textContent = isPlaying ? 'Pause' : 'Play';
     }
 
+    // SIMPLE WORKSPACE ADAPTER START
+    // The small workspace delegates to the existing studio. It never owns a second project.
+    function createSimpleWorkspaceAdapter() {
+      const thumbnails = new WeakMap();
+      let capturePending = false;
+      let cameraPending = false;
+      let cameraSequence = 0;
+      const refresh = () => { if (typeof simpleWorkspace !== 'undefined') simpleWorkspace?.refresh(); };
+      const notify = message => { showToast(String(message)); refresh(); };
+      const rendererReady = () => !!(engine.ok && canvas.width > 0 && canvas.height > 0);
+      const activeCapture = () => {
+        const captures = envStageStudio.captures || [];
+        return captures.find(c => c.id === project.envStage?.activeCaptureId) || captures[0] || null;
+      };
+      const hasRoom = () => !!(project.envStage?.enabled && activeCapture());
+      const imagePreview = source => {
+        if (!source || typeof source !== 'object') return '';
+        if (thumbnails.has(source)) return thumbnails.get(source);
+        let result = '';
+        try {
+          const preview = document.createElement('canvas');
+          const scale = Math.min(1, 480 / Math.max(source.width || 1, source.height || 1));
+          preview.width = Math.max(1, Math.round((source.width || 1) * scale));
+          preview.height = Math.max(1, Math.round((source.height || 1) * scale));
+          preview.getContext('2d').drawImage(source, 0, 0, preview.width, preview.height);
+          result = preview.toDataURL('image/jpeg', 0.78);
+        } catch (_) { /* An unreadable preview remains empty, without inventing an image. */ }
+        thumbnails.set(source, result);
+        return result;
+      };
+      const requireRenderer = () => {
+        if (rendererReady()) return true;
+        notify('3D preview needs WebGL2 in this browser. Your scene is unchanged.');
+        return false;
+      };
+      const withRefresh = async action => {
+        try { return await action(); } finally { refresh(); }
+      };
+      const legacyClick = id => document.getElementById(id)?.click();
+
+      return {
+        getState() {
+          const es = project.envStage || {};
+          const selected = project.objects.find(o => o.id === selectedObjId);
+          const presenter = project.objects.find(o => o.type === 'video_subject' && o.id === selectedObjId)
+            || project.objects.find(o => o.type === 'video_subject');
+          const light = envStageStudio.getLiveLightState?.();
+          const recording = !!mediaStudio.liveRecActive;
+          const seconds = recording ? Math.max(0, Math.floor((performance.now() - mediaStudio.liveRecStart) / 1000)) : 0;
+          const c = project.camera || {}, p = project.post || {}, l = project.lighting || {};
+          return {
+            title: project.meta?.title || 'Untitled video set',
+            rendererReady: rendererReady(), hasFrames: !!(twoFrameSetStudio.frameA && twoFrameSetStudio.frameB),
+            hasRoom: hasRoom(), frameA: imagePreview(twoFrameSetStudio.frameA), frameB: imagePreview(twoFrameSetStudio.frameB),
+            referenceLabel: twoFrameSetStudio.getFramePairDescription(),
+            matching: !!(geminiStudio.iterRunning || twoFrameSetStudio.isMatching),
+            score: Number.isFinite(twoFrameSetStudio.lastMatchPct) ? twoFrameSetStudio.lastMatchPct : null,
+            history: (geminiStudio.iterHistory || []).slice(-4).map(h => ({ label: h.label || 'Comparison', thumb: h.thumb || '' })),
+            canUndo: undoStack.length > 0, canRedo: redoStack.length > 0,
+            objects: project.objects.map(o => ({ id: o.id, name: o.name || 'Object', type: o.type, visible: o.visible !== false })),
+            selectedId: selected?.id || null, selectedName: selected?.name || '',
+            walkActive: !!walkMode.active, playing: !!isPlaying, aspect: project.meta?.aspect || '16:9',
+            spaciousness: es.spaciousness ?? 1,
+            camera: { fov: c.fov ?? 40, yaw: c.yaw ?? 0, pitch: c.pitch ?? 0, roll: c.roll ?? 0, dist: c.dist ?? 6,
+              focusDist: p.focusDist ?? 6, focusRange: p.focusRange ?? 2, dofStrength: p.dofStrength ?? 0 },
+            lighting: { keyAzimuth: l.keyAzimuth ?? 35, keyElevation: l.keyElevation ?? 45, keyIntensity: l.keyIntensity ?? 2,
+              keyColor: l.keyColor || '#fff4e8', fillIntensity: l.fillIntensity ?? 0.5, rimIntensity: l.rimIntensity ?? 1.5,
+              shadowSoftness: l.shadowSoftness ?? 1 },
+            webcamActive: !!mediaStudio.webcamActive, cameraPending, capturePending,
+            microphoneActive: !!mediaStudio.webcamStream?.getAudioTracks?.().some(t => t.readyState === 'live' && t.enabled !== false),
+            presenterMode: presenter?.params?.keyMode === 3 ? 'original' : presenter?.params?.keyMode === 0 ? 'green' : 'adaptive',
+            recording, recordTime: `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`,
+            followLighting: es.lightMatchMode === 'realtime', lightStatus: light?.label || 'Local light matching is off',
+            remoteReady: geminiStudio.isConnected(), status: document.getElementById('toast')?.textContent || ''
+          };
+        },
+        importFiles(files) { return withRefresh(() => roomSetWizard.handleFiles(files)); },
+        async captureFrame(slot) {
+          if (!['A', 'B'].includes(slot) || capturePending) return;
+          capturePending = true;
+          roomSetWizard.loadController?.abort();
+          twoFrameSetStudio.cancelReferenceWork();
+          const sequence = twoFrameSetStudio.frameLoadSequence;
+          let temporaryStream = null, temporaryVideo = null;
+          refresh();
+          try {
+            let source = mediaStudio.webcamActive && mediaStudio.webcamVideo?.readyState >= 2
+              ? mediaStudio.webcamVideo : null;
+            if (!source) {
+              if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera is unavailable. Upload room photos or video instead.');
+              temporaryStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+              temporaryVideo = document.createElement('video');
+              temporaryVideo.muted = true; temporaryVideo.playsInline = true;
+              temporaryVideo.setAttribute('playsinline', ''); temporaryVideo.setAttribute('muted', '');
+              temporaryVideo.style.cssText = 'position:fixed;width:1px;height:1px;left:0;top:0;opacity:.001;pointer-events:none';
+              document.body.appendChild(temporaryVideo);
+              temporaryVideo.srcObject = temporaryStream;
+              await temporaryVideo.play();
+              if (!await mediaStudio.waitForVideoFrame(temporaryVideo, 5000)) throw new Error('The camera did not provide a frame. Try an uploaded photo.');
+              source = temporaryVideo;
+            }
+            if (sequence !== twoFrameSetStudio.frameLoadSequence) return;
+            const frame = twoFrameSetStudio.cloneSourceCanvas(source);
+            const sources = [...(twoFrameSetStudio.frameProvenance?.frameSources || ['unknown', 'unknown'])];
+            sources[slot === 'A' ? 0 : 1] = 'camera';
+            twoFrameSetStudio.setReferenceFrames(slot === 'A' ? frame : twoFrameSetStudio.frameA,
+              slot === 'B' ? frame : twoFrameSetStudio.frameB, { source: 'camera', label: 'Room camera snapshots', frameSources: sources });
+            notify(`Frame ${slot} captured. ${slot === 'A' ? 'Move to another angle, then capture Frame B.' : 'Review both views, then build your set.'}`);
+          } catch (error) { notify(`Room camera: ${error.message}`); }
+          finally {
+            temporaryStream?.getTracks().forEach(track => track.stop());
+            if (temporaryVideo) { temporaryVideo.pause(); temporaryVideo.srcObject = null; temporaryVideo.remove(); }
+            capturePending = false; refresh();
+          }
+        },
+        example(style) {
+          if (!['loft', 'podcast', 'gallery', 'neon'].includes(style)) return;
+          roomSetWizard.loadController?.abort();
+          twoFrameSetStudio.generateDemoTwoFramePair(style);
+          refresh();
+        },
+        build() {
+          if (!requireRenderer() || geminiStudio.iterRunning || twoFrameSetStudio.isMatching) return;
+          if (!twoFrameSetStudio.frameA || !twoFrameSetStudio.frameB) { notify('Add two reference views before building.'); return; }
+          return withRefresh(() => geminiStudio.runIterativeGeminiReconstruction(3, '', { rebuild: true }));
+        },
+        refine() {
+          if (!requireRenderer() || geminiStudio.iterRunning || twoFrameSetStudio.isMatching) return;
+          if (!hasRoom()) { notify('Build your room first, then refine the current set.'); return; }
+          return withRefresh(() => geminiStudio.runIterativeGeminiReconstruction(3));
+        },
+        cancel() { geminiStudio.iterController?.abort(); twoFrameSetStudio.cancelPixelMatch(); refresh(); },
+        compare() {
+          if (!requireRenderer() || !twoFrameSetStudio.frameA || !hasRoom()) { notify('Build a room from reference views before comparing.'); return; }
+          twoFrameSetStudio.toggleRefCompare(); refresh();
+        },
+        direct(text) {
+          const prompt = String(text || '').trim();
+          if (!prompt || prompt.length > 1500) { notify('Describe an edit in 1–1,500 characters.'); return false; }
+          if (Stage3DVideoTools.requestsCameraActivation(prompt)) return this.startCamera({ audio: false });
+          return withRefresh(() => setDirector.executePrompt(prompt, true));
+        },
+        addProp(kind) {
+          if (!['plant', 'lamp', 'sofa', 'bookshelf', 'table', 'neon'].includes(kind)) return;
+          setDirector.addSetDecorProp(kind); refresh();
+        },
+        selectObject(id) {
+          if (!project.objects.some(o => o.id === id)) return;
+          selectedObjId = id; activeInspectorTab = 'object'; syncAllUI();
+        },
+        objectCommand(command) {
+          const obj = project.objects.find(o => o.id === selectedObjId);
+          if (!obj) { notify('Choose an object first.'); return; }
+          if (!['moveLeft', 'moveRight', 'moveUp', 'moveDown', 'scaleUp', 'scaleDown', 'rotateLeft', 'rotateRight', 'remove', 'duplicate', 'focus'].includes(command)) return;
+          snapshotProject();
+          if (command === 'focus') {
+            project.camera.target = [...evaluateObjectTransform(obj, currentTime).pos];
+            project.camera.trackObjId = null; camManualOverride = true; updateCamDirtyBadge();
+          } else if (command === 'remove') {
+            project.objects = project.objects.filter(o => o.id !== obj.id);
+            selectedObjId = project.objects[0]?.id || null;
+            if (obj.type === 'video_subject' && obj.params?.sourceMode === 'webcam') this.stopCamera();
+            const capture = obj.type === 'captured_prop' && (envStageStudio.captures || []).find(c => c.id === obj.params?.captureId);
+            if (capture) roomObjectScanner.inpaintRoomBackground(capture);
+          } else if (command === 'duplicate') {
+            const copy = JSON.parse(JSON.stringify(obj, (key, value) => key === '_customImgEl' ? undefined : value));
+            copy.id = makeId(obj.type); copy.name = `${obj.name} copy`; copy.pos[0] = clamp(copy.pos[0] + 0.65, -50, 50); copy.keyframes = [];
+            project.objects.push(copy); selectedObjId = copy.id;
+          } else {
+            if (command.startsWith('move')) {
+              const axis = ['moveLeft', 'moveRight'].includes(command) ? 0 : 1;
+              const delta = ['moveLeft', 'moveDown'].includes(command) ? -0.25 : 0.25;
+              obj.pos[axis] = clamp(obj.pos[axis] + delta, -50, 50);
+            } else if (command.startsWith('rotate')) obj.rot[1] = ((obj.rot[1] + (command === 'rotateLeft' ? -15 : 15)) % 360 + 360) % 360;
+            else obj.scale = obj.scale.map(v => clamp(v * (command === 'scaleUp' ? 1.1 : 1 / 1.1), 0.05, 12));
+            project.trackMuted = project.trackMuted || {}; project.trackMuted[obj.id] = true;
+          }
+          syncAllUI();
+        },
+        spaciousness(value) {
+          if (!Number.isFinite(value) || value < 0.8 || value > 2.2) return;
+          if (value === (project.envStage?.spaciousness ?? 1)) return;
+          snapshotProject();
+          setDirector.applySpaciousness(value, true); refresh();
+        },
+        camera(values) {
+          const valid = Stage3DVideoTools.normalizeCameraCalibration(values);
+          cameraCalibrationStudio.apply({ ...evaluateCamera(currentTime), ...valid }, true);
+          refresh();
+        },
+        light(values) {
+          const limits = { keyAzimuth: [-180, 180], keyElevation: [12, 80], keyIntensity: [0, 4.5], fillIntensity: [0, 3], rimIntensity: [0, 4], shadowSoftness: [0.2, 4] };
+          const valid = {};
+          for (const [key, value] of Object.entries(values || {})) {
+            if (key === 'keyColor' && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) valid[key] = value;
+            else if (limits[key] && Number.isFinite(value) && value >= limits[key][0] && value <= limits[key][1]) valid[key] = value;
+            else throw new Error('Choose a supported light value.');
+          }
+          if (!Object.keys(valid).length) return;
+          snapshotProject(); Object.assign(project.lighting, valid);
+          ensureEnvStageState().lightMatchMode = 'off'; project.trackMuted.lighting = true; refresh();
+        },
+        mood(value) { if (['daylight', 'sunset', 'night', 'gallery'].includes(value)) { setDirector.applyLightingMood(value); refresh(); } },
+        saveCamera() { cameraCalibrationStudio.saveReferenceCamera(); refresh(); },
+        recallCamera() { cameraCalibrationStudio.restoreReferenceCamera(); refresh(); },
+        matchBlur() { return withRefresh(() => cameraCalibrationStudio.matchReferenceBlur()); },
+        async startCamera(options = {}) {
+          if (cameraPending || mediaStudio.webcamActive || !requireRenderer()) return false;
+          cameraPending = true; refresh();
+          const request = ++cameraSequence;
+          const originalProject = project;
+          const existing = getActiveVideoSubject();
+          const originalObject = existing ? JSON.stringify(existing) : null;
+          const candidate = existing ? JSON.parse(originalObject) : createDefaultObject('video_subject', {
+            name: 'Your camera', pos: [0, (project.lighting.floorY ?? -1.05) + 1.075, 0.55], params: { sourceMode: 'webcam' }
+          });
+          let webcamOwner = null;
+          const ownsCamera = () => request === cameraSequence
+            && (webcamOwner === null || webcamOwner === mediaStudio.webcamRequestSequence);
+          try {
+            const setup = mediaStudio.startWebcam(candidate, null, { audio: options.audio === true, silent: true, skipAutoCalibrate: true, noDemoFallback: true, isCurrent: () => request === cameraSequence });
+            webcamOwner = mediaStudio.webcamRequestSequence;
+            const ok = await setup;
+            if (!ownsCamera()) return false;
+            const hasFrame = ok && await mediaStudio.waitForVideoFrame(mediaStudio.webcamVideo, 4500);
+            if (!ownsCamera()) return false;
+            if (!hasFrame) {
+              mediaStudio.stopWebcam(true); notify('Camera did not start. Your set is unchanged; try again or use an uploaded presenter in Full editor.'); return false;
+            }
+            if (project !== originalProject || (existing && (!project.objects.includes(existing) || JSON.stringify(existing) !== originalObject))) {
+              mediaStudio.stopWebcam(true); notify('Camera setup stopped because the scene changed. Start it again when ready.'); return false;
+            }
+            snapshotProject();
+            candidate.params.keyMode = 6; candidate.params.sourceMode = 'webcam';
+            candidate.params.similarity = 0.16; candidate.params.smoothness = 0.12;
+            if (existing) Object.assign(existing, candidate); else project.objects.push(candidate);
+            selectedObjId = candidate.id; virtualCamStudio.active = true;
+            virtualCamStudio.syncButtons(); syncAllUI();
+            notify(options.audio === true ? 'Camera and microphone are on. Choose a presenter background mode below.' : 'Camera is on; microphone is off. Choose a presenter background mode below.');
+            return true;
+          } catch (error) { if (ownsCamera()) { mediaStudio.stopWebcam(true); notify(`Camera: ${error.message}`); } return false; }
+          finally { if (request === cameraSequence) { cameraPending = false; refresh(); } }
+        },
+        stopCamera() {
+          cameraSequence++;
+          cameraPending = false;
+          mediaStudio.stopWebcam(true); virtualCamStudio.active = false;
+          ensureEnvStageState().lightMatchMode = 'off';
+          virtualCamStudio.syncButtons(); syncLiveCamDock(); notify('Camera and microphone are off.');
+        },
+        presenterMode(mode) {
+          const subject = getActiveVideoSubject();
+          if (!subject || !['green', 'adaptive', 'original'].includes(mode)) return;
+          snapshotProject(); subject.params.keyMode = { green: 0, adaptive: 6, original: 3 }[mode];
+          if (mode === 'green') { subject.params.keyColor = '#00b140'; subject.params.similarity = 0.25; subject.params.spill = 0.78; }
+          syncLiveCamDock(); refresh();
+        },
+        followLighting(enabled) {
+          ensureEnvStageState().lightMatchMode = enabled === true ? 'realtime' : 'off';
+          envStageStudio.lastRealtimeProbeMs = 0;
+          if (enabled === true) envStageStudio.tickRealtimeLightMatcher(performance.now(), currentTime);
+          refresh();
+        },
+        matchLight() { return withRefresh(() => geminiStudio.matchLightingFromWebcamWithGemini()); },
+        record() { return withRefresh(() => mediaStudio.toggleLiveRecord()); },
+        cleanFeed() { if (requireRenderer()) virtualCamStudio.toggleCleanFeedMode(true); },
+        exportBlender() { exportSceneToBlender(); refresh(); },
+        snapshot() { if (requireRenderer()) exportPNGSnapshot(); },
+        exportVideo() { legacyClick('btn-open-render'); },
+        save() { legacyClick('btn-save-json'); }, open() { legacyClick('btn-load-json'); },
+        undo() { undo(); refresh(); }, redo() { redo(); refresh(); },
+        aiSettings() { openGeminiModal(); },
+        advanced(tab) {
+          if (typeof simpleWorkspace !== 'undefined') simpleWorkspace?.setMode('full');
+          if (tab === 'calibration') { openEnvStageBuilder(); return; }
+          if (tab === 'presenter') { openGreenScreenStudio(); return; }
+          if (['object', 'camera', 'lighting', 'look'].includes(tab)) activeInspectorTab = tab;
+          if (window.innerWidth < 1024) document.querySelector('[data-mobile-pane="inspector"]')?.click();
+          renderInspector(); resizeViewportBox();
+        },
+        walk(enabled) {
+          if (enabled && (!requireRenderer() || !hasRoom())) { notify('Build a room first to walk through your set.'); return; }
+          setGizmoMode(enabled ? 'walk' : 'orbit'); refresh();
+        },
+        gizmo(mode) { if (['orbit', 'move', 'rotate', 'scale', 'walk'].includes(mode)) { setGizmoMode(mode); refresh(); } },
+        setAspect(value) {
+          if (!Object.hasOwn(ASPECT_RATIOS, value) || project.meta.aspect === value) return;
+          snapshotProject(); project.meta.aspect = value; syncAspectButtons(); resizeViewportBox(); refresh();
+        },
+        resize() { resizeViewportBox(); }, notify
+      };
+    }
+    // SIMPLE WORKSPACE ADAPTER END
+
     function syncAllUI() {
       syncAspectButtons();
       syncLoopAndPlayButtons();
@@ -21178,6 +21502,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       syncEnvStageBadge();
       syncSelectedObjectQuickBar();
       resizeViewportBox();
+      if (typeof simpleWorkspace !== 'undefined') simpleWorkspace?.refresh();
     }
 
     // =========================================================================
@@ -22410,11 +22735,16 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       }
       if ((e.ctrlKey || e.metaKey) && k === 'k') {
         e.preventDefault();
-        openPresetVault();
+        if (document.body.classList.contains('simple-studio')) {
+          simpleWorkspace?.setStep('edit');
+          document.querySelector('[data-workspace-prompt]')?.focus();
+        } else openPresetVault();
         return;
       }
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const simpleMode = document.body.classList.contains('simple-studio');
+      if (simpleMode && ['button', 'summary', 'a'].includes(tag) && (e.code === 'Space' || e.key === 'Enter' || e.key.startsWith('Arrow'))) return;
 
       // Video-Game First-Person Walk Mode captures WASD / Arrows / Space / C / Shift
       if (walkMode.active) {
@@ -22425,6 +22755,16 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
           walkMode.keys.add(e.code === 'Space' ? ' ' : k);
           return;
         }
+      }
+
+      // Simple mode keeps only the shortcuts advertised by its visible controls.
+      if (simpleMode) {
+        if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+        else if (k === 'f' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); simpleWorkspaceAdapter?.walk(!walkMode.active); }
+        else if (k === 'q' && !e.ctrlKey && !e.metaKey) { setGizmoMode('orbit'); }
+        else if (e.code === 'Space') { e.preventDefault(); isPlaying = !isPlaying; syncLoopAndPlayButtons(); }
+        simpleWorkspace?.refresh();
+        return;
       }
 
       if (e.code === 'Space') { e.preventDefault(); isPlaying = !isPlaying; syncLoopAndPlayButtons(); }
@@ -22525,6 +22865,7 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
       if (fpsAccum >= 0.5) {
         const fps = Math.round(fpsFrames / fpsAccum);
         document.getElementById('hud-fps').textContent = `${fps} fps`;
+        if (document.body.classList.contains('simple-studio')) simpleWorkspace?.refresh();
         fpsAccum = 0; fpsFrames = 0;
       }
 
@@ -22543,6 +22884,20 @@ Return STRICT JSON: { "color": "#RRGGBB", "metallic": 0..1, "roughness": 0.08..0
     mediaStudio.refreshDevices();
     geminiStudio.init();
     syncAllUI();
+    let simpleWorkspaceAdapter = null;
+    if (globalThis.Stage3DWorkspace) {
+      try {
+        simpleWorkspaceAdapter = createSimpleWorkspaceAdapter();
+        simpleWorkspace = globalThis.Stage3DWorkspace.mount(simpleWorkspaceAdapter);
+        isPlaying = false;
+        syncLoopAndPlayButtons();
+        simpleWorkspace.refresh();
+        requestAnimationFrame(resizeViewportBox);
+      } catch (error) {
+        document.body.classList.remove('simple-studio');
+        console.warn('Video set workspace could not start:', error.message);
+      }
+    }
     requestAnimationFrame(tick);
   })();
   </script>
