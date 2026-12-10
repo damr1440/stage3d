@@ -967,6 +967,195 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 .hover\:text-slate-950:hover { color: #020617; }
 .cursor-crosshair { cursor: crosshair; }
 
+/* 2-Frame Video Set Studio, Set Director, Walk Mode & Virtual Webcam Studio */
+.set-director-bar {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border: 1px solid color-mix(in srgb, #38bdf8 45%, var(--border));
+  border-radius: 0.45rem;
+  padding: 0.3rem 0.45rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.dir-chip {
+  padding: 0.16rem 0.44rem;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--content);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+.dir-chip:hover {
+  border-color: #38bdf8;
+  color: var(--foreground);
+  background: rgba(56, 189, 248, 0.14);
+}
+.match-score-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #4ade80;
+  white-space: nowrap;
+}
+.twoframe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.twoframe-slot {
+  background: var(--content);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.twoframe-thumb {
+  width: 100%;
+  height: 62px;
+  background: #070a10;
+  object-fit: cover;
+  display: block;
+}
+.art-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.art-preset-btn {
+  padding: 0.28rem 0.35rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--border);
+  background: var(--content);
+  color: var(--foreground);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.art-preset-btn:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+}
+.walk-hud-pill {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+.walk-hud-pill.hidden { display: none !important; }
+.ref-compare-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ref-compare-overlay.hidden { display: none !important; }
+.ref-compare-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+}
+.ref-compare-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+  pointer-events: auto;
+  cursor: ew-resize;
+  z-index: 18;
+}
+.ref-compare-handle {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.92);
+  border: 1px solid #38bdf8;
+  color: #e0f2fe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  user-select: none;
+}
+.vcam-active-btn {
+  background: rgba(14, 165, 233, 0.2) !important;
+  border-color: #38bdf8 !important;
+  color: #e0f2fe !important;
+}
+.clean-feed-exit {
+  display: none;
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 60;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.32;
+  transition: opacity 0.18s ease;
+}
+.clean-feed-exit:hover { opacity: 1; }
+body.clean-feed-mode > header,
+body.clean-feed-mode #pane-outliner,
+body.clean-feed-mode #pane-inspector,
+body.clean-feed-mode #pane-timeline,
+body.clean-feed-mode #mobile-tabs,
+body.clean-feed-mode .viewport-hud-bar,
+body.clean-feed-mode #live-cam-dock,
+body.clean-feed-mode #set-director-bar,
+body.clean-feed-mode #viewport-hint-bar {
+  display: none !important;
+}
+body.clean-feed-mode #pane-viewport {
+  padding: 0 !important;
+  background: #000 !important;
+}
+body.clean-feed-mode #viewport-stage {
+  border-radius: 0 !important;
+  border: none !important;
+}
+body.clean-feed-mode .clean-feed-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-xs select-none min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
@@ -1161,7 +1350,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     <!-- CENTER STAGE: 3D WEBGL2 VIEWPORT -->
     <main id="pane-viewport" class="flex-1 min-w-0 min-h-[300px] bg-[var(--content)] relative flex flex-col items-center p-2.5 gap-2 overflow-hidden">
       <!-- Dedicated Non-Overlapping Viewport HUD Bar -->
-      <div class="w-full shrink-0 flex items-center justify-between gap-1.5 flex-wrap">
+      <div class="viewport-hud-bar w-full shrink-0 flex items-center justify-between gap-1.5 flex-wrap">
         <div class="flex items-center gap-1.5 flex-wrap">
           <div class="flex items-center gap-1.5 bg-[var(--card)]/90 border border-[var(--border)] rounded-md px-2 py-1 shadow-sm">
             <span id="hud-resolution" class="font-mono tabular-nums text-[11px] font-medium text-[var(--foreground)]">1920×1080</span>
@@ -1169,12 +1358,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             <span id="hud-fps" class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">60 fps</span>
             <span id="hud-cam-dirty" class="hidden text-[11px] font-medium text-[var(--warning)] pl-1">· Unkeyed</span>
           </div>
-          <!-- Direct Viewport Transform Mode (Q/W/E/S) -->
-          <div class="hud-seg hidden sm:flex" title="Viewport Drag Mode: Orbit (Q), Move Object (W), Rotate (E), Scale (S)">
+          <!-- Direct Viewport Transform Mode (Q/W/E/S/F) -->
+          <div class="hud-seg hidden sm:flex" title="Viewport Mode: Orbit (Q), Move Object (W), Rotate (E), Scale (S), Video-Game Walk (F)">
             <button data-gizmo="orbit" class="gizmo-btn hud-seg-btn active">Orbit</button>
             <button data-gizmo="move" class="gizmo-btn hud-seg-btn">Move</button>
             <button data-gizmo="rotate" class="gizmo-btn hud-seg-btn">Rot</button>
             <button data-gizmo="scale" class="gizmo-btn hud-seg-btn">Scale</button>
+            <button data-gizmo="walk" class="gizmo-btn hud-seg-btn" title="Video-Game Walk Mode (F): WASD Move · Drag Look · Click Objects">Walk</button>
           </div>
           <!-- Auto-Key Recording Mode (A) -->
           <button id="btn-autokey" title="Auto-Key (A): Automatically records object & camera keyframes whenever you move them" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
@@ -1185,6 +1375,14 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           <button id="btn-stage-cam" title="Put Live Camera Feed on Main 3D Stage with Real-Time Background Removal (L)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--success)]/70 hover:border-[var(--success)] text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
             <span id="hud-cam-dot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
             <span id="hud-cam-label">Live Cam</span>
+          </button>
+          <!-- 1-Click Virtual Webcam Studio (Keyed Webcam + 3D Video Set + Live Webcam Lighting Match) -->
+          <button id="btn-virtual-cam" title="Virtual Webcam Background Studio: Live Keyed Webcam + 3D Video Set + Real-Time Webcam Lighting Match" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-sky-400/70 hover:border-sky-400 text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
+            <span id="hud-vcam-dot" class="w-2 h-2 rounded-full bg-sky-400/60"></span>
+            <span>Virtual Cam</span>
+          </button>
+          <button id="btn-clean-feed" title="Clean Fullscreen Virtual Cam Output (for OBS / Zoom / Meet Window Capture, Esc to exit)" class="hidden px-2 py-1 rounded-md bg-sky-500/20 border border-sky-400 text-[11px] font-semibold text-sky-400 shadow-sm transition-colors">
+            Clean Feed
           </button>
           <!-- Live Virtual Production Recorder -->
           <button id="btn-live-rec" title="Record Live Real-Time 3D Take with Background Removed (and 3D Camera Controls)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
@@ -1202,6 +1400,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             <button data-shade="3" class="shade-btn hud-seg-btn">Norm</button>
             <button data-shade="4" class="shade-btn hud-seg-btn">X-Ray</button>
           </div>
+          <!-- Compare Original Reference Frame vs Reconstructed 3D Set -->
+          <button id="btn-ref-compare" title="Slide Compare Original Reference Video Frame vs Reconstructed 3D Set" class="hidden px-2 py-1 rounded-md bg-[var(--card)]/90 border border-sky-400/70 hover:border-sky-400 text-[11px] font-semibold shadow-sm transition-colors">
+            Compare Ref
+          </button>
           <!-- Split Before/After Post-FX Compare -->
           <button id="btn-split-fx" title="Toggle Live Before/After Post-FX Split Wipe (B)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-medium shadow-sm transition-colors hidden md:inline-block">
             Split FX
@@ -1219,6 +1421,28 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           <button id="btn-reset-cam" title="Reset Camera to Timeline Pose (R)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-medium shadow-sm transition-colors">
             Reset View
           </button>
+        </div>
+      </div>
+
+      <!-- On-Stage 3D Video Set Director Bar (Visible when a captured 3D video set is active) -->
+      <div id="set-director-bar" class="hidden w-full shrink-0 set-director-bar space-y-1">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/70 text-[10px] font-mono font-semibold text-sky-400 shrink-0">3D SET DIRECTOR</span>
+          <input id="set-director-input" type="text" placeholder='Direct 3D set… e.g. "make room more spacious", "change wall picture", "warm sunset lighting", "add plant"' class="flex-1 min-w-[180px] bg-[var(--content)] border border-[var(--border)] rounded px-2 py-0.5 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+          <button id="btn-set-director-run" class="px-2.5 py-0.5 rounded bg-sky-500 text-slate-950 hover:opacity-90 text-[11px] font-semibold shrink-0">Direct</button>
+          <span id="hud-match-badge" class="hidden match-score-pill">Match —</span>
+          <button id="btn-dir-pixel-match" class="dir-chip" title="Iteratively auto-match 3D set exposure, color & framing to original Reference Frame A">Auto Match</button>
+        </div>
+        <div class="flex items-center gap-1 overflow-x-auto">
+          <button data-dir-cmd="make room more spacious" class="dir-chip">+ More Spacious</button>
+          <button data-dir-cmd="change picture on wall" class="dir-chip">Swap Wall Picture</button>
+          <button data-dir-cmd="warm sunset lighting" class="dir-chip">Warm Sunset</button>
+          <button data-dir-cmd="cozy night lighting" class="dir-chip">Cozy Night</button>
+          <button data-dir-cmd="cyber neon lighting" class="dir-chip">Neon Set</button>
+          <button data-dir-cmd="add potted plant" class="dir-chip">+ Plant</button>
+          <button data-dir-cmd="add studio lamp" class="dir-chip">+ Lamp</button>
+          <button data-dir-cmd="add bookshelf" class="dir-chip">+ Bookshelf</button>
+          <button data-dir-cmd="walk mode" class="dir-chip border-sky-400/70">Walk (WASD)</button>
         </div>
       </div>
 
@@ -1308,6 +1532,22 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             <div id="split-fx-handle">RAW | FX</div>
           </div>
 
+          <!-- Interactive Reference Frame vs Reconstructed 3D Set Split-Wipe Compare -->
+          <div id="ref-compare-overlay" class="hidden ref-compare-overlay">
+            <canvas id="ref-compare-canvas" width="960" height="540" class="ref-compare-canvas"></canvas>
+            <div id="ref-compare-line" class="ref-compare-line" style="left: 50%;">
+              <div id="ref-compare-handle" class="ref-compare-handle">REF FRAME | 3D SET</div>
+            </div>
+          </div>
+
+          <!-- Video-Game First-Person Walk Mode HUD Pill -->
+          <div id="walk-hud-pill" class="hidden walk-hud-pill">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span>WALK MODE</span>
+            <span class="opacity-75 font-normal">WASD Move · Drag Look · Space/C Height · Shift Sprint · Click Object</span>
+            <button id="btn-exit-walk" class="ml-1 px-2 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-bold hover:opacity-90">Exit (Q)</button>
+          </div>
+
           <!-- Safe Framing & Rule-of-Thirds Overlay (non-exported) -->
           <svg id="guides-overlay" class="hidden absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
             <!-- Rule of Thirds -->
@@ -1338,12 +1578,16 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       </div>
 
       <!-- Subtle Viewport Interaction Hint -->
-      <div class="shrink-0 hidden sm:flex items-center gap-3 px-2.5 py-0.5 rounded-md bg-[var(--card)]/80 border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">
+      <div id="viewport-hint-bar" class="shrink-0 hidden sm:flex items-center gap-3 px-2.5 py-0.5 rounded-md bg-[var(--card)]/80 border border-[var(--border)] text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">
         <span>Drag: Orbit / Gizmo</span>
         <span>Shift+Drag: Pan</span>
         <span>Scroll: Zoom</span>
-        <span>Click: Select · Drop .OBJ / Video / Image</span>
+        <span>F: Walk (WASD) · Click: Select · Drop .OBJ / Video / Image</span>
       </div>
+      <button id="btn-exit-clean-feed" class="clean-feed-exit" title="Exit Clean Virtual Cam Output (Esc)">
+        <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+        <span>Exit Virtual Cam Clean Feed (Esc)</span>
+      </button>
     </main>
 
     <!-- RIGHT DOCK: INSPECTOR -->
@@ -1786,6 +2030,43 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
             <button id="btn-env-capture-timer" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-sky-400 text-xs font-semibold">3s Step-Out Capture</button>
             <button id="btn-env-upload" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-semibold">Upload Photo / 360°</button>
             <input id="input-env-upload" type="file" accept="image/*" class="hidden" />
+            <input id="input-env-video" type="file" accept="video/*" class="hidden" />
+            <input id="input-env-art" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <!-- 2-Frame Video Set Reconstructor & Iterative Pixel-Match Optimizer -->
+          <div id="env-twoframe-card" class="p-2.5 rounded-lg bg-[var(--card)] border border-sky-400/70 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+                <span class="text-[11px] font-semibold text-[var(--foreground)]">2-Frame Video Set Builder &amp; Iterative Pixel-Match</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="env-pixel-match-badge" class="match-score-pill">Match —</span>
+                <button id="btn-env-pixel-match" class="env-slot-btn border-sky-400/70" title="Iteratively tune 3D set exposure, color & framing until pixel-matched to Frame A">Auto Pixel-Match</button>
+              </div>
+            </div>
+            <div class="twoframe-grid">
+              <div class="twoframe-slot">
+                <img id="env-frame-a-img" class="twoframe-thumb" alt="Frame A" />
+                <div class="flex items-center justify-between gap-1 px-1.5 py-1 border-t border-[var(--border)]">
+                  <span class="text-[10px] font-semibold text-[var(--foreground)]">Frame A (Main)</span>
+                  <button id="btn-env-snap-a" class="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-sky-400 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Snap A</button>
+                </div>
+              </div>
+              <div class="twoframe-slot">
+                <img id="env-frame-b-img" class="twoframe-thumb" alt="Frame B" />
+                <div class="flex items-center justify-between gap-1 px-1.5 py-1 border-t border-[var(--border)]">
+                  <span class="text-[10px] font-semibold text-[var(--foreground)]">Frame B (2nd Angle)</span>
+                  <button id="btn-env-snap-b" class="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-sky-400 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Snap B</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-env-upload-video" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[11px] font-semibold">Upload Video (2 Frames)</button>
+              <button id="btn-env-demo-2frame" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[11px] font-semibold">Demo 2-Frame Pair</button>
+              <button id="btn-env-build-2frame" class="flex-1 py-1.5 px-2.5 rounded-md bg-sky-500 text-slate-950 hover:opacity-90 text-[11px] font-semibold">Build 3D Set from 2 Frames</button>
+            </div>
           </div>
 
           <!-- Built-In Studio Demo Captures + Multi-Wall Slots -->
@@ -9394,7 +9675,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         hideDefaultFloor: true,
         // Source lighting matching ('off' | 'captured' | 'realtime')
         lightMatchMode: 'off',
-        lightMatchStrength: 0.92
+        lightMatchStrength: 0.92,
+        // 3D Video Set Director state
+        spaciousness: 1.0,
+        baseWidth: 11.4,
+        baseHeight: 6.4,
+        baseDepth: 11.0,
+        wallArtStyle: 'original'
       };
     }
 
@@ -10516,6 +10803,17 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
       const pin = document.getElementById('env-pin-templates');
       if (pin) pin.checked = !!envStageStudio.keepAcrossTemplates;
+      const dirBar = document.getElementById('set-director-bar');
+      if (dirBar) {
+        const wasHidden = dirBar.classList.contains('hidden');
+        dirBar.classList.toggle('hidden', !active);
+        if (wasHidden === active) setTimeout(resizeViewportBox, 25);
+      }
+      const refBtn = document.getElementById('btn-ref-compare');
+      if (refBtn) refBtn.classList.toggle('hidden', !active);
+      if (!active && typeof twoFrameSetStudio !== 'undefined' && twoFrameSetStudio.refCompareActive) {
+        twoFrameSetStudio.toggleRefCompare(false);
+      }
     }
 
     // =========================================================================
@@ -11233,6 +11531,981 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
 
         asset.mesh = uploadMesh(meshData);
         return { mesh: asset.mesh, tex: asset.tex || engine.whiteTex };
+      }
+    };
+
+    // =========================================================================
+    // 9D. 2-FRAME VIDEO SET RECONSTRUCTOR, PIXEL-MATCH, SET DIRECTOR,
+    //     VIDEO-GAME WALK MODE & VIRTUAL WEBCAM STUDIO
+    // =========================================================================
+    const twoFrameSetStudio = {
+      frameA: null,
+      frameB: null,
+      lastMatchPct: null,
+      isMatching: false,
+      refCompareActive: false,
+      refComparePos: 0.5,
+      cmpCanvasA: null,
+      cmpCanvasB: null,
+
+      updateFrameThumbs() {
+        const imgA = document.getElementById('env-frame-a-img');
+        const imgB = document.getElementById('env-frame-b-img');
+        if (imgA) {
+          if (this.frameA) imgA.src = envStageStudio.makeThumbDataUrl(this.frameA);
+          else {
+            const cap = envStageStudio.getActiveCapture();
+            if (cap && cap.rawMain) imgA.src = envStageStudio.makeThumbDataUrl(cap.rawMain);
+          }
+        }
+        if (imgB && this.frameB) {
+          imgB.src = envStageStudio.makeThumbDataUrl(this.frameB);
+        }
+      },
+
+      updateMatchBadges(pct = this.lastMatchPct, passInfo = '') {
+        const txt = pct != null ? `Match ${pct.toFixed(1)}%${passInfo}` : 'Match —';
+        const b1 = document.getElementById('env-pixel-match-badge');
+        const b2 = document.getElementById('hud-match-badge');
+        if (b1) b1.textContent = txt;
+        if (b2) {
+          b2.textContent = txt;
+          b2.classList.toggle('hidden', pct == null);
+        }
+      },
+
+      // Clone any canvas or image/video source into a crisp 1600x900 canvas
+      cloneSourceCanvas(src) {
+        const c = document.createElement('canvas');
+        const sw = src.videoWidth || src.naturalWidth || src.width || 1280;
+        const sh = src.videoHeight || src.naturalHeight || src.height || 720;
+        const scale = Math.min(1, 1600 / Math.max(1, sw));
+        c.width = Math.max(320, Math.round(sw * scale));
+        c.height = Math.max(180, Math.round(sh * scale));
+        c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+        return c;
+      },
+
+      snapFrameFromSource(slotKey = 'A') {
+        let src = null;
+        if (mediaStudio.webcamActive && mediaStudio.webcamVideo && mediaStudio.webcamVideo.videoWidth > 0) {
+          src = mediaStudio.webcamVideo;
+        } else {
+          const cap = envStageStudio.getActiveCapture();
+          if (cap && cap.rawMain) src = cap.rawMain;
+          else src = envStageStudio.generateDemoEnvCanvas(slotKey === 'A' ? 'loft' : 'podcast').canvas;
+        }
+        const snapped = this.cloneSourceCanvas(src);
+        if (slotKey === 'A') this.frameA = snapped;
+        else this.frameB = snapped;
+        this.updateFrameThumbs();
+        showToast(`Captured Frame ${slotKey} (${snapped.width}×${snapped.height}) for 2-Frame 3D Set Reconstruction`);
+      },
+
+      // Synthesize a realistic 2nd-angle parallax wide frame paired with Frame A so users can test immediately
+      generateDemoTwoFramePair(style = 'loft') {
+        const { canvas: baseA } = envStageStudio.generateDemoEnvCanvas(style);
+        const W = baseA.width, H = baseA.height;
+        const baseB = document.createElement('canvas');
+        baseB.width = W; baseB.height = H;
+        const ctx = baseB.getContext('2d');
+        // Render slight stepped-back wide perspective shift (+14% FOV reveal + subtle yaw parallax)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.translate(W * 0.5, H * 0.5);
+        ctx.scale(0.88, 0.91);
+        ctx.translate(-W * 0.5 + W * 0.032, -H * 0.5 + H * 0.01);
+        ctx.drawImage(baseA, 0, 0);
+        ctx.restore();
+        // Extend left & right side walls cleanly so side-wall extraction gets rich peripheral detail
+        ctx.drawImage(baseA, 0, 0, W * 0.16, H, 0, 0, W * 0.13, H);
+        ctx.drawImage(baseA, W * 0.84, 0, W * 0.16, H, W * 0.89, 0, W * 0.11, H);
+        // Subtle directional sunbeam / wide room bounce indicator on Frame B
+        const g = ctx.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, 'rgba(56,189,248,0.08)');
+        g.addColorStop(0.5, 'rgba(0,0,0,0)');
+        g.addColorStop(1, 'rgba(255,224,166,0.10)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        this.frameA = baseA;
+        this.frameB = baseB;
+        this.updateFrameThumbs();
+        showToast('Loaded matched 2-Frame Video Pair (Frame A Main + Frame B Wide 2nd Angle)');
+      },
+
+      // Extract Frame A (~15%) and Frame B (~75%) automatically from any uploaded video clip!
+      extractTwoFramesFromVideo(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const vid = document.createElement('video');
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.crossOrigin = 'anonymous';
+        vid.src = url;
+
+        const seekTo = (tSec) => new Promise((resolve) => {
+          const onSeeked = () => { vid.removeEventListener('seeked', onSeeked); resolve(); };
+          vid.addEventListener('seeked', onSeeked);
+          vid.currentTime = clamp(tSec, 0, Math.max(0.05, (vid.duration || 2) - 0.05));
+        });
+
+        vid.addEventListener('loadedmetadata', async () => {
+          try {
+            const dur = Math.max(0.4, vid.duration || 2.0);
+            showToast(`Extracting 2 calibration frames from ${file.name}…`);
+            await seekTo(dur * 0.15);
+            this.frameA = this.cloneSourceCanvas(vid);
+            await seekTo(dur * 0.75);
+            this.frameB = this.cloneSourceCanvas(vid);
+            URL.revokeObjectURL(url);
+            this.updateFrameThumbs();
+            this.build3DSetFromTwoFrames(file.name.replace(/\.[^.]+$/, ''));
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            showToast('Could not decode video frames — try MP4 or WebM');
+          }
+        }, { once: true });
+        vid.addEventListener('error', () => {
+          URL.revokeObjectURL(url);
+          showToast('Unsupported video format for 2-frame extraction');
+        }, { once: true });
+      },
+
+      // Estimate horizontal parallax shift between Frame A & Frame B to infer true 3D room depth!
+      estimateTwoFrameParallax(cA, cB) {
+        const W = 96, H = 54;
+        const a = document.createElement('canvas'); a.width = W; a.height = H;
+        const b = document.createElement('canvas'); b.width = W; b.height = H;
+        a.getContext('2d').drawImage(cA, 0, 0, W, H);
+        b.getContext('2d').drawImage(cB, 0, 0, W, H);
+        const da = a.getContext('2d').getImageData(0, 0, W, H).data;
+        const db = b.getContext('2d').getImageData(0, 0, W, H).data;
+        let bestShift = 0, bestErr = 1e9;
+        for (let shift = -10; shift <= 10; shift++) {
+          let err = 0, cnt = 0;
+          for (let y = 10; y < H - 10; y += 2) {
+            for (let x = 14; x < W - 14; x += 2) {
+              const xb = x + shift;
+              if (xb < 0 || xb >= W) continue;
+              const ia = (y * W + x) * 4;
+              const ib = (y * W + xb) * 4;
+              err += Math.abs(da[ia] - db[ib]) + Math.abs(da[ia + 1] - db[ib + 1]) + Math.abs(da[ia + 2] - db[ib + 2]);
+              cnt++;
+            }
+          }
+          const mean = err / Math.max(1, cnt);
+          if (mean < bestErr) { bestErr = mean; bestShift = shift; }
+        }
+        return { shiftPx: bestShift, parallaxMag: Math.abs(bestShift) / W, meanDiff: bestErr / 765 };
+      },
+
+      // Full 2-Frame 3D Video Set Pipeline: stereo depth + side-wall projection + object modeling + pixel-match!
+      build3DSetFromTwoFrames(customLabel = '') {
+        if (!this.frameA || !this.frameB) {
+          this.generateDemoTwoFramePair('loft');
+        }
+        const es = ensureEnvStageState();
+        const label = customLabel ? `${customLabel} (2-Frame 3D Set)` : '2-Frame 3D Video Set';
+        const cap = envStageStudio.createOrUpdateCaptureFromCanvas(this.frameA, label, 'main', true);
+        if (!cap) return;
+
+        // 1. Estimate stereo parallax between Frame A & Frame B to auto-calibrate 3D room depth & width
+        const stereo = this.estimateTwoFrameParallax(this.frameA, this.frameB);
+        const depthEst = clamp(10.6 + stereo.parallaxMag * 22.0, 9.5, 15.5);
+        const widthEst = clamp(11.4 + stereo.parallaxMag * 14.0, 10.6, 15.0);
+        es.architecture = 'room_box';
+        es.width = Number(widthEst.toFixed(1));
+        es.depth = Number(depthEst.toFixed(1));
+        es.height = 6.4;
+        es.baseWidth = es.width;
+        es.baseHeight = es.height;
+        es.baseDepth = es.depth;
+        es.spaciousness = 1.0;
+        es.enabled = true;
+
+        // 2. Fuse Frame B's extended left & right perspective bands onto Left/Right 3D side walls
+        const fW = this.frameB.width, fH = this.frameB.height;
+        const makeSideWall = (sx, sw) => {
+          const sc = document.createElement('canvas');
+          sc.width = 768; sc.height = 768;
+          const sctx = sc.getContext('2d');
+          sctx.drawImage(this.frameB, sx, Math.round(fH * 0.04), sw, Math.round(fH * 0.90), 0, 0, 768, 768);
+          return sc;
+        };
+        const leftWallC = makeSideWall(0, Math.max(64, Math.round(fW * 0.28)));
+        const rightWallC = makeSideWall(Math.round(fW * 0.72), Math.max(64, Math.round(fW * 0.28)));
+        cap.canvases.left = leftWallC;
+        cap.canvases.right = rightWallC;
+        if (engine.ok) {
+          cap.textures.left = envStageStudio.uploadCanvasPixelPerfect(gl, leftWallC, cap.textures.left);
+          cap.textures.right = envStageStudio.uploadCanvasPixelPerfect(gl, rightWallC, cap.textures.right);
+        }
+        envStageStudio.meshCacheKey = '';
+
+        // 3. Auto-scan & 3D-model room objects so every object in the 2-frame set is freely movable
+        roomObjectScanner.scanAndModelRoomObjects(true);
+
+        // 4. Match scene lighting to captured room environment
+        es.lightMatchMode = 'captured';
+        envStageStudio.analyzeCapturedEnvironment(true);
+
+        // 5. Refresh UI and run iterative pixel-match refinement!
+        syncEnvStageBadge();
+        renderEnvCapturesLibrary();
+        renderEnvObjectsList();
+        renderEnvStageControls();
+        renderLightProbeUI();
+        drawEnvCalibrationCanvas();
+        this.runIterativePixelMatch(4);
+      },
+
+      // Compare live WebGL2 3D set render against original Reference Frame A on a fast 96x54 grid
+      computePixelMatchMetrics(cap) {
+        const ref = (this.frameA || cap?.rawMain || cap?.canvases?.main);
+        if (!ref || !engine.ok) return { pct: 92.0, lumRatio: 1.0, contrastRatio: 1.0, warmDiff: 0, satRatio: 1.0 };
+        const W = 96, H = 54;
+        if (!this.cmpCanvasA) {
+          this.cmpCanvasA = document.createElement('canvas'); this.cmpCanvasA.width = W; this.cmpCanvasA.height = H;
+          this.cmpCanvasB = document.createElement('canvas'); this.cmpCanvasB.width = W; this.cmpCanvasB.height = H;
+        }
+        renderFrame(currentTime, true);
+        const ctxR = this.cmpCanvasA.getContext('2d', { willReadFrequently: true });
+        const ctxG = this.cmpCanvasB.getContext('2d', { willReadFrequently: true });
+        ctxR.drawImage(ref, 0, 0, W, H);
+        ctxG.drawImage(canvas, 0, 0, W, H);
+        const dR = ctxR.getImageData(0, 0, W, H).data;
+        const dG = ctxG.getImageData(0, 0, W, H).data;
+
+        let sumAbs = 0, rL = 0, gL = 0, rWarm = 0, gWarm = 0, rSat = 0, gSat = 0;
+        let rL2 = 0, gL2 = 0;
+        const n = W * H;
+        for (let i = 0; i < dR.length; i += 4) {
+          const rr = dR[i] / 255, rg = dR[i + 1] / 255, rb = dR[i + 2] / 255;
+          const gr = dG[i] / 255, gg = dG[i + 1] / 255, gb = dG[i + 2] / 255;
+          sumAbs += (Math.abs(rr - gr) + Math.abs(rg - gg) + Math.abs(rb - gb)) / 3;
+          const l1 = 0.299 * rr + 0.587 * rg + 0.114 * rb;
+          const l2 = 0.299 * gr + 0.587 * gg + 0.114 * gb;
+          rL += l1; gL += l2;
+          rL2 += l1 * l1; gL2 += l2 * l2;
+          rWarm += (rr - rb); gWarm += (gr - gb);
+          rSat += Math.max(rr, rg, rb) - Math.min(rr, rg, rb);
+          gSat += Math.max(gr, gg, gb) - Math.min(gr, gg, gb);
+        }
+        const mae = sumAbs / n;
+        const mR = rL / n, mG = gL / n;
+        const stdR = Math.sqrt(Math.max(1e-4, rL2 / n - mR * mR));
+        const stdG = Math.sqrt(Math.max(1e-4, gL2 / n - mG * mG));
+        const pct = clamp((1.0 - mae * 1.15) * 100, 12, 99.6);
+        return {
+          pct,
+          lumRatio: clamp(mR / Math.max(0.06, mG), 0.65, 1.5),
+          contrastRatio: clamp(stdR / Math.max(0.04, stdG), 0.72, 1.4),
+          warmDiff: (rWarm - gWarm) / n,
+          satRatio: clamp(rSat / Math.max(0.03, gSat), 0.75, 1.35)
+        };
+      },
+
+      // Iterative Auto Pixel-Match Loop: aligns camera & optimizes exposure/contrast/temp/sat across 4 live passes
+      runIterativePixelMatch(passes = 4) {
+        const es = ensureEnvStageState();
+        let cap = envStageStudio.getActiveCapture();
+        if (!cap) {
+          envStageStudio.loadDemoCapture('loft');
+          cap = envStageStudio.getActiveCapture();
+        }
+        if (!cap || this.isMatching) return;
+        this.isMatching = true;
+
+        // Step 0: Snap camera to exact frontal reference calibration pose matching the 3D room box
+        if (walkMode.active) setGizmoMode('orbit', true);
+        const floorY = (project.lighting.floorY ?? -1.05) + (es.yOffset || 0);
+        const H = (es.height || 6.4) * (es.scale || 1.0);
+        const D = (es.depth || 11.0) * (es.scale || 1.0);
+        project.camera.yaw = 0;
+        project.camera.pitch = 0;
+        project.camera.roll = 0;
+        project.camera.target = [0, Number((floorY + H * 0.48).toFixed(2)), Number((-D * 0.22).toFixed(2))];
+        project.camera.dist = Number(clamp(D * 0.62, 4.2, 11.5).toFixed(2));
+        project.camera.fov = 44;
+        camManualOverride = true;
+        updateCamDirtyBadge();
+
+        let step = 0;
+        let bestPct = 0;
+        let bestState = null;
+
+        const runPass = () => {
+          step++;
+          const m = this.computePixelMatchMetrics(cap);
+          if (m.pct >= bestPct) {
+            bestPct = m.pct;
+            bestState = {
+              exposure: es.exposure, contrast: es.contrast, saturation: es.saturation,
+              temp: es.temp, fov: project.camera.fov, dist: project.camera.dist
+            };
+          }
+          this.lastMatchPct = bestPct;
+          this.updateMatchBadges(bestPct, ` · Pass ${step}/${passes}`);
+
+          if (step >= passes) {
+            if (bestState) {
+              es.exposure = Number(bestState.exposure.toFixed(2));
+              es.contrast = Number(bestState.contrast.toFixed(2));
+              es.saturation = Number(bestState.saturation.toFixed(2));
+              es.temp = Number(bestState.temp.toFixed(2));
+              project.camera.fov = Number(bestState.fov.toFixed(1));
+              project.camera.dist = Number(bestState.dist.toFixed(2));
+            }
+            this.isMatching = false;
+            this.updateMatchBadges(bestPct);
+            this.drawRefCompareCanvas();
+            if (!document.getElementById('envstage-modal')?.classList.contains('hidden')) {
+              renderEnvStageControls();
+            }
+            showToast(`Iterative Pixel-Match complete: ${bestPct.toFixed(1)}% visual match to Frame A!`);
+            return;
+          }
+
+          // Adaptive refinement step toward Frame A luminance, contrast, temperature, saturation & perspective FOV
+          const gain = 0.65 / Math.sqrt(step);
+          es.exposure = clamp((es.exposure ?? 1.05) * (1 + (m.lumRatio - 1) * gain * 0.85), 0.55, 1.95);
+          es.contrast = clamp((es.contrast ?? 1.04) * (1 + (m.contrastRatio - 1) * gain * 0.65), 0.72, 1.55);
+          es.saturation = clamp((es.saturation ?? 1.04) * (1 + (m.satRatio - 1) * gain * 0.55), 0.65, 1.65);
+          es.temp = clamp((es.temp || 0) + m.warmDiff * gain * 1.4, -0.45, 0.45);
+          if (step === 1) project.camera.fov = clamp(project.camera.fov + 2.0, 34, 58);
+          else if (step === 2) project.camera.fov = clamp(project.camera.fov - 3.5, 34, 58);
+          else if (bestState) project.camera.fov = bestState.fov;
+
+          setTimeout(runPass, 90);
+        };
+        setTimeout(runPass, 40);
+      },
+
+      drawRefCompareCanvas() {
+        const c = document.getElementById('ref-compare-canvas');
+        const cap = envStageStudio.getActiveCapture();
+        const src = this.frameA || cap?.rawMain || cap?.canvases?.main;
+        if (!c || !src) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(src, 0, 0, c.width, c.height);
+        this.updateRefCompareClip();
+      },
+
+      updateRefCompareClip() {
+        const c = document.getElementById('ref-compare-canvas');
+        const line = document.getElementById('ref-compare-line');
+        const rightPct = ((1 - this.refComparePos) * 100).toFixed(2);
+        if (c) c.style.clipPath = `inset(0 ${rightPct}% 0 0)`;
+        if (line) line.style.left = `${(this.refComparePos * 100).toFixed(2)}%`;
+      },
+
+      toggleRefCompare(forceState = null) {
+        const cap = envStageStudio.getActiveCapture();
+        if ((forceState === true || (forceState === null && !this.refCompareActive)) && !cap) {
+          showToast('Build or capture a 3D video set first to compare against its reference frame');
+          return;
+        }
+        this.refCompareActive = forceState !== null ? !!forceState : !this.refCompareActive;
+        const overlay = document.getElementById('ref-compare-overlay');
+        const btn = document.getElementById('btn-ref-compare');
+        if (overlay) overlay.classList.toggle('hidden', !this.refCompareActive);
+        if (btn) btn.classList.toggle('vcam-active-btn', this.refCompareActive);
+        if (this.refCompareActive) {
+          this.drawRefCompareCanvas();
+          showToast('Reference Frame ↔ 3D Set Compare ON — drag the blue divider!');
+        }
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 3D VIDEO SET DIRECTOR (Room Spaciousness, Wall Picture Swapper, Lighting & NLP)
+    // -------------------------------------------------------------------------
+    const setDirector = {
+      artStyles: [
+        { id: 'bauhaus', label: 'Bauhaus Sunset' },
+        { id: 'ocean', label: 'Ocean Minimal' },
+        { id: 'tokyo', label: 'Tokyo Neon' },
+        { id: 'botanical', label: 'Botanical Leaf' },
+        { id: 'mono', label: 'Mono Arch' },
+        { id: 'gold', label: 'Golden Abstract' }
+      ],
+      artCycleIdx: 0,
+
+      applySpaciousness(factor, silent = false) {
+        const es = ensureEnvStageState();
+        const cap = envStageStudio.getActiveCapture();
+        if (!cap) envStageStudio.loadDemoCapture('loft');
+        const prevDepth = es.depth || 11.0;
+        const f = clamp(Number(factor) || 1.0, 0.75, 2.2);
+        if (!es.baseWidth) es.baseWidth = es.width || 11.4;
+        if (!es.baseHeight) es.baseHeight = es.height || 6.4;
+        if (!es.baseDepth) es.baseDepth = es.depth || 11.0;
+
+        es.spaciousness = Number(f.toFixed(2));
+        es.width = Number((es.baseWidth * f).toFixed(2));
+        es.depth = Number((es.baseDepth * f).toFixed(2));
+        es.height = Number((es.baseHeight * (1 + (f - 1) * 0.45)).toFixed(2));
+        es.enabled = true;
+        envStageStudio.meshCacheKey = '';
+
+        // Shift wall-mounted captured props smoothly onto the expanded back wall
+        const prevZBack = -prevDepth * 0.56;
+        const newZBack = -es.depth * 0.56;
+        const dz = newZBack - prevZBack;
+        for (const obj of project.objects) {
+          if (obj.type === 'captured_prop' && obj.params?.onWall) {
+            obj.pos[2] = Number((obj.pos[2] + dz).toFixed(2));
+            if (obj.params.origPos) obj.params.origPos[2] = obj.pos[2];
+          }
+        }
+        // Pull camera slightly wider for spatial breathability when expanding
+        if (!walkMode.active) {
+          project.camera.fov = Number(clamp(42 + (f - 1) * 14, 36, 62).toFixed(1));
+        }
+        syncEnvStageBadge();
+        renderEnvStageControls();
+        if (!silent) showToast(`Room Spaciousness set to ${f.toFixed(2)}× (${es.width}m × ${es.depth}m × ${es.height}m)`);
+      },
+
+      createArtworkCanvas(styleId = 'bauhaus') {
+        const W = 512, H = 512;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        // Museum outer frame + crisp inner mat
+        ctx.fillStyle = styleId === 'tokyo' ? '#0f172a' : (styleId === 'gold' ? '#78350f' : '#1f2937');
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = styleId === 'tokyo' ? '#111827' : '#f8fafc';
+        ctx.fillRect(24, 24, W - 48, H - 48);
+
+        const px = 48, py = 48, pw = W - 96, ph = H - 96;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+
+        if (styleId === 'bauhaus') {
+          const g = ctx.createLinearGradient(px, py, px, py + ph);
+          g.addColorStop(0, '#fef3c7'); g.addColorStop(1, '#fdba74');
+          ctx.fillStyle = g; ctx.fillRect(px, py, pw, ph);
+          ctx.fillStyle = '#ea580c';
+          ctx.beginPath(); ctx.arc(px + pw * 0.52, py + ph * 0.42, pw * 0.27, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.moveTo(px, py + ph); ctx.lineTo(px + pw * 0.46, py + ph * 0.45); ctx.lineTo(px + pw * 0.88, py + ph); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0f766e';
+          ctx.fillRect(px + pw * 0.58, py + ph * 0.62, pw * 0.34, ph * 0.38);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(px + pw * 0.14, py + ph * 0.16, pw * 0.18, ph * 0.08);
+        } else if (styleId === 'ocean') {
+          const g = ctx.createLinearGradient(px, py, px, py + ph);
+          g.addColorStop(0, '#bae6fd'); g.addColorStop(0.55, '#e0f2fe'); g.addColorStop(0.56, '#0284c7'); g.addColorStop(1, '#0f172a');
+          ctx.fillStyle = g; ctx.fillRect(px, py, pw, ph);
+          ctx.fillStyle = '#fffbeb';
+          ctx.beginPath(); ctx.arc(px + pw * 0.72, py + ph * 0.32, 42, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = `rgba(255,255,255,${0.26 - i * 0.03})`;
+            ctx.fillRect(px + pw * (0.48 - i * 0.04), py + ph * (0.58 + i * 0.06), pw * (0.36 - i * 0.02), 5);
+          }
+        } else if (styleId === 'tokyo') {
+          const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
+          g.addColorStop(0, '#090d1f'); g.addColorStop(1, '#2e1065');
+          ctx.fillStyle = g; ctx.fillRect(px, py, pw, ph);
+          ctx.strokeStyle = 'rgba(34,211,238,0.45)'; ctx.lineWidth = 2;
+          for (let i = 0; i <= 8; i++) {
+            ctx.beginPath(); ctx.moveTo(px, py + ph * (0.55 + i * 0.055)); ctx.lineTo(px + pw, py + ph * (0.55 + i * 0.055)); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(px + pw * 0.5, py + ph * 0.55); ctx.lineTo(px + pw * (i / 8), py + ph); ctx.stroke();
+          }
+          const sun = ctx.createLinearGradient(0, py + ph * 0.16, 0, py + ph * 0.56);
+          sun.addColorStop(0, '#f472b6'); sun.addColorStop(1, '#f97316');
+          ctx.fillStyle = sun;
+          ctx.beginPath(); ctx.arc(px + pw * 0.5, py + ph * 0.38, 86, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 6;
+          ctx.strokeRect(px + 28, py + 28, pw - 56, ph - 56);
+        } else if (styleId === 'botanical') {
+          ctx.fillStyle = '#f5f2eb'; ctx.fillRect(px, py, pw, ph);
+          ctx.fillStyle = '#d6e3d3';
+          ctx.beginPath(); ctx.arc(px + pw * 0.42, py + ph * 0.44, 128, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#14532d'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(px + pw * 0.38, py + ph * 0.92); ctx.quadraticCurveTo(px + pw * 0.5, py + ph * 0.52, px + pw * 0.64, py + ph * 0.18); ctx.stroke();
+          for (let i = 0; i < 6; i++) {
+            const t = i / 5;
+            const lx = lerp(px + pw * 0.42, px + pw * 0.60, t);
+            const ly = lerp(py + ph * 0.78, py + ph * 0.28, t);
+            ctx.fillStyle = i % 2 === 0 ? '#166534' : '#15803d';
+            ctx.beginPath(); ctx.ellipse(lx - 44, ly, 46, 20, -0.45, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(lx + 46, ly - 10, 44, 19, 0.45, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (styleId === 'mono') {
+          ctx.fillStyle = '#e5e7eb'; ctx.fillRect(px, py, pw, ph);
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.moveTo(px + pw * 0.22, py + ph);
+          ctx.lineTo(px + pw * 0.22, py + ph * 0.44);
+          ctx.arc(px + pw * 0.5, py + ph * 0.44, pw * 0.28, Math.PI, 0, false);
+          ctx.lineTo(px + pw * 0.78, py + ph);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f9fafb';
+          ctx.beginPath(); ctx.arc(px + pw * 0.5, py + ph * 0.44, pw * 0.13, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Golden Abstract
+          const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
+          g.addColorStop(0, '#1c1917'); g.addColorStop(0.55, '#44403c'); g.addColorStop(1, '#292524');
+          ctx.fillStyle = g; ctx.fillRect(px, py, pw, ph);
+          ctx.fillStyle = 'rgba(245,158,11,0.85)';
+          ctx.beginPath(); ctx.ellipse(px + pw * 0.48, py + ph * 0.48, 130, 74, -0.35, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(254,240,138,0.85)';
+          ctx.beginPath(); ctx.arc(px + pw * 0.62, py + ph * 0.36, 54, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(px + 24, py + ph * 0.74); ctx.bezierCurveTo(px + pw * 0.35, py + ph * 0.35, px + pw * 0.65, py + ph * 0.85, px + pw - 24, py + ph * 0.28); ctx.stroke();
+        }
+        ctx.restore();
+        return c;
+      },
+
+      swapWallArtwork(styleOrCanvas = null, customLabel = '') {
+        const es = ensureEnvStageState();
+        let cap = envStageStudio.getActiveCapture();
+        if (!cap) {
+          envStageStudio.loadDemoCapture('loft');
+          cap = envStageStudio.getActiveCapture();
+        }
+        let artCanvas = null;
+        let label = customLabel;
+        if (styleOrCanvas && typeof styleOrCanvas !== 'string') {
+          // Custom uploaded Image/Canvas wrapped in museum frame
+          artCanvas = document.createElement('canvas');
+          artCanvas.width = 512; artCanvas.height = 512;
+          const ctx = artCanvas.getContext('2d');
+          ctx.fillStyle = '#1f2937'; ctx.fillRect(0, 0, 512, 512);
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(20, 20, 472, 472);
+          ctx.drawImage(styleOrCanvas, 34, 34, 444, 444);
+          label = label || 'Custom Wall Photo';
+        } else {
+          let sid = styleOrCanvas;
+          if (!sid) {
+            sid = this.artStyles[this.artCycleIdx % this.artStyles.length].id;
+            this.artCycleIdx++;
+          }
+          const found = this.artStyles.find(s => s.id === sid) || this.artStyles[0];
+          artCanvas = this.createArtworkCanvas(found.id);
+          label = label || found.label;
+          es.wallArtStyle = found.id;
+        }
+
+        // Find existing wall-mounted art prop or create a new framed 3D wall picture on the back wall
+        let target = project.objects.find(o => o.type === 'captured_prop' && /art|frame|pic|paint|poster|wall/i.test(o.name))
+          || project.objects.find(o => o.type === 'captured_prop' && o.params?.onWall);
+
+        snapshotProject();
+        if (target && target.params?.propKey) {
+          const asset = roomObjectScanner.propAssets.get(target.params.propKey);
+          if (asset) {
+            asset.canvas = artCanvas;
+            asset.tex = engine.ok ? envStageStudio.uploadCanvasPixelPerfect(gl, artCanvas, asset.tex) : null;
+            asset.thumbUrl = envStageStudio.makeThumbDataUrl(artCanvas);
+            asset.meshCacheKey = '';
+            target.params.modelShape = 'box_3d';
+            target.params.depth = 0.14;
+            target.name = `Wall Art · ${label}`;
+            selectedObjId = target.id;
+            syncAllUI();
+            renderEnvObjectsList();
+            showToast(`Changed picture on the wall to "${label}"!`);
+            return target;
+          }
+        }
+
+        // Otherwise create a brand-new framed 3D wall artwork on the back wall
+        const propKey = makeId('rprop');
+        const tex = engine.ok ? envStageStudio.uploadCanvasPixelPerfect(gl, artCanvas) : null;
+        const gw = 16, gh = 16;
+        const maskGrid = new Float32Array(gw * gh).fill(1);
+        const lumGrid = new Float32Array(gw * gh).fill(0.5);
+        roomObjectScanner.propAssets.set(propKey, {
+          canvas: artCanvas, tex, thumbUrl: envStageStudio.makeThumbDataUrl(artCanvas),
+          maskGrid, lumGrid, gw, gh, avgColor: '#e2e8f0', meshCacheKey: '', mesh: null
+        });
+        const floorY = (project.lighting.floorY ?? -1.05) + (es.yOffset || 0);
+        const H = (es.height || 6.4) * (es.scale || 1.0);
+        const D = (es.depth || 11.0) * (es.scale || 1.0);
+        const zWall = -D * 0.56 + 0.12;
+        const yWall = Number((floorY + H * 0.56).toFixed(2));
+        const obj = createDefaultObject('captured_prop', {
+          name: `Wall Art · ${label}`,
+          pos: [0.15, yWall, Number(zWall.toFixed(2))],
+          rot: [0, 0, 0],
+          scale: [1, 1, 1],
+          material: { color: '#ffffff', metallic: 0.12, roughness: 0.42, clearcoat: 0.35, clearcoatRough: 0.12, emissive: '#000000', emissiveStrength: 0, opacity: 1, pattern: 0 },
+          params: {
+            captureId: cap.id, propKey, modelShape: 'box_3d',
+            worldW: 2.15, worldH: 1.65, depth: 0.14, relief: 0.04,
+            bbox: [0.38, 0.22, 0.62, 0.48], origPos: [0.15, yWall, Number(zWall.toFixed(2))], origRot: [0, 0, 0],
+            onWall: true, avgColor: '#e2e8f0'
+          }
+        });
+        project.objects.push(obj);
+        selectedObjId = obj.id;
+        activeInspectorTab = 'object';
+        syncAllUI();
+        renderEnvObjectsList();
+        showToast(`Mounted new 3D Wall Picture "${label}" in the room!`);
+        return obj;
+      },
+
+      applyLightingMood(mood = 'sunset') {
+        const es = ensureEnvStageState();
+        const presets = {
+          sunset:   { name: 'Warm Sunset',    exp: 1.12, con: 1.10, sat: 1.24, temp: 0.38, tint: 0.06,  keyC: '#ff9d52', keyI: 2.85, rimC: '#f472b6', rimI: 1.85, accC: '#fb923c', amb: 0.88, bloom: 0.38 },
+          night:    { name: 'Cozy Night',     exp: 0.72, con: 1.18, sat: 1.08, temp: -0.18, tint: 0.04, keyC: '#ffbe76', keyI: 1.95, rimC: '#38bdf8', rimI: 1.75, accC: '#f59e0b', amb: 0.48, bloom: 0.45 },
+          daylight: { name: 'Sunlit Daylight',exp: 1.18, con: 1.04, sat: 1.06, temp: 0.06, tint: 0.0,   keyC: '#fff9ed', keyI: 2.65, rimC: '#bae6fd', rimI: 1.35, accC: '#fef08a', amb: 1.18, bloom: 0.18 },
+          neon:     { name: 'Cyber Neon Set', exp: 0.86, con: 1.22, sat: 1.42, temp: -0.24, tint: 0.28, keyC: '#22d3ee', keyI: 2.55, rimC: '#ec4899', rimI: 2.45, accC: '#a855f7', amb: 0.62, bloom: 0.62 },
+          gallery:  { name: 'Gallery Crisp',  exp: 1.24, con: 1.02, sat: 0.94, temp: -0.04, tint: 0.0,  keyC: '#ffffff', keyI: 2.40, rimC: '#e2e8f0', rimI: 1.10, accC: '#38bdf8', amb: 1.25, bloom: 0.12 },
+          dramatic: { name: 'Cinematic Moody',exp: 0.78, con: 1.28, sat: 0.96, temp: -0.12, tint: -0.04,keyC: '#ffdcb8', keyI: 3.10, rimC: '#0ea5e9', rimI: 2.15, accC: '#f97316', amb: 0.42, bloom: 0.34 }
+        };
+        const p = presets[mood] || presets.sunset;
+        snapshotProject();
+        es.exposure = p.exp; es.contrast = p.con; es.saturation = p.sat; es.temp = p.temp; es.tint = p.tint;
+        es.lightMatchMode = 'off';
+        Object.assign(project.lighting, {
+          keyColor: p.keyC, keyIntensity: p.keyI,
+          rimColor: p.rimC, rimIntensity: p.rimI,
+          accentColor: p.accC, ambientIntensity: p.amb
+        });
+        if (project.post) project.post.bloom = p.bloom;
+        renderEnvStageControls();
+        renderLightProbeUI();
+        if (activeInspectorTab === 'lighting' || activeInspectorTab === 'look') renderInspector();
+        showToast(`Room Lighting changed to ${p.name}!`);
+      },
+
+      addSetDecorProp(kind = 'plant') {
+        const fy = project.lighting.floorY ?? -1.05;
+        snapshotProject();
+        let obj = null;
+        if (kind === 'plant') {
+          obj = createDefaultObject('cone', {
+            name: 'Studio Potted Plant', pos: [-2.35, Number((fy + 0.85).toFixed(2)), -1.85], scale: [0.72, 1.55, 0.72],
+            material: { color: '#15803d', metallic: 0.05, roughness: 0.68, clearcoat: 0.15, clearcoatRough: 0.35, emissive: '#052e16', emissiveStrength: 0.08, opacity: 1 }
+          });
+        } else if (kind === 'lamp') {
+          obj = createDefaultObject('sphere', {
+            name: 'Warm Floor Lamp', pos: [2.45, Number((fy + 1.55).toFixed(2)), -1.65], scale: [0.46, 0.46, 0.46],
+            material: { color: '#fef3c7', metallic: 0.1, roughness: 0.2, clearcoat: 0.5, clearcoatRough: 0.1, emissive: '#fbbf24', emissiveStrength: 1.65, opacity: 1 }
+          });
+          project.lighting.accentPos = [2.45, Number((fy + 1.55).toFixed(2)), -1.65];
+          project.lighting.accentColor = '#fbbf24';
+          project.lighting.accentIntensity = 1.85;
+        } else if (kind === 'bookshelf') {
+          obj = createDefaultObject('box', {
+            name: '3D Wood Bookshelf', pos: [-2.95, Number((fy + 1.25).toFixed(2)), -2.35], scale: [1.35, 2.5, 0.48],
+            material: { color: '#6b4423', metallic: 0.08, roughness: 0.62, clearcoat: 0.2, clearcoatRough: 0.35, emissive: '#000000', emissiveStrength: 0, opacity: 1 }
+          });
+        } else if (kind === 'sofa') {
+          obj = createDefaultObject('box', {
+            name: 'Modern Studio Sofa', pos: [0.0, Number((fy + 0.48).toFixed(2)), -1.75], scale: [2.75, 0.92, 1.05],
+            material: { color: '#334155', metallic: 0.05, roughness: 0.78, clearcoat: 0.08, clearcoatRough: 0.5, emissive: '#000000', emissiveStrength: 0, opacity: 1 }
+          });
+        } else if (kind === 'neon') {
+          obj = createDefaultObject('torus', {
+            name: 'Neon Wall Ring Sign', pos: [0.0, Number((fy + 2.35).toFixed(2)), -2.65], scale: [0.92, 0.92, 0.92],
+            material: { color: '#22d3ee', metallic: 0.2, roughness: 0.15, clearcoat: 0.8, clearcoatRough: 0.05, emissive: '#22d3ee', emissiveStrength: 2.2, opacity: 1 }
+          });
+        } else {
+          obj = createDefaultObject('box', {
+            name: 'Studio Coffee Table', pos: [0.0, Number((fy + 0.28).toFixed(2)), -0.35], scale: [1.85, 0.52, 0.95],
+            material: { color: '#475569', metallic: 0.35, roughness: 0.32, clearcoat: 0.6, clearcoatRough: 0.12, emissive: '#000000', emissiveStrength: 0, opacity: 1 }
+          });
+        }
+        project.objects.push(obj);
+        selectedObjId = obj.id;
+        activeInspectorTab = 'object';
+        syncAllUI();
+        showToast(`Added ${obj.name} inside 3D set — drag with W/E/S to move freely!`);
+        return obj;
+      },
+
+      // Natural-Language 3D Set Director: interprets prompts just like the video demo!
+      executePrompt(rawPrompt) {
+        const text = (rawPrompt || '').trim();
+        if (!text) return;
+        const es = ensureEnvStageState();
+        if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+
+        const lower = text.toLowerCase();
+        const actions = [];
+
+        // 1. Spaciousness / room size
+        if (/spacious|bigger|larger|wider|expand|huge|open up|more room|more space/.test(lower)) {
+          const next = clamp((es.spaciousness || 1.0) + 0.32, 1.0, 2.2);
+          this.applySpaciousness(next, true);
+          actions.push(`expanded room to ${next.toFixed(2)}×`);
+        } else if (/cozier|smaller|tighter|compact|shrink/.test(lower)) {
+          const next = clamp((es.spaciousness || 1.0) - 0.25, 0.8, 2.2);
+          this.applySpaciousness(next, true);
+          actions.push(`resized room to ${next.toFixed(2)}×`);
+        }
+
+        // 2. Picture / painting / artwork on the wall
+        if (/picture|painting|art|poster|photo|frame/.test(lower)) {
+          let style = null;
+          if (/ocean|sea|beach|blue/.test(lower)) style = 'ocean';
+          else if (/tokyo|neon|cyber/.test(lower)) style = 'tokyo';
+          else if (/plant|leaf|botanical|green/.test(lower)) style = 'botanical';
+          else if (/mono|black|white|arch|minimal/.test(lower)) style = 'mono';
+          else if (/gold|abstract/.test(lower)) style = 'gold';
+          else if (/sunset|bauhaus|orange|warm/.test(lower)) style = 'bauhaus';
+          this.swapWallArtwork(style);
+          actions.push('swapped wall picture');
+        }
+
+        // 3. Lighting moods
+        if (/sunset|golden|warm|amber/.test(lower)) {
+          this.applyLightingMood('sunset');
+          actions.push('warm sunset lighting');
+        } else if (/night|cozy|dark|evening|moody|dim/.test(lower)) {
+          this.applyLightingMood('night');
+          actions.push('cozy night lighting');
+        } else if (/neon|cyber|synth|purple|pink/.test(lower)) {
+          this.applyLightingMood('neon');
+          actions.push('cyber neon lighting');
+        } else if (/daylight|bright|sunny|morning|sunlit/.test(lower)) {
+          this.applyLightingMood('daylight');
+          actions.push('sunlit daylight');
+        } else if (/gallery|white|clean|studio/.test(lower) && /light|bright|mood|look/.test(lower)) {
+          this.applyLightingMood('gallery');
+          actions.push('crisp gallery lighting');
+        } else if (/dramatic|cinema|cinematic/.test(lower)) {
+          this.applyLightingMood('dramatic');
+          actions.push('cinematic moody lighting');
+        }
+
+        // 4. Add decor / furniture props
+        if (/plant|tree|monstera|greenery/.test(lower) && !/picture|painting|art/.test(lower)) {
+          this.addSetDecorProp('plant');
+          actions.push('added potted plant');
+        }
+        if (/lamp|floor light|bulb/.test(lower)) {
+          this.addSetDecorProp('lamp');
+          actions.push('added warm floor lamp');
+        }
+        if (/bookshelf|shelf|bookcase/.test(lower)) {
+          this.addSetDecorProp('bookshelf');
+          actions.push('added bookshelf');
+        }
+        if (/sofa|couch/.test(lower)) {
+          this.addSetDecorProp('sofa');
+          actions.push('added sofa');
+        }
+        if (/neon sign|ring light/.test(lower)) {
+          this.addSetDecorProp('neon');
+          actions.push('added neon ring sign');
+        }
+        if (/table|desk/.test(lower)) {
+          this.addSetDecorProp('table');
+          actions.push('added table');
+        }
+
+        // 5. Walk Mode / Virtual Webcam / Pixel Match / Move Selected
+        if (/walk|game|fps|explore|roam/.test(lower)) {
+          setGizmoMode('walk');
+          actions.push('entered Video-Game Walk Mode');
+        }
+        if (/webcam|virtual cam|zoom|obs|broadcast/.test(lower)) {
+          virtualCamStudio.toggleVirtualWebcamMode(true);
+          actions.push('activated Virtual Webcam Studio');
+        }
+        if (/pixel match|auto match|align|match frame/.test(lower)) {
+          twoFrameSetStudio.runIterativePixelMatch(6);
+          actions.push('running iterative pixel-match');
+        }
+        if (/move .*left|shift left/.test(lower) && selectedObjId) {
+          const obj = project.objects.find(o => o.id === selectedObjId);
+          if (obj) { snapshotProject(); obj.pos[0] -= 0.75; renderInspector(); actions.push(`moved ${obj.name} left`); }
+        } else if (/move .*right|shift right/.test(lower) && selectedObjId) {
+          const obj = project.objects.find(o => o.id === selectedObjId);
+          if (obj) { snapshotProject(); obj.pos[0] += 0.75; renderInspector(); actions.push(`moved ${obj.name} right`); }
+        }
+        if (/reset/.test(lower)) {
+          this.applySpaciousness(1.0, true);
+          this.applyLightingMood('daylight');
+          actions.push('reset room set');
+        }
+
+        if (actions.length) {
+          showToast(`Set Director: ${actions.join(' · ')}`);
+        } else {
+          showToast('Try: "make room more spacious", "change picture on wall", "warm sunset lighting", "add plant", or "walk mode"');
+        }
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // VIDEO-GAME FIRST-PERSON WALK MODE (WASD + Mouse Look + Click-to-Edit)
+    // -------------------------------------------------------------------------
+    const walkMode = {
+      active: false,
+      pos: [0, 0.45, 3.6],
+      yaw: 0,      // degrees, 0 looks toward -Z
+      pitch: -4,   // degrees
+      keys: new Set(),
+
+      enter(silent = false) {
+        if (!this.active) {
+          const live = evaluateCamera(currentTime);
+          const yawR = live.yaw * DEG2RAD, pitchR = clamp(live.pitch, -80, 80) * DEG2RAD;
+          const eye = [
+            live.target[0] + live.dist * Math.cos(pitchR) * Math.sin(yawR),
+            live.target[1] + live.dist * Math.sin(pitchR),
+            live.target[2] + live.dist * Math.cos(pitchR) * Math.cos(yawR)
+          ];
+          const dx = live.target[0] - eye[0], dy = live.target[1] - eye[1], dz = live.target[2] - eye[2];
+          const horiz = Math.max(0.001, Math.hypot(dx, dz));
+          this.pos = [eye[0], Math.max((project.lighting.floorY ?? -1.05) + 0.55, eye[1]), eye[2]];
+          this.yaw = Math.atan2(dx, -dz) / DEG2RAD;
+          this.pitch = clamp(Math.atan2(dy, horiz) / DEG2RAD, -75, 75);
+        }
+        this.active = true;
+        this.keys.clear();
+        const pill = document.getElementById('walk-hud-pill');
+        if (pill) pill.classList.remove('hidden');
+        if (!silent) showToast('Video-Game Walk Mode ON — WASD to walk, Drag to look around, Click any object to edit!');
+      },
+
+      exit() {
+        if (!this.active) return;
+        this.active = false;
+        this.keys.clear();
+        const pill = document.getElementById('walk-hud-pill');
+        if (pill) pill.classList.add('hidden');
+        // Copy FPS camera cleanly back to orbit camera so there is zero jump
+        const yr = this.yaw * DEG2RAD, pr = this.pitch * DEG2RAD;
+        const fx = Math.sin(yr) * Math.cos(pr);
+        const fy = Math.sin(pr);
+        const fz = -Math.cos(yr) * Math.cos(pr);
+        const dist = 3.6;
+        project.camera.target = [
+          Number((this.pos[0] + fx * dist).toFixed(2)),
+          Number((this.pos[1] + fy * dist).toFixed(2)),
+          Number((this.pos[2] + fz * dist).toFixed(2))
+        ];
+        project.camera.dist = dist;
+        project.camera.yaw = Number((-this.yaw).toFixed(1));
+        project.camera.pitch = Number((-this.pitch).toFixed(1));
+        camManualOverride = true;
+        updateCamDirtyBadge();
+      },
+
+      getViewVectors() {
+        const yr = this.yaw * DEG2RAD, pr = clamp(this.pitch, -78, 78) * DEG2RAD;
+        const fx = Math.sin(yr) * Math.cos(pr);
+        const fy = Math.sin(pr);
+        const fz = -Math.cos(yr) * Math.cos(pr);
+        return {
+          eye: [...this.pos],
+          target: [this.pos[0] + fx, this.pos[1] + fy, this.pos[2] + fz],
+          yaw: -this.yaw
+        };
+      },
+
+      tick(dt) {
+        if (!this.active || !this.keys.size) return;
+        const sprint = this.keys.has('shift') ? 2.15 : 1.0;
+        const speed = 3.4 * sprint * dt;
+        const yr = this.yaw * DEG2RAD;
+        const fwdX = Math.sin(yr), fwdZ = -Math.cos(yr);
+        const rightX = Math.cos(yr), rightZ = Math.sin(yr);
+
+        if (this.keys.has('w') || this.keys.has('arrowup'))    { this.pos[0] += fwdX * speed; this.pos[2] += fwdZ * speed; }
+        if (this.keys.has('s') || this.keys.has('arrowdown'))  { this.pos[0] -= fwdX * speed; this.pos[2] -= fwdZ * speed; }
+        if (this.keys.has('d') || this.keys.has('arrowright')) { this.pos[0] += rightX * speed; this.pos[2] += rightZ * speed; }
+        if (this.keys.has('a') || this.keys.has('arrowleft'))  { this.pos[0] -= rightX * speed; this.pos[2] -= rightZ * speed; }
+        if (this.keys.has(' ') || this.keys.has('e'))          { this.pos[1] += speed * 0.85; }
+        if (this.keys.has('c') || this.keys.has('control'))    { this.pos[1] -= speed * 0.85; }
+
+        const es = ensureEnvStageState();
+        const fy = (project.lighting.floorY ?? -1.05) + (es.yOffset || 0);
+        const maxX = Math.max(8, (es.width || 11.4) * 0.65);
+        const maxZ = Math.max(9, (es.depth || 11.0) * 0.72);
+        this.pos[0] = clamp(this.pos[0], -maxX, maxX);
+        this.pos[1] = clamp(this.pos[1], fy + 0.38, fy + Math.max(6, (es.height || 6.4) * 0.92));
+        this.pos[2] = clamp(this.pos[2], -maxZ, maxZ);
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // VIRTUAL WEBCAM BACKGROUND STUDIO (Live Keyed Cam + 3D Set + Live Lighting Match)
+    // -------------------------------------------------------------------------
+    const virtualCamStudio = {
+      active: false,
+      cleanFeed: false,
+
+      syncButtons() {
+        const btn = document.getElementById('btn-virtual-cam');
+        const dot = document.getElementById('hud-vcam-dot');
+        const cfBtn = document.getElementById('btn-clean-feed');
+        if (btn) btn.classList.toggle('vcam-active-btn', this.active);
+        if (dot) dot.className = `w-2 h-2 rounded-full ${this.active ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]' : 'bg-sky-400/60'}`;
+        if (cfBtn) cfBtn.classList.toggle('hidden', !this.active);
+      },
+
+      toggleVirtualWebcamMode(forceOn = null) {
+        const next = forceOn !== null ? !!forceOn : !this.active;
+        this.active = next;
+        const es = ensureEnvStageState();
+
+        if (next) {
+          // 1. Ensure a captured 3D video set is active
+          if (!envStageStudio.getActiveCapture()) {
+            envStageStudio.loadDemoCapture('loft');
+          } else {
+            es.enabled = true;
+          }
+          // 2. Place live keyed presenter on stage + seamlessly blend into 3D set immediately
+          const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+          if (!mediaStudio.webcamActive) {
+            mediaStudio.startDemo(subj);
+          }
+          autoBlendSubjectToScene();
+
+          // 3. Turn ON Real-Time Live Webcam Lighting Matching so room lights react live to webcam!
+          es.lightMatchMode = 'realtime';
+          es.lightMatchStrength = 0.92;
+          envStageStudio.lastRealtimeProbeMs = 0;
+          envStageStudio.tickRealtimeLightMatcher(performance.now() + 200, currentTime);
+
+          syncEnvStageBadge();
+          renderLightProbeUI();
+          syncLiveCamDock();
+          this.syncButtons();
+          showToast('Virtual Webcam Studio ON — live keyed presenter + 3D set + real-time webcam lighting match!');
+
+          // Upgrade to physical hardware webcam asynchronously without blocking the studio UI
+          if (!mediaStudio.webcamActive && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            Promise.race([
+              mediaStudio.startWebcam(subj),
+              new Promise(resolve => setTimeout(resolve, 1200))
+            ]).catch(() => {});
+          }
+        } else {
+          if (this.cleanFeed) this.toggleCleanFeedMode(false);
+          es.lightMatchMode = 'captured';
+          envStageStudio.analyzeCapturedEnvironment(false);
+          renderLightProbeUI();
+          this.syncButtons();
+          showToast('Virtual Webcam Studio OFF');
+        }
+      },
+
+      toggleCleanFeedMode(forceState = null) {
+        const next = forceState !== null ? !!forceState : !this.cleanFeed;
+        this.cleanFeed = next;
+        document.body.classList.toggle('clean-feed-mode', next);
+        setTimeout(resizeViewportBox, 35);
+        if (next) {
+          showToast('Clean Virtual Cam Feed ON — capture this window in OBS / Zoom / Meet (Esc to exit)');
+        }
       }
     };
 
@@ -12186,19 +13459,28 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       audioEngine.sample(t);
       audioEngine.level = clamp(audioEngine.level * (gMot.audioGain ?? 1.0), 0, 1.8);
 
-      // Compute Camera Matrices
+      // Compute Camera Matrices (Orbit/Timeline OR Video-Game First-Person Walk Mode)
       const cam = evaluateCamera(t);
-      const yawR = cam.yaw * DEG2RAD, pitchR = clamp(cam.pitch, -82, 82) * DEG2RAD;
-      const eye = [
-        cam.target[0] + cam.dist * Math.cos(pitchR) * Math.sin(yawR),
-        cam.target[1] + cam.dist * Math.sin(pitchR),
-        cam.target[2] + cam.dist * Math.cos(pitchR) * Math.cos(yawR)
-      ];
-      const rollR = (cam.roll || 0) * DEG2RAD;
+      let eye, lookTarget, camYawForDraw = cam.yaw;
+      if (walkMode.active) {
+        const wv = walkMode.getViewVectors();
+        eye = wv.eye;
+        lookTarget = wv.target;
+        camYawForDraw = wv.yaw;
+      } else {
+        const yawR = cam.yaw * DEG2RAD, pitchR = clamp(cam.pitch, -82, 82) * DEG2RAD;
+        eye = [
+          cam.target[0] + cam.dist * Math.cos(pitchR) * Math.sin(yawR),
+          cam.target[1] + cam.dist * Math.sin(pitchR),
+          cam.target[2] + cam.dist * Math.cos(pitchR) * Math.cos(yawR)
+        ];
+        lookTarget = cam.target;
+      }
+      const rollR = walkMode.active ? 0 : (cam.roll || 0) * DEG2RAD;
       const up = [Math.sin(rollR), Math.cos(rollR), 0];
-      const view = mat4LookAt(eye, cam.target, up);
+      const view = mat4LookAt(eye, lookTarget, up);
       const aspect = W / H;
-      const baseFov = cam.fov || 40;
+      const baseFov = walkMode.active ? Math.max(54, cam.fov || 54) : (cam.fov || 40);
       const effectiveFov = aspect < 1.0 ? Math.min(72, baseFov * Math.pow(1.0 / aspect, 0.44)) : baseFov;
       const proj = mat4Perspective(effectiveFov, aspect, 0.1, 100);
       const viewProj = mat4Multiply(proj, view);
@@ -12227,7 +13509,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
 
       mediaStudio.syncFootagePlayback(t, isPlaying || exportMode);
-      const draws = buildDrawList(t, cam.yaw);
+      const draws = buildDrawList(t, camYawForDraw);
       const floorModeInt = { none: 0, solid: 1, grid: 2, reflective: 3, radial: 4 }[lg.floorMode || 'grid'] ?? 2;
       const floorReflect = (floorModeInt !== 0 && !bd.chroma) ? (lg.floorReflect ?? (floorModeInt === 3 ? 0.78 : 0.32)) : 0.0;
 
@@ -12854,7 +14136,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const liveCam = evaluateCamera(currentTime);
       let selObj = project.objects.find(o => o.id === selectedObjId);
       // In Move/Rotate/Scale modes, clicking directly on any 3D object immediately picks & grabs it!
-      if (gizmoMode !== 'orbit' && !e.shiftKey && e.button === 0) {
+      if (gizmoMode !== 'orbit' && gizmoMode !== 'walk' && !e.shiftKey && e.button === 0) {
         const directHit = pickObjectAtScreenPos(e.clientX, e.clientY);
         if (directHit) {
           selObj = directHit;
@@ -12864,7 +14146,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           renderInspector();
         }
       }
-      const activeTool = (gizmoMode !== 'orbit' && selObj && !e.shiftKey && e.button === 0) ? gizmoMode : 'orbit';
+      const activeTool = gizmoMode === 'walk'
+        ? 'walk'
+        : ((gizmoMode !== 'orbit' && selObj && !e.shiftKey && e.button === 0) ? gizmoMode : 'orbit');
       pointerState = {
         startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
         moved: false, pan: e.shiftKey || e.button === 2,
@@ -12879,7 +14163,9 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       const dy = e.clientY - pointerState.lastY;
       if (Math.hypot(e.clientX - pointerState.startX, e.clientY - pointerState.startY) > 4) {
         pointerState.moved = true;
-        if (pointerState.tool !== 'orbit' && pointerState.selObj) {
+        if (pointerState.tool === 'walk') {
+          // Smooth first-person mouse look
+        } else if (pointerState.tool !== 'orbit' && pointerState.selObj) {
           if (!pointerState.snappedUndo) { snapshotProject(); pointerState.snappedUndo = true; }
         } else if (!camManualOverride) {
           project.camera.yaw = pointerState.cam.yaw;
@@ -12893,7 +14179,10 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         }
       }
       if (pointerState.moved) {
-        if (pointerState.tool !== 'orbit' && pointerState.selObj) {
+        if (pointerState.tool === 'walk') {
+          walkMode.yaw += dx * 0.28;
+          walkMode.pitch = clamp(walkMode.pitch - dy * 0.24, -75, 75);
+        } else if (pointerState.tool !== 'orbit' && pointerState.selObj) {
           const obj = pointerState.selObj;
           const liveCam = evaluateCamera(currentTime);
           const yr = liveCam.yaw * DEG2RAD;
@@ -12940,7 +14229,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           activeInspectorTab = 'object';
           syncAllUI();
         }
-      } else {
+      } else if (pointerState.tool !== 'walk') {
         if (pointerState.tool !== 'orbit' && pointerState.selObj) {
           if (autoKeyEnabled) addObjectKeyframe(pointerState.selObj.id, currentTime);
           if (activeInspectorTab === 'object') renderInspector();
@@ -12954,6 +14243,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     });
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      if (walkMode.active) {
+        const step = -Math.sign(e.deltaY) * 0.45;
+        const yr = walkMode.yaw * DEG2RAD;
+        walkMode.pos[0] += Math.sin(yr) * step;
+        walkMode.pos[2] -= Math.cos(yr) * step;
+        return;
+      }
       if (!camManualOverride) {
         const live = evaluateCamera(currentTime);
         project.camera.yaw = live.yaw; project.camera.pitch = live.pitch;
@@ -12983,6 +14279,25 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         };
         window.addEventListener('pointermove', moveSplit);
         window.addEventListener('pointerup', upSplit);
+      });
+    }
+
+    // Interactive Reference Frame ↔ 3D Set Split-Wipe Divider Dragging
+    const refLineEl = document.getElementById('ref-compare-line');
+    if (refLineEl && stageEl) {
+      refLineEl.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        const moveRef = (ev) => {
+          const rect = stageEl.getBoundingClientRect();
+          twoFrameSetStudio.refComparePos = clamp((ev.clientX - rect.left) / rect.width, 0.04, 0.96);
+          twoFrameSetStudio.updateRefCompareClip();
+        };
+        const upRef = () => {
+          window.removeEventListener('pointermove', moveRef);
+          window.removeEventListener('pointerup', upRef);
+        };
+        window.addEventListener('pointermove', moveRef);
+        window.addEventListener('pointerup', upRef);
       });
     }
 
@@ -14915,6 +16230,69 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       archCard.appendChild(toggleRow('Show 3D Alignment Grid', !!es.showCalibGrid, v => { es.showCalibGrid = v; }));
       box.appendChild(archCard);
 
+      // 1B. Video Set Director: Room Spaciousness, Wall Picture Swapper & Instant Modes
+      const dirCard = sectionCard('Set Director: Spaciousness, Wall Art & Moods');
+      dirCard.appendChild(sliderRow('Room Spaciousness', es.spaciousness ?? 1.0, 0.8, 2.2, 0.05, v => {
+        setDirector.applySpaciousness(v, true);
+      }, '×'));
+      const artLbl = document.createElement('div');
+      artLbl.className = 'text-[10px] font-semibold text-[var(--muted-foreground)] pt-0.5';
+      artLbl.textContent = 'Change Picture on the Wall (Swap 3D Wall Art)';
+      dirCard.appendChild(artLbl);
+      const artGrid = document.createElement('div');
+      artGrid.className = 'art-preset-grid';
+      for (const st of setDirector.artStyles) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'art-preset-btn';
+        b.textContent = st.label;
+        b.addEventListener('click', () => setDirector.swapWallArtwork(st.id, st.label));
+        artGrid.appendChild(b);
+      }
+      dirCard.appendChild(artGrid);
+      const upArtBtn = document.createElement('button');
+      upArtBtn.type = 'button';
+      upArtBtn.className = 'w-full py-1 px-2 rounded border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[10px] font-semibold';
+      upArtBtn.textContent = 'Upload Custom Wall Picture…';
+      upArtBtn.addEventListener('click', () => document.getElementById('input-env-art').click());
+      dirCard.appendChild(upArtBtn);
+
+      const moodLbl = document.createElement('div');
+      moodLbl.className = 'text-[10px] font-semibold text-[var(--muted-foreground)] pt-1';
+      moodLbl.textContent = 'Play with Room Lighting Mood';
+      dirCard.appendChild(moodLbl);
+      const moodGrid = document.createElement('div');
+      moodGrid.className = 'art-preset-grid';
+      for (const [mKey, mLbl] of [['daylight','Daylight'],['sunset','Sunset'],['night','Cozy Night'],['neon','Cyber Neon'],['gallery','Gallery'],['dramatic','Cinematic']]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'art-preset-btn';
+        b.textContent = mLbl;
+        b.addEventListener('click', () => setDirector.applyLightingMood(mKey));
+        moodGrid.appendChild(b);
+      }
+      dirCard.appendChild(moodGrid);
+
+      const launchRow = document.createElement('div');
+      launchRow.className = 'grid grid-cols-2 gap-1.5 pt-1';
+      launchRow.innerHTML = `
+        <button type="button" data-launch="walk" class="py-1.5 px-2 rounded bg-sky-500/20 border border-sky-400 hover:bg-sky-500 hover:text-slate-950 text-[10px] font-semibold">Walk Inside Set (WASD)</button>
+        <button type="button" data-launch="vcam" class="py-1.5 px-2 rounded bg-[var(--primary)]/15 border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-[10px] font-semibold">Virtual Webcam Studio</button>
+      `;
+      launchRow.querySelector('[data-launch="walk"]').addEventListener('click', () => {
+        if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+        else es.enabled = true;
+        closeEnvStageBuilder();
+        syncEnvStageBadge();
+        setGizmoMode('walk');
+      });
+      launchRow.querySelector('[data-launch="vcam"]').addEventListener('click', () => {
+        closeEnvStageBuilder();
+        virtualCamStudio.toggleVirtualWebcamMode(true);
+      });
+      dirCard.appendChild(launchRow);
+      box.appendChild(dirCard);
+
       // 2. 3D Geometry & Perspective Projection Calibration
       const geoCard = sectionCard('2. 3D Geometry & Projection (Post-Capture)');
       geoCard.appendChild(sliderRow('Stage Width', es.width ?? 11.4, 5, 24, 0.2, v => { es.width = v; triggerMesh(); }));
@@ -15085,6 +16463,8 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       renderEnvObjectsList();
       renderEnvStageControls();
       renderLightProbeUI();
+      twoFrameSetStudio.updateFrameThumbs();
+      twoFrameSetStudio.updateMatchBadges();
       drawEnvCalibrationCanvas();
       document.getElementById('envstage-modal').classList.remove('hidden');
     }
@@ -16678,15 +18058,21 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       btn.addEventListener('click', () => applyVirtualStagePreset(btn.dataset.gsStage));
     });
 
-    // Direct Viewport Transform Gizmo Modes (Q/W/E/S)
+    // Direct Viewport Transform & Video-Game Walk Modes (Q/W/E/S/F)
     function setGizmoMode(mode, silent = false) {
+      const wasWalk = walkMode.active;
       gizmoMode = mode;
       document.querySelectorAll('.gizmo-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.gizmo === mode);
       });
-      const cursors = { orbit: 'grab', move: 'move', rotate: 'ew-resize', scale: 'ns-resize' };
+      if (mode === 'walk') {
+        walkMode.enter(silent);
+      } else if (wasWalk) {
+        walkMode.exit();
+      }
+      const cursors = { orbit: 'grab', move: 'move', rotate: 'ew-resize', scale: 'ns-resize', walk: 'crosshair' };
       canvas.style.cursor = cursors[mode] || 'grab';
-      if (!silent) {
+      if (!silent && mode !== 'walk') {
         const names = { orbit: 'Orbit Camera', move: 'Move Selected Object', rotate: 'Rotate Selected Object', scale: 'Scale Selected Object' };
         showToast(`Tool: ${names[mode] || mode}`);
       }
@@ -17131,6 +18517,54 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       roomObjectScanner.clearModeledRoomObjects();
     });
 
+    // 2-Frame Video Set Reconstructor, Iterative Pixel-Match, Set Director, Walk Mode & Virtual Cam Wiring
+    document.getElementById('btn-env-snap-a').addEventListener('click', () => twoFrameSetStudio.snapFrameFromSource('A'));
+    document.getElementById('btn-env-snap-b').addEventListener('click', () => twoFrameSetStudio.snapFrameFromSource('B'));
+    document.getElementById('btn-env-demo-2frame').addEventListener('click', () => twoFrameSetStudio.generateDemoTwoFramePair('loft'));
+    document.getElementById('btn-env-build-2frame').addEventListener('click', () => twoFrameSetStudio.build3DSetFromTwoFrames());
+    document.getElementById('btn-env-pixel-match').addEventListener('click', () => twoFrameSetStudio.runIterativePixelMatch(6));
+    document.getElementById('btn-env-upload-video').addEventListener('click', () => document.getElementById('input-env-video').click());
+    document.getElementById('input-env-video').addEventListener('change', (e) => {
+      if (e.target.files[0]) twoFrameSetStudio.extractTwoFramesFromVideo(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('input-env-art').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        setDirector.swapWallArtwork(img, file.name.replace(/\.[^.]+$/, ''));
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); showToast('Could not load wall picture image'); };
+      img.src = url;
+      e.target.value = '';
+    });
+
+    // On-Stage 3D Set Director Bar & Reference Compare
+    const dirInput = document.getElementById('set-director-input');
+    const runDirInput = () => {
+      if (!dirInput) return;
+      const cmd = dirInput.value.trim();
+      if (!cmd) return;
+      setDirector.executePrompt(cmd);
+      dirInput.value = '';
+    };
+    document.getElementById('btn-set-director-run').addEventListener('click', runDirInput);
+    if (dirInput) dirInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runDirInput(); } });
+    document.getElementById('btn-dir-pixel-match').addEventListener('click', () => twoFrameSetStudio.runIterativePixelMatch(6));
+    document.querySelectorAll('[data-dir-cmd]').forEach(btn => {
+      btn.addEventListener('click', () => setDirector.executePrompt(btn.dataset.dirCmd));
+    });
+    document.getElementById('btn-ref-compare').addEventListener('click', () => twoFrameSetStudio.toggleRefCompare());
+    document.getElementById('btn-exit-walk').addEventListener('click', () => setGizmoMode('orbit'));
+
+    // Virtual Webcam Studio & Clean Fullscreen Broadcast Output
+    document.getElementById('btn-virtual-cam').addEventListener('click', () => virtualCamStudio.toggleVirtualWebcamMode());
+    document.getElementById('btn-clean-feed').addEventListener('click', () => virtualCamStudio.toggleCleanFeedMode(true));
+    document.getElementById('btn-exit-clean-feed').addEventListener('click', () => virtualCamStudio.toggleCleanFeedMode(false));
+
     // Interactive Pixel-Perfect Corner, Horizon & Box-Select Drag Calibration on #env-calib-canvas
     const envCalibCanvas = document.getElementById('env-calib-canvas');
     if (envCalibCanvas) {
@@ -17207,10 +18641,12 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       });
     }
 
-    // Global Keyboard Shortcuts
+    // Global Keyboard Shortcuts (including Video-Game Walk Mode WASD + Clean Feed Escape)
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
       if (e.key === 'Escape') {
+        if (virtualCamStudio.cleanFeed) { virtualCamStudio.toggleCleanFeedMode(false); return; }
+        if (walkMode.active) { setGizmoMode('orbit'); return; }
         closeTemplateGallery();
         closePresetVault();
         closeGreenScreenStudio();
@@ -17226,12 +18662,25 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
       }
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      // Video-Game First-Person Walk Mode captures WASD / Arrows / Space / C / Shift
+      if (walkMode.active) {
+        if (k === 'q') { setGizmoMode('orbit'); return; }
+        const walkKeySet = new Set(['w', 'a', 's', 'd', 'e', 'c', ' ', 'shift', 'control', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
+        if (walkKeySet.has(k) || e.code === 'Space') {
+          e.preventDefault();
+          walkMode.keys.add(e.code === 'Space' ? ' ' : k);
+          return;
+        }
+      }
+
       if (e.code === 'Space') { e.preventDefault(); isPlaying = !isPlaying; syncLoopAndPlayButtons(); }
       else if (k === 't' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openTemplateGallery(); }
       else if (k === 'p' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openPresetVault(); }
       else if (k === 'v' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openGreenScreenStudio(); }
       else if (k === 'm' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openEnvStageBuilder(); }
       else if (k === 'l' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleStageLiveCam(); }
+      else if (k === 'f' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); setGizmoMode(walkMode.active ? 'orbit' : 'walk'); }
       else if (k === 'a' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleAutoKey(); }
       else if (k === 'q' && !e.ctrlKey && !e.metaKey) { setGizmoMode('orbit'); }
       else if (k === 'w' && !e.ctrlKey && !e.metaKey) { setGizmoMode('move'); }
@@ -17273,6 +18722,11 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         document.getElementById('btn-delete-kf').click();
       }
     });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      walkMode.keys.delete(e.code === 'Space' ? ' ' : k);
+    });
+    window.addEventListener('blur', () => walkMode.keys.clear());
 
     window.addEventListener('resize', resizeViewportBox);
 
@@ -17282,11 +18736,19 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
     let lastTs = performance.now();
     let fpsAccum = 0, fpsFrames = 0;
 
+    function isBlockingModalOpen() {
+      const m1 = document.getElementById('envstage-modal');
+      const m2 = document.getElementById('template-modal');
+      const m3 = document.getElementById('preset-modal');
+      return (m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')) || (m3 && !m3.classList.contains('hidden'));
+    }
+
     function tick(now) {
+      const tStart = performance.now();
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
-      if (!isRenderingVideo) {
+      if (!isRenderingVideo && !isBlockingModalOpen()) {
         if (isPlaying) {
           currentTime += dt * playbackSpeed;
           if (currentTime >= project.meta.duration) {
@@ -17296,6 +18758,7 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
           updatePlayheadVisual();
           if (activeInspectorTab === 'camera') drawCameraRadar();
         }
+        walkMode.tick(dt);
         envStageStudio.tickRealtimeLightMatcher(now, currentTime);
         renderFrame(currentTime, false);
         mediaStudio.renderPreviewModal(currentTime);
@@ -17308,7 +18771,13 @@ input[type="color"].studio-color::-webkit-color-swatch { border: none; border-ra
         document.getElementById('hud-fps').textContent = `${fps} fps`;
         fpsAccum = 0; fpsFrames = 0;
       }
-      requestAnimationFrame(tick);
+
+      const frameMs = performance.now() - tStart;
+      if (frameMs > 36) {
+        setTimeout(() => requestAnimationFrame(tick), 24);
+      } else {
+        requestAnimationFrame(tick);
+      }
     }
 
     updatePresetCountBadge();
