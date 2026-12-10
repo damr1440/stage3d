@@ -1156,6 +1156,85 @@ body.clean-feed-mode .clean-feed-exit {
   gap: 0.4rem;
 }
 
+/* Google Gemini Multimodal AI Studio */
+.gemini-btn {
+  border: 1px solid rgba(139, 92, 246, 0.75) !important;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.22)) !important;
+  color: var(--foreground);
+}
+.gemini-btn:hover {
+  border-color: #a78bfa !important;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.26), rgba(139, 92, 246, 0.34)) !important;
+}
+.gemini-btn.connected {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.32);
+}
+.gemini-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #a78bfa;
+  flex-shrink: 0;
+}
+.gemini-dot.connected {
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+.gemini-dot.busy {
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+.gemini-hero-btn {
+  background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #06b6d4);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+.gemini-hero-btn:hover { opacity: 0.94; }
+.gemini-pill {
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(167, 139, 250, 0.7);
+  background: rgba(124, 58, 237, 0.18);
+  color: #c4b5fd;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gemini-pill.connected {
+  border-color: rgba(52, 211, 153, 0.75);
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+#gemini-modal.hidden { display: none !important; }
+#gemini-modal { background: rgba(0, 0, 0, 0.68); }
+.gemini-dialog {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+}
+.gemini-log-box {
+  height: 118px;
+  overflow-y: auto;
+  background: #070a10;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.gemini-log-line {
+  padding: 0.12rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] text-xs select-none min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
@@ -1384,6 +1463,11 @@ body.clean-feed-mode .clean-feed-exit {
           <button id="btn-clean-feed" title="Clean Fullscreen Virtual Cam Output (for OBS / Zoom / Meet Window Capture, Esc to exit)" class="hidden px-2 py-1 rounded-md bg-sky-500/20 border border-sky-400 text-[11px] font-semibold text-sky-400 shadow-sm transition-colors">
             Clean Feed
           </button>
+          <!-- Google Gemini Multimodal AI Studio -->
+          <button id="btn-open-gemini" title="Google Gemini AI Studio: Multimodal Background Removal, Seamless Camera-to-3D Placement, 2-Frame Room Architect & Set Director" class="gemini-btn px-2 py-1 rounded-md text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
+            <span id="gemini-status-dot" class="gemini-dot"></span>
+            <span>Gemini AI</span>
+          </button>
           <!-- Live Virtual Production Recorder -->
           <button id="btn-live-rec" title="Record Live Real-Time 3D Take with Background Removed (and 3D Camera Controls)" class="px-2 py-1 rounded-md bg-[var(--card)]/90 border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-semibold shadow-sm transition-colors flex items-center gap-1">
             <span id="hud-rec-dot" class="rec-dot"></span>
@@ -1424,16 +1508,17 @@ body.clean-feed-mode .clean-feed-exit {
         </div>
       </div>
 
-      <!-- On-Stage 3D Video Set Director Bar (Visible when a captured 3D video set is active) -->
+      <!-- On-Stage 3D Video Set Director Bar (Powered by Google Gemini + Instant Local AI) -->
       <div id="set-director-bar" class="hidden w-full shrink-0 set-director-bar space-y-1">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/70 text-[10px] font-mono font-semibold text-sky-400 shrink-0">3D SET DIRECTOR</span>
-          <input id="set-director-input" type="text" placeholder='Direct 3D set… e.g. "make room more spacious", "change wall picture", "warm sunset lighting", "add plant"' class="flex-1 min-w-[180px] bg-[var(--content)] border border-[var(--border)] rounded px-2 py-0.5 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+          <button id="dir-ai-badge" class="gemini-pill shrink-0" title="Click to connect your Google Gemini API key for full Multimodal Vision & Set Direction">GEMINI · LOCAL</button>
+          <input id="set-director-input" type="text" placeholder='Ask Gemini to direct 3D set… e.g. "make room more spacious & warm sunset", "change wall picture", "put me in set"' class="flex-1 min-w-[180px] bg-[var(--content)] border border-[var(--border)] rounded px-2 py-0.5 text-[11px] text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
           <button id="btn-set-director-run" class="px-2.5 py-0.5 rounded bg-sky-500 text-slate-950 hover:opacity-90 text-[11px] font-semibold shrink-0">Direct</button>
           <span id="hud-match-badge" class="hidden match-score-pill">Match —</span>
-          <button id="btn-dir-pixel-match" class="dir-chip" title="Iteratively auto-match 3D set exposure, color & framing to original Reference Frame A">Auto Match</button>
+          <button id="btn-dir-pixel-match" class="dir-chip" title="Iteratively auto-match 3D set exposure, color & framing to Reference Frame A (uses Gemini Vision when connected)">Vision Match</button>
         </div>
         <div class="flex items-center gap-1 overflow-x-auto">
+          <button id="btn-dir-put-me-in" class="dir-chip gemini-btn" title="1-Click Gemini Auto-Studio: Key your camera feed, place you naturally in the 3D set & live-match room lighting">Put Me In Set</button>
           <button data-dir-cmd="make room more spacious" class="dir-chip">+ More Spacious</button>
           <button data-dir-cmd="change picture on wall" class="dir-chip">Swap Wall Picture</button>
           <button data-dir-cmd="warm sunset lighting" class="dir-chip">Warm Sunset</button>
@@ -1463,6 +1548,7 @@ body.clean-feed-mode .clean-feed-exit {
             </label>
           </div>
           <div class="flex items-center gap-1 shrink-0">
+            <button id="btn-dock-gemini-key" class="dock-mode-btn gemini-btn" title="Google Gemini Auto-Key & Seamless 3D Placement: Analyzes your camera frame to remove background & blend you into the 3D set">Gemini Key</button>
             <button id="btn-dock-autoblend" class="dock-mode-btn border-[var(--primary)]/70" title="Auto-Blend Subject Lighting, Silhouette Rim, Floor Shadow & Reflection into 3D Scene">Auto-Blend</button>
             <button id="btn-dock-recplay" class="dock-mode-btn border-[var(--error)]/70" title="Play Global Timeline from 0s & Record Live Camera Feed Together">Rec+Play</button>
             <button data-dock-place="center" class="dock-place-btn dock-mode-btn" title="Center Hero on Stage">Center</button>
@@ -1476,6 +1562,7 @@ body.clean-feed-mode .clean-feed-exit {
 
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-0.5 border-t border-[var(--border)]">
           <div class="flex items-center gap-1 shrink-0">
+            <button data-dock-key="6" class="dock-key-btn dock-mode-btn gemini-btn" title="Gemini AI Person Cutout — Real-Time Spatial + Multi-Edge Background Removal (Works in Real Rooms & Green Screens!)">AI Person</button>
             <button data-dock-key="0" class="dock-key-btn dock-mode-btn active" title="Chroma Key (Green / Blue / Solid Color)">Chroma</button>
             <button data-dock-key="4" class="dock-key-btn dock-mode-btn" title="Clean Room Difference Key — No Green Screen Needed!">Clean Room</button>
             <button data-dock-key="5" class="dock-key-btn dock-mode-btn" title="Auto Smart-Key — Continuously Adapts to Perimeter Backdrop">Auto</button>
@@ -1927,9 +2014,10 @@ body.clean-feed-mode .clean-feed-exit {
         <!-- RIGHT: GPU Background Keying, Light Wrap, Crop & 3D Virtual Staging -->
         <div class="space-y-3">
           <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1 flex-wrap">
               <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">GPU Chroma Key &amp; Background Removal</span>
               <div class="flex items-center gap-1 flex-wrap">
+                <button data-gs-preset="gemini" class="gs-key-preset mini-action-btn gemini-btn">AI Person</button>
                 <button data-gs-preset="green" class="gs-key-preset mini-action-btn">Green</button>
                 <button data-gs-preset="blue" class="gs-key-preset mini-action-btn">Blue</button>
                 <button data-gs-preset="room" class="gs-key-preset mini-action-btn border-[var(--success)]/70">Clean Room</button>
@@ -1938,6 +2026,7 @@ body.clean-feed-mode .clean-feed-exit {
                 <button data-gs-preset="white" class="gs-key-preset mini-action-btn">White</button>
               </div>
             </div>
+            <button id="btn-gs-gemini-auto" type="button" class="w-full py-1.5 px-2.5 rounded-md gemini-hero-btn text-xs">✨ Gemini Auto-Key &amp; Place Me in 3D Set</button>
             <div id="gs-keyer-controls" class="space-y-2"></div>
           </div>
 
@@ -2066,6 +2155,7 @@ body.clean-feed-mode .clean-feed-exit {
               <button id="btn-env-upload-video" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[11px] font-semibold">Upload Video (2 Frames)</button>
               <button id="btn-env-demo-2frame" class="py-1.5 px-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-[11px] font-semibold">Demo 2-Frame Pair</button>
               <button id="btn-env-build-2frame" class="flex-1 py-1.5 px-2.5 rounded-md bg-sky-500 text-slate-950 hover:opacity-90 text-[11px] font-semibold">Build 3D Set from 2 Frames</button>
+              <button id="btn-env-gemini-2frame" class="py-1.5 px-2.5 rounded-md gemini-btn text-[11px] font-semibold" title="Send Frame A & Frame B to Google Gemini Multimodal Vision to calibrate 3D walls, label & model every room object, and vision-match lighting">✨ Gemini Architect</button>
             </div>
           </div>
 
@@ -2160,6 +2250,100 @@ body.clean-feed-mode .clean-feed-exit {
           <div class="p-3 border-t border-[var(--border)] bg-[var(--card)] flex items-center gap-2 shrink-0">
             <button id="btn-env-reset" class="px-3 py-2 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs font-medium">Reset Edits</button>
             <button id="btn-env-apply" class="flex-1 py-2 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Apply &amp; Enter 3D Stage</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOOGLE GEMINI MULTIMODAL AI STUDIO MODAL -->
+  <div id="gemini-modal" class="hidden fixed inset-0 z-50 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="gemini-dialog bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--sidebar)] shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="gemini-modal-dot" class="gemini-dot"></span>
+          <div class="min-w-0">
+            <h2 class="text-sm font-semibold text-[var(--foreground)] leading-tight">Google Gemini Multimodal 3D Studio</h2>
+            <p class="text-[11px] text-[var(--muted-foreground)] truncate">Real-time AI background removal, seamless camera-to-3D set placement, 2-frame room architect &amp; natural-language director</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="gemini-conn-badge" class="gemini-pill">LOCAL VISION · ADD KEY</span>
+          <button id="btn-close-gemini" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-base leading-none px-1.5">✕</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 overflow-y-auto space-y-3 bg-[var(--content)]">
+        <!-- 1. Hero 1-Click Action: Put Me In 3D Video Set -->
+        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-xs font-semibold text-[var(--foreground)]">Seamless Camera-to-3D Video Set Placement</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">Auto-keys your live camera feed with Gemini AI Person Cutout, places you naturally inside the 3D video set, and live-matches room lighting to your webcam.</div>
+            </div>
+          </div>
+          <button id="btn-gemini-hero-place" type="button" class="w-full py-2.5 px-3 rounded-lg gemini-hero-btn text-xs">✨ Put Me In 3D Video Set (Gemini Auto-Key + Blend + Live Lighting)</button>
+        </div>
+
+        <!-- 2. Google Gemini API Key & Model Setup -->
+        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Google Gemini API Connection (Stored Locally in Your Browser)</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-sky-400 hover:underline font-medium">Get Free Gemini API Key ↗</a>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <input id="gemini-api-key" type="password" placeholder="Paste Google Gemini API key (AIza…)" autocomplete="off" class="flex-1 min-w-[200px] bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+            <button id="btn-gemini-toggle-vis" type="button" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[11px] font-medium">Show</button>
+            <select id="gemini-model-select" class="bg-[var(--content)] border border-[var(--border)] rounded-md px-2 py-1.5 text-xs text-[var(--foreground)]">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Fast Vision)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Deep 3D Architect)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-gemini-save" type="button" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 text-xs font-semibold">Save &amp; Connect</button>
+              <button id="btn-gemini-test" type="button" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] hover:border-sky-400 text-xs font-semibold">Test Connection</button>
+              <button id="btn-gemini-clear" type="button" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)] text-xs font-medium">Clear</button>
+            </div>
+            <label class="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] cursor-pointer" title="Periodically re-analyze your webcam frame with Gemini Vision every 7s to keep background removal & lighting locked">
+              <input id="gemini-live-assist" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Continuous Live Assist (7s)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Direct Gemini Multimodal Studio Workflows -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-gemini-act-key" type="button" class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-sky-400 text-left space-y-0.5">
+            <div class="text-xs font-semibold text-[var(--foreground)]">1. Gemini Auto-Key My Camera</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">Analyzes live camera frame, detects person box &amp; backdrop, tunes AI Person Cutout + spill</div>
+          </button>
+          <button id="btn-gemini-act-2frame" type="button" class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-sky-400 text-left space-y-0.5">
+            <div class="text-xs font-semibold text-[var(--foreground)]">2. Gemini 2-Frame 3D Architect</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">Reconstructs 3D video set from 2 frames, labels &amp; models all movable room objects</div>
+          </button>
+          <button id="btn-gemini-act-match" type="button" class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-sky-400 text-left space-y-0.5">
+            <div class="text-xs font-semibold text-[var(--foreground)]">3. Gemini Vision Pixel-Match</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">Compares original Frame A vs live 3D set &amp; iteratively aligns lighting, color &amp; lens</div>
+          </button>
+          <button id="btn-gemini-act-blend" type="button" class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-sky-400 text-left space-y-0.5">
+            <div class="text-xs font-semibold text-[var(--foreground)]">4. Gemini Seamless Light &amp; Blend</div>
+            <div class="text-[10px] text-[var(--muted-foreground)]">Matches your webcam lighting to the 3D room, adds rim light-wrap, floor shadow &amp; reflection</div>
+          </button>
+        </div>
+
+        <!-- 4. Gemini Natural-Language 3D Set Director Prompt + Live Activity Log -->
+        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Direct Your 3D Video Set with Gemini</div>
+          <div class="flex items-center gap-1.5">
+            <input id="gemini-modal-prompt" type="text" placeholder='e.g. "Make the room more spacious, swap the wall picture to Tokyo neon, warm sunset lighting, and put me in the set"' class="flex-1 bg-[var(--content)] border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-sky-400" />
+            <button id="btn-gemini-modal-run" type="button" class="px-3 py-1.5 rounded-md gemini-hero-btn text-xs shrink-0">Run Gemini</button>
+          </div>
+          <div id="gemini-log" class="gemini-log-box">
+            <div class="gemini-log-line">✨ Gemini Studio ready. Works instantly in Local Vision mode, or paste a Google Gemini API key above for live Multimodal Vision &amp; 3D Set Direction.</div>
           </div>
         </div>
       </div>
@@ -4020,7 +4204,8 @@ body.clean-feed-mode .clean-feed-exit {
       uniform sampler2D uTex;
       uniform sampler2D uBgRefTex; // Captured empty-room clean plate for mode 4 (no green screen)
       uniform int uHasBgRef;       // 1 if clean-plate reference texture is captured
-      uniform int uKeyMode;        // 0:Chroma(YCbCr), 1:LumaDark, 2:WhiteBG, 3:FullFrame, 4:CleanRoomDiff, 5:AutoSmart
+      uniform int uKeyMode;        // 0:Chroma(YCbCr), 1:LumaDark, 2:WhiteBG, 3:FullFrame, 4:CleanRoomDiff, 5:AutoSmart, 6:GeminiAIPerson
+      uniform vec4 uPersonBox;     // (cx, cy, rx, ry) normalized UV person region calibrated by Gemini Vision
       uniform vec3 uKeyColor;      // sRGB [0..1] target key color
       uniform float uSimilarity;   // chroma/luma threshold
       uniform float uSmoothness;   // edge feather width
@@ -4137,6 +4322,54 @@ body.clean-feed-mode .clean-feed-exit {
             float lo = clamp(uSimilarity * 0.95 + uChoke * 0.25, 0.02, 0.92);
             float hi = lo + max(0.025, uSmoothness * 1.15);
             alpha *= smoothstep(lo, hi, metric);
+          }
+        } else if (!cropOut && uKeyMode == 6) {
+          // Mode 6: Gemini AI Person Cutout (Hybrid Spatial Person Prior + Multi-Edge Backdrop + Optional Clean Plate)
+          vec3 py = rgb2ycbcr(srgb);
+          vec3 ky = rgb2ycbcr(uKeyColor);
+          float dMain = length(py.yz - ky.yz) + abs(py.x - ky.x) * 0.24;
+
+          // Sample 4 perimeter room backdrop colors live to handle real-world lighting gradients
+          vec3 bgTL = rgb2ycbcr(texture(uTex, vec2(0.04, 0.93)).rgb);
+          vec3 bgTR = rgb2ycbcr(texture(uTex, vec2(0.96, 0.93)).rgb);
+          vec3 bgML = rgb2ycbcr(texture(uTex, vec2(0.04, 0.54)).rgb);
+          vec3 bgMR = rgb2ycbcr(texture(uTex, vec2(0.96, 0.54)).rgb);
+          vec3 bgSide = mix(mix(bgML, bgTL, clamp((uv.y - 0.5) * 2.0, 0.0, 1.0)),
+                            mix(bgMR, bgTR, clamp((uv.y - 0.5) * 2.0, 0.0, 1.0)), clamp(uv.x, 0.0, 1.0));
+          float dPeri = length(py.yz - bgSide.yz) + abs(py.x - bgSide.x) * 0.24;
+          float metric = min(dMain, dPeri * 1.08);
+
+          // If an empty-room clean plate is also captured, fuse it for ultra-clean real-room edges
+          if (uHasBgRef == 1) {
+            float dRoom = roomDiffMetric(srgb, texture(uBgRefTex, uv).rgb);
+            metric = max(metric, dRoom * 0.92);
+          }
+
+          // Gemini Vision calibrated person spatial envelope (cx, cy, rx, ry)
+          vec2 pDelta = (uv - uPersonBox.xy) / max(vec2(0.12), uPersonBox.zw);
+          // Slightly wider shoulders in lower half of person box
+          float shoulderExpand = mix(1.18, 0.88, smoothstep(0.35, 0.92, uv.y));
+          float pRad = length(vec2(pDelta.x / shoulderExpand, pDelta.y));
+          float insidePrior = 1.0 - smoothstep(0.76, 1.32, pRad);
+          float outsidePenalty = smoothstep(0.98, 1.48, pRad) * 0.16;
+
+          float lo = clamp(uSimilarity * 0.88 + uChoke * 0.22 + outsidePenalty - insidePrior * 0.04, 0.02, 0.92);
+          float hi = lo + max(0.022, uSmoothness * 1.08);
+          float mask = smoothstep(lo, hi, metric) * (1.0 - smoothstep(1.38, 1.72, pRad) * 0.85);
+          alpha *= clamp(mask, 0.0, 1.0);
+
+          // Adaptive edge spill suppression
+          if (uSpill > 0.001) {
+            float luma = dot(srgb, vec3(0.299, 0.587, 0.114));
+            if (uKeyColor.g >= uKeyColor.b && uKeyColor.g >= uKeyColor.r && (uKeyColor.g - max(uKeyColor.r, uKeyColor.b)) > 0.12) {
+              float avgRB = 0.5 * (srgb.r + srgb.b);
+              float despill = clamp(max(0.0, srgb.g - avgRB) * uSpill * 1.4, 0.0, srgb.g);
+              srgb.g -= despill;
+              srgb += vec3(despill * 0.15, 0.0, despill * 0.12);
+            } else {
+              float edgeSpill = (1.0 - smoothstep(lo, hi + 0.16, metric)) * uSpill * 0.55;
+              srgb = mix(srgb, vec3(luma), edgeSpill);
+            }
           }
         }
 
@@ -5741,8 +5974,9 @@ body.clean-feed-mode .clean-feed-exit {
           mediaName: 'Demo Green Screen Talent',
           width: 3.1,
           height: 1.75,
-          keyMode: 0,               // 0:Chroma, 1:DarkLuma, 2:WhiteBG, 3:FullFrame
+          keyMode: 0,               // 0:Chroma, 1:DarkLuma, 2:WhiteBG, 3:FullFrame, 4:CleanRoom, 5:AutoSmart, 6:GeminiAIPerson
           keyColor: '#00b140',
+          personBox: [0.50, 0.44, 0.32, 0.48], // [cx, cy, rx, ry] UV person envelope calibrated by Gemini Vision
           similarity: 0.26,
           smoothness: 0.12,
           spill: 0.72,
@@ -12226,12 +12460,17 @@ body.clean-feed-mode .clean-feed-exit {
         return obj;
       },
 
-      // Natural-Language 3D Set Director: interprets prompts just like the video demo!
-      executePrompt(rawPrompt) {
+      // Natural-Language 3D Set Director: uses Google Gemini when connected, instant local parser otherwise!
+      async executePrompt(rawPrompt, allowGemini = true) {
         const text = (rawPrompt || '').trim();
         if (!text) return;
         const es = ensureEnvStageState();
         if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+
+        if (allowGemini && typeof geminiStudio !== 'undefined' && geminiStudio.isConnected()) {
+          const handled = await geminiStudio.directSetWithGemini(text);
+          if (handled) return;
+        }
 
         const lower = text.toLowerCase();
         const actions = [];
@@ -12307,7 +12546,11 @@ body.clean-feed-mode .clean-feed-exit {
           actions.push('added table');
         }
 
-        // 5. Walk Mode / Virtual Webcam / Pixel Match / Move Selected
+        // 5. Put Me In Set / Walk Mode / Virtual Webcam / Pixel Match / Move Selected
+        if (/put me|place me|insert me|set myself|my camera|remove.*background|key me/.test(lower)) {
+          await geminiStudio.putMeIn3DSet();
+          actions.push('placed live camera presenter into 3D set');
+        }
         if (/walk|game|fps|explore|roam/.test(lower)) {
           setGizmoMode('walk');
           actions.push('entered Video-Game Walk Mode');
@@ -12316,9 +12559,9 @@ body.clean-feed-mode .clean-feed-exit {
           virtualCamStudio.toggleVirtualWebcamMode(true);
           actions.push('activated Virtual Webcam Studio');
         }
-        if (/pixel match|auto match|align|match frame/.test(lower)) {
-          twoFrameSetStudio.runIterativePixelMatch(6);
-          actions.push('running iterative pixel-match');
+        if (/pixel match|vision match|auto match|align|match frame/.test(lower)) {
+          geminiStudio.runGeminiVisionMatch();
+          actions.push('running vision pixel-match');
         }
         if (/move .*left|shift left/.test(lower) && selectedObjId) {
           const obj = project.objects.find(o => o.id === selectedObjId);
@@ -12508,6 +12751,656 @@ body.clean-feed-mode .clean-feed-exit {
         }
       }
     };
+
+    // =========================================================================
+    // 9E. GOOGLE GEMINI MULTIMODAL AI STUDIO
+    //     Real-Time AI Background Removal, Seamless Camera-to-3D Placement,
+    //     2-Frame 3D Room Architect, Vision Pixel-Match & Creative Set Director
+    // =========================================================================
+    const geminiStudio = {
+      apiKey: '',
+      model: 'gemini-2.5-flash',
+      busy: false,
+      liveAssist: false,
+      lastAssistMs: 0,
+      lastLogLines: [],
+
+      init() {
+        try {
+          this.apiKey = (localStorage.getItem('stage3d_gemini_key') || '').trim();
+          const m = localStorage.getItem('stage3d_gemini_model');
+          if (m) this.model = m;
+        } catch (_) {}
+        this.syncUI();
+      },
+
+      isConnected() {
+        return !!(this.apiKey && this.apiKey.length >= 16);
+      },
+
+      log(msg) {
+        const ts = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        this.lastLogLines.unshift(`[${ts}] ${msg}`);
+        if (this.lastLogLines.length > 24) this.lastLogLines.pop();
+        const box = document.getElementById('gemini-log');
+        if (box) {
+          box.innerHTML = this.lastLogLines.map(l => `<div class="gemini-log-line">${escapeHtml(l)}</div>`).join('');
+        }
+      },
+
+      setBusy(flag) {
+        this.busy = !!flag;
+        this.syncUI();
+      },
+
+      syncUI() {
+        const conn = this.isConnected();
+        const btn = document.getElementById('btn-open-gemini');
+        const dot = document.getElementById('gemini-status-dot');
+        const mDot = document.getElementById('gemini-modal-dot');
+        const cBadge = document.getElementById('gemini-conn-badge');
+        const dirBadge = document.getElementById('dir-ai-badge');
+        const keyInp = document.getElementById('gemini-api-key');
+        const modSel = document.getElementById('gemini-model-select');
+
+        if (btn) btn.classList.toggle('connected', conn);
+        const dotCls = `gemini-dot ${this.busy ? 'busy' : (conn ? 'connected' : '')}`;
+        if (dot) dot.className = dotCls;
+        if (mDot) mDot.className = dotCls;
+        if (cBadge) {
+          cBadge.className = `gemini-pill ${conn ? 'connected' : ''}`;
+          cBadge.textContent = this.busy
+            ? 'GEMINI THINKING…'
+            : (conn ? `LIVE · ${this.model.toUpperCase()}` : 'LOCAL VISION · ADD KEY');
+        }
+        if (dirBadge) {
+          dirBadge.className = `gemini-pill shrink-0 ${conn ? 'connected' : ''}`;
+          dirBadge.textContent = this.busy ? 'GEMINI…' : (conn ? 'GEMINI LIVE' : 'GEMINI · LOCAL');
+        }
+        if (keyInp && document.activeElement !== keyInp && keyInp.value !== this.apiKey) {
+          keyInp.value = this.apiKey;
+        }
+        if (modSel && modSel.value !== this.model) {
+          modSel.value = this.model;
+        }
+      },
+
+      saveConfig(key, model) {
+        this.apiKey = (key || '').trim();
+        if (model) this.model = model;
+        try {
+          if (this.apiKey) localStorage.setItem('stage3d_gemini_key', this.apiKey);
+          else localStorage.removeItem('stage3d_gemini_key');
+          localStorage.setItem('stage3d_gemini_model', this.model);
+        } catch (_) {}
+        this.syncUI();
+        if (this.isConnected()) {
+          this.log(`Connected Google Gemini (${this.model}). Multimodal Vision & 3D Set Direction active.`);
+          showToast(`Google Gemini connected (${this.model})!`);
+        } else {
+          this.log('Cleared Gemini API key — using built-in Local Vision AI.');
+          showToast('Gemini API key cleared (Local Vision AI active)');
+        }
+      },
+
+      canvasToBase64Jpeg(src, maxW = 512) {
+        if (!src) return null;
+        const sw = src.videoWidth || src.naturalWidth || src.width || 640;
+        const sh = src.videoHeight || src.naturalHeight || src.height || 360;
+        if (sw < 4 || sh < 4) return null;
+        const sc = Math.min(1, maxW / sw);
+        const c = document.createElement('canvas');
+        c.width = Math.max(64, Math.round(sw * sc));
+        c.height = Math.max(36, Math.round(sh * sc));
+        c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', 0.80).split(',')[1];
+      },
+
+      captureLiveCameraCanvas() {
+        const c = document.createElement('canvas');
+        c.width = 480; c.height = 270;
+        const ctx = c.getContext('2d');
+        if (mediaStudio.webcamActive && mediaStudio.webcamVideo && mediaStudio.webcamVideo.videoWidth > 0) {
+          ctx.drawImage(mediaStudio.webcamVideo, 0, 0, c.width, c.height);
+          return c;
+        }
+        const subj = getActiveVideoSubject();
+        if (subj?.params?.sourceMode === 'footage' && subj.params.mediaId) {
+          const item = mediaStudio.uploads.get(subj.params.mediaId);
+          if (item && item.el) {
+            ctx.drawImage(item.el, 0, 0, c.width, c.height);
+            return c;
+          }
+        }
+        mediaStudio.paintDemoTalent(currentTime);
+        if (mediaStudio.demoCanvas) {
+          ctx.drawImage(mediaStudio.demoCanvas, 0, 0, c.width, c.height);
+          return c;
+        }
+        return null;
+      },
+
+      // Official Google Gemini REST API (generativelanguage.googleapis.com/v1beta)
+      async callGemini({ prompt, images = [], jsonMode = true, timeoutMs = 15000 }) {
+        if (!this.isConnected()) return null;
+        const parts = [{ text: prompt }];
+        for (const b64 of images) {
+          if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+        }
+        const body = {
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.25,
+            ...(jsonMode ? { responseMimeType: 'application/json' } : {})
+          }
+        };
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        this.setBusy(true);
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: ctrl.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => '');
+            throw new Error(`Gemini HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+          }
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          if (!jsonMode) return rawText;
+          const cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+          return JSON.parse(cleaned);
+        } finally {
+          clearTimeout(timer);
+          this.setBusy(false);
+        }
+      },
+
+      async testConnection() {
+        const keyInp = document.getElementById('gemini-api-key');
+        const modSel = document.getElementById('gemini-model-select');
+        if (keyInp) this.saveConfig(keyInp.value, modSel ? modSel.value : this.model);
+        if (!this.isConnected()) {
+          showToast('Paste a Google Gemini API key first (or use Local Vision AI without a key)');
+          return;
+        }
+        this.log(`Testing live connection to ${this.model}…`);
+        try {
+          const out = await this.callGemini({
+            prompt: 'Reply with JSON: {"ok": true, "greeting": "Gemini 3D Studio online"}',
+            jsonMode: true,
+            timeoutMs: 10000
+          });
+          this.log(`✓ Connected! ${out?.greeting || 'Gemini responded cleanly.'}`);
+          showToast(`Google Gemini connected & verified (${this.model})!`);
+        } catch (err) {
+          this.log(`✗ Connection failed: ${err.message}`);
+          showToast(`Gemini check failed — verify API key (${err.message.slice(0, 60)})`);
+        }
+      },
+
+      // Local fast computer-vision person & backdrop estimator (instant fallback when offline / no API key)
+      analyzeCameraLocally(camCanvas) {
+        const W = 96, H = 54;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(camCanvas, 0, 0, W, H);
+        const px = ctx.getImageData(0, 0, W, H).data;
+
+        // Sample upper & side perimeter for dominant backdrop color
+        let br = 0, bg = 0, bb = 0, bCnt = 0;
+        for (let y = 2; y < Math.floor(H * 0.72); y += 2) {
+          for (const x of [2, 5, 9, W - 10, W - 6, W - 3]) {
+            const i = (y * W + x) * 4;
+            br += px[i]; bg += px[i + 1]; bb += px[i + 2]; bCnt++;
+          }
+        }
+        br /= Math.max(1, bCnt); bg /= Math.max(1, bCnt); bb /= Math.max(1, bCnt);
+        const isGreen = bg > br * 1.28 && bg > bb * 1.25 && bg > 75;
+        const isBlue = bb > br * 1.28 && bb > bg * 1.18 && bb > 75;
+
+        // Estimate foreground person bounding box by difference from perimeter backdrop
+        let sx = 0, sy = 0, fgCnt = 0, minX = W, maxX = 0, minY = H, maxY = 0;
+        for (let y = 3; y < H - 1; y++) {
+          for (let x = 6; x < W - 6; x++) {
+            const i = (y * W + x) * 4;
+            const dist = Math.abs(px[i] - br) + Math.abs(px[i + 1] - bg) + Math.abs(px[i + 2] - bb);
+            if (dist > 82) {
+              sx += x; sy += y; fgCnt++;
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+          }
+        }
+        let cx = 0.50, cy = 0.44, rx = 0.30, ry = 0.48;
+        if (fgCnt > 45) {
+          cx = clamp(((minX + maxX) * 0.5) / W, 0.22, 0.78);
+          // Flip Y to WebGL UV convention (0=bottom, 1=top)
+          cy = clamp(1.0 - ((minY + maxY) * 0.5) / H, 0.22, 0.74);
+          rx = clamp(((maxX - minX) / W) * 0.62, 0.20, 0.44);
+          ry = clamp(((maxY - minY) / H) * 0.62, 0.28, 0.56);
+        }
+        return {
+          backdropType: isGreen ? 'green_screen' : (isBlue ? 'blue_screen' : 'real_room'),
+          dominantBgHex: rgbToHex(br, bg, bb),
+          recommendedKeyMode: 6, // Gemini AI Person Cutout handles both green screens & real rooms cleanly!
+          similarity: isGreen || isBlue ? 0.27 : 0.24,
+          smoothness: isGreen || isBlue ? 0.12 : 0.15,
+          spill: isGreen || isBlue ? 0.80 : 0.48,
+          personBox: [Number(cx.toFixed(3)), Number(cy.toFixed(3)), Number(rx.toFixed(3)), Number(ry.toFixed(3))],
+          sceneBlend: 0.70,
+          lightWrap: 0.72,
+          reason: isGreen ? 'Detected green screen + person silhouette envelope' : (isBlue ? 'Detected blue screen + person silhouette envelope' : 'Detected real room backdrop — calibrated AI Person Cutout matte')
+        };
+      },
+
+      // 1. Gemini Multimodal Background Removal & Person Matte Calibration
+      async calibrateBackgroundRemoval(targetSubj = null, silent = false) {
+        const subj = targetSubj || ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+        const camCanvas = this.captureLiveCameraCanvas();
+        if (!camCanvas) return null;
+
+        let res = null;
+        if (this.isConnected()) {
+          const b64 = this.canvasToBase64Jpeg(camCanvas, 512);
+          try {
+            this.log('Analyzing live camera frame with Google Gemini Vision for real-time background removal…');
+            res = await this.callGemini({
+              prompt: `You are a virtual production compositing supervisor. Analyze this camera frame of a presenter so we can remove the background in real time and seamlessly place them into a 3D video set.
+Return STRICT JSON with these exact keys:
+{
+  "backdropType": "green_screen" | "blue_screen" | "real_room" | "bright_wall" | "dark_room",
+  "dominantBgHex": "#RRGGBB hex color of the backdrop behind the person",
+  "recommendedKeyMode": 6,
+  "similarity": number between 0.16 and 0.42,
+  "smoothness": number between 0.08 and 0.24,
+  "spill": number between 0.35 and 0.90,
+  "personBox": [cx, cy, rx, ry] where cx,cy are normalized center in WebGL UV (0=bottom,1=top) and rx,ry are half-width/half-height (0.18..0.52),
+  "sceneBlend": number between 0.55 and 0.85,
+  "lightWrap": number between 0.55 and 0.95,
+  "reason": "short 1-sentence explanation"
+}`,
+              images: [b64],
+              jsonMode: true
+            });
+            if (res) this.log(`✨ Gemini Vision Keyer: ${res.reason || res.backdropType} (BG ${res.dominantBgHex || ''})`);
+          } catch (err) {
+            this.log(`Gemini Vision fallback (${err.message.slice(0, 65)}) → using Local Vision`);
+          }
+        }
+        if (!res) {
+          res = this.analyzeCameraLocally(camCanvas);
+          this.log(`Local Vision Keyer: ${res.reason} (BG ${res.dominantBgHex})`);
+        }
+
+        const p = subj.params;
+        p.keyMode = (res.recommendedKeyMode >= 0 && res.recommendedKeyMode <= 6) ? res.recommendedKeyMode : 6;
+        if (res.dominantBgHex && /^#[0-9a-f]{6}$/i.test(res.dominantBgHex)) p.keyColor = res.dominantBgHex;
+        if (typeof res.similarity === 'number') p.similarity = clamp(res.similarity, 0.10, 0.55);
+        if (typeof res.smoothness === 'number') p.smoothness = clamp(res.smoothness, 0.04, 0.32);
+        if (typeof res.spill === 'number') p.spill = clamp(res.spill, 0.0, 1.0);
+        if (Array.isArray(res.personBox) && res.personBox.length === 4) {
+          p.personBox = [
+            clamp(Number(res.personBox[0]) || 0.5, 0.15, 0.85),
+            clamp(Number(res.personBox[1]) || 0.44, 0.15, 0.82),
+            clamp(Number(res.personBox[2]) || 0.32, 0.16, 0.52),
+            clamp(Number(res.personBox[3]) || 0.48, 0.22, 0.58)
+          ];
+        }
+        if (typeof res.sceneBlend === 'number') p.sceneBlend = clamp(res.sceneBlend, 0.25, 0.95);
+        if (typeof res.lightWrap === 'number') p.lightWrap = clamp(res.lightWrap, 0.25, 1.2);
+        p.groundShadow = true;
+        p.billboard = true;
+
+        syncLiveCamDock();
+        renderGreenScreenControls();
+        if (activeInspectorTab === 'object') renderInspector();
+        if (!silent) {
+          const srcTag = this.isConnected() ? 'Gemini Vision' : 'Local AI';
+          showToast(`${srcTag} Auto-Keyed Subject (${res.backdropType}) · Seamless 3D matte ready!`);
+        }
+        return res;
+      },
+
+      // 2. Hero 1-Click Workflow: "Put Me In 3D Video Set (Gemini Auto-Studio)"
+      async putMeIn3DSet() {
+        closeGeminiModal();
+        closeGreenScreenStudio();
+        closeEnvStageBuilder();
+        showToast('✨ Gemini Auto-Studio: Setting up 3D Video Set & AI background removal…');
+        await new Promise(r => setTimeout(r, 15));
+
+        const es = ensureEnvStageState();
+        // 1. Ensure a 3D video set is active
+        if (!envStageStudio.getActiveCapture()) {
+          envStageStudio.loadDemoCapture('loft');
+        } else {
+          es.enabled = true;
+        }
+        // 2. Ensure live camera or demo presenter is on stage immediately
+        const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
+        if (!mediaStudio.webcamActive) {
+          mediaStudio.startDemo(subj);
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            Promise.race([mediaStudio.startWebcam(subj), new Promise(r => setTimeout(r, 1100))]).catch(() => {});
+          }
+        }
+        // 3. Calibrate real-time AI Person Cutout background removal with Gemini Vision / Local AI
+        await this.calibrateBackgroundRemoval(subj, true);
+
+        // 4. Place presenter at natural human scale on the 3D set floor with seamless blending
+        const floorY = project.lighting.floorY ?? -1.05;
+        const halfH = (subj.params.height || 1.75) * 0.5 * (subj.scale[1] || 1);
+        subj.pos = [0, Number((floorY + halfH).toFixed(2)), 0.72];
+        subj.rot = [0, 0, 0];
+        autoBlendSubjectToScene();
+
+        // 5. Enable Virtual Webcam Studio + Real-Time Webcam-to-3D-Room Lighting Matching
+        virtualCamStudio.active = true;
+        es.lightMatchMode = 'realtime';
+        es.lightMatchStrength = 0.92;
+        envStageStudio.lastRealtimeProbeMs = 0;
+        envStageStudio.tickRealtimeLightMatcher(performance.now() + 200, currentTime);
+
+        syncEnvStageBadge();
+        renderLightProbeUI();
+        syncLiveCamDock();
+        virtualCamStudio.syncButtons();
+        closeGeminiModal();
+        closeGreenScreenStudio();
+        closeEnvStageBuilder();
+        syncAllUI();
+
+        const modeTag = this.isConnected() ? 'Google Gemini' : 'Gemini Local AI';
+        this.log(`✓ ${modeTag} placed live camera presenter into 3D Video Set with AI Person Cutout + Real-Time Room Lighting Match.`);
+        showToast(`${modeTag}: You're live in the 3D Video Set — AI background removed & lighting matched!`);
+      },
+
+      // 3. Gemini 2-Frame 3D Video Set Architect (Video Idea Integration!)
+      async analyzeTwoFrameSetWithGemini() {
+        if (!twoFrameSetStudio.frameA || !twoFrameSetStudio.frameB) {
+          twoFrameSetStudio.generateDemoTwoFramePair('loft');
+        }
+        if (!this.isConnected()) {
+          this.log('Running Local 2-Frame 3D Set Architect (add Gemini API key for semantic Gemini Vision object labeling)…');
+          twoFrameSetStudio.build3DSetFromTwoFrames('Gemini Local 2-Frame');
+          return;
+        }
+        const b64A = this.canvasToBase64Jpeg(twoFrameSetStudio.frameA, 640);
+        const b64B = this.canvasToBase64Jpeg(twoFrameSetStudio.frameB, 640);
+        this.log('Sending Frame A & Frame B to Google Gemini Vision to architect 3D room walls, objects & lighting…');
+        try {
+          const plan = await this.callGemini({
+            prompt: `You are an expert 3D video set architect reconstructing a navigable 3D room from two video frames (Image 1 = main frontal view, Image 2 = second wider angle).
+Return STRICT JSON:
+{
+  "setName": "short descriptive room name",
+  "width": number 8.0..18.0,
+  "height": number 4.5..9.5,
+  "depth": number 8.0..18.0,
+  "horizonY": number 0.35..0.65,
+  "floorSplit": number 0.60..0.82,
+  "corners": { "tl": [u,v], "tr": [u,v], "br": [u,v], "bl": [u,v] },
+  "objects": [
+    { "name": "e.g. Framed Wall Art", "u0": 0..1, "v0": 0..1, "u1": 0..1, "v1": 0..1, "shape": "box_3d" | "cylinder_3d" | "extruded_3d" | "dome_3d", "depth": 0.14..1.2 }
+  ],
+  "lighting": { "keyAzimuth": -180..180, "keyElevation": 15..75, "keyColor": "#RRGGBB", "rimColor": "#RRGGBB" },
+  "notes": "short 1-sentence architectural summary"
+}`,
+            images: [b64A, b64B],
+            jsonMode: true,
+            timeoutMs: 20000
+          });
+          if (!plan) throw new Error('Empty Gemini response');
+
+          const es = ensureEnvStageState();
+          const cap = envStageStudio.createOrUpdateCaptureFromCanvas(twoFrameSetStudio.frameA, plan.setName || 'Gemini 3D Video Set', 'main', true);
+          if (!cap) return;
+
+          es.architecture = 'room_box';
+          es.width = clamp(Number(plan.width) || 11.4, 6, 20);
+          es.height = clamp(Number(plan.height) || 6.4, 3.5, 12);
+          es.depth = clamp(Number(plan.depth) || 11.0, 6, 20);
+          es.baseWidth = es.width; es.baseHeight = es.height; es.baseDepth = es.depth; es.spaciousness = 1.0;
+          if (typeof plan.horizonY === 'number') es.horizonY = clamp(plan.horizonY, 0.25, 0.75);
+          if (typeof plan.floorSplit === 'number') es.floorSplit = clamp(plan.floorSplit, 0.52, 0.88);
+          if (plan.corners && plan.corners.tl && plan.corners.br) {
+            for (const k of ['tl', 'tr', 'br', 'bl']) {
+              if (Array.isArray(plan.corners[k]) && plan.corners[k].length === 2) {
+                es.corners[k] = [clamp(Number(plan.corners[k][0]), 0.04, 0.96), clamp(Number(plan.corners[k][1]), 0.04, 0.96)];
+              }
+            }
+          }
+          es.enabled = true;
+
+          // Fuse Frame B extended side walls
+          const fW = twoFrameSetStudio.frameB.width, fH = twoFrameSetStudio.frameB.height;
+          const makeSide = (sx, sw) => {
+            const sc = document.createElement('canvas'); sc.width = 768; sc.height = 768;
+            sc.getContext('2d').drawImage(twoFrameSetStudio.frameB, sx, Math.round(fH * 0.04), sw, Math.round(fH * 0.90), 0, 0, 768, 768);
+            return sc;
+          };
+          cap.canvases.left = makeSide(0, Math.max(64, Math.round(fW * 0.28)));
+          cap.canvases.right = makeSide(Math.round(fW * 0.72), Math.max(64, Math.round(fW * 0.28)));
+          if (engine.ok) {
+            cap.textures.left = envStageStudio.uploadCanvasPixelPerfect(gl, cap.canvases.left, cap.textures.left);
+            cap.textures.right = envStageStudio.uploadCanvasPixelPerfect(gl, cap.canvases.right, cap.textures.right);
+          }
+          envStageStudio.meshCacheKey = '';
+
+          // Model Gemini's semantically labeled 3D room objects (or auto-scan fallback if empty)
+          project.objects = project.objects.filter(o => o.type !== 'captured_prop');
+          let modeled = 0;
+          if (Array.isArray(plan.objects) && plan.objects.length) {
+            for (const item of plan.objects.slice(0, 8)) {
+              const u0 = clamp(Number(item.u0), 0.02, 0.94), v0 = clamp(Number(item.v0), 0.02, 0.94);
+              const u1 = clamp(Number(item.u1), u0 + 0.04, 0.98), v1 = clamp(Number(item.v1), v0 + 0.04, 0.98);
+              const obj = roomObjectScanner.createModeledPropFromRegion(cap, u0, v0, u1, v1, null, 0, 0, item.name || 'Room Object');
+              if (obj) {
+                if (item.shape) obj.params.modelShape = item.shape;
+                if (typeof item.depth === 'number') obj.params.depth = clamp(item.depth, 0.1, 1.6);
+                project.objects.push(obj);
+                modeled++;
+              }
+            }
+            if (modeled && roomObjectScanner.inpaintBg) roomObjectScanner.inpaintRoomBackground(cap);
+          }
+          if (!modeled) roomObjectScanner.scanAndModelRoomObjects(true);
+
+          if (plan.lighting) {
+            if (typeof plan.lighting.keyAzimuth === 'number') project.lighting.keyAzimuth = plan.lighting.keyAzimuth;
+            if (typeof plan.lighting.keyElevation === 'number') project.lighting.keyElevation = clamp(plan.lighting.keyElevation, 12, 80);
+            if (/^#[0-9a-f]{6}$/i.test(plan.lighting.keyColor || '')) project.lighting.keyColor = plan.lighting.keyColor;
+            if (/^#[0-9a-f]{6}$/i.test(plan.lighting.rimColor || '')) project.lighting.rimColor = plan.lighting.rimColor;
+          }
+          es.lightMatchMode = 'captured';
+          envStageStudio.analyzeCapturedEnvironment(true);
+
+          syncAllUI();
+          renderEnvCapturesLibrary();
+          renderEnvObjectsList();
+          renderEnvStageControls();
+          renderLightProbeUI();
+          drawEnvCalibrationCanvas();
+          this.log(`✨ Gemini 2-Frame Architect: built "${plan.setName || '3D Set'}" (${es.width}×${es.depth}m, ${modeled} labeled 3D objects). ${plan.notes || ''}`);
+          showToast(`Gemini built "${plan.setName || '3D Set'}" with ${modeled} movable 3D objects!`);
+          await this.runGeminiVisionMatch();
+        } catch (err) {
+          this.log(`Gemini 2-Frame fallback (${err.message.slice(0, 70)}) → running local 2-frame builder`);
+          twoFrameSetStudio.build3DSetFromTwoFrames();
+        }
+      },
+
+      // 4. Gemini Visual-Diff Pixel-Match (Compares Reference Frame A vs Live 3D Set)
+      async runGeminiVisionMatch() {
+        const es = ensureEnvStageState();
+        let cap = envStageStudio.getActiveCapture();
+        if (!cap) { envStageStudio.loadDemoCapture('loft'); cap = envStageStudio.getActiveCapture(); }
+        if (!this.isConnected()) {
+          twoFrameSetStudio.runIterativePixelMatch(4);
+          return;
+        }
+        renderFrame(currentTime, true);
+        const refB64 = this.canvasToBase64Jpeg(twoFrameSetStudio.frameA || cap.rawMain, 512);
+        const curB64 = this.canvasToBase64Jpeg(canvas, 512);
+        this.log('Comparing Reference Frame A vs live 3D render with Google Gemini Vision…');
+        try {
+          const diff = await this.callGemini({
+            prompt: `Compare Image 1 (original video reference frame) with Image 2 (our live 3D reconstructed set). Suggest fine grading & lens adjustments so Image 2 matches Image 1 as closely as possible.
+Return STRICT JSON:
+{
+  "exposureDelta": number -0.35..0.35,
+  "contrastDelta": number -0.25..0.25,
+  "saturationDelta": number -0.25..0.25,
+  "tempDelta": number -0.25..0.25,
+  "fovDelta": number -8..8,
+  "critique": "short 1-sentence visual comparison"
+}`,
+            images: [refB64, curB64],
+            jsonMode: true,
+            timeoutMs: 14000
+          });
+          if (diff) {
+            es.exposure = clamp((es.exposure ?? 1.05) + (Number(diff.exposureDelta) || 0), 0.5, 2.0);
+            es.contrast = clamp((es.contrast ?? 1.04) + (Number(diff.contrastDelta) || 0), 0.65, 1.6);
+            es.saturation = clamp((es.saturation ?? 1.04) + (Number(diff.saturationDelta) || 0), 0.5, 1.8);
+            es.temp = clamp((es.temp || 0) + (Number(diff.tempDelta) || 0), -0.5, 0.5);
+            project.camera.fov = clamp((project.camera.fov || 44) + (Number(diff.fovDelta) || 0), 30, 65);
+            this.log(`✨ Gemini Vision Critique: ${diff.critique || 'Applied optical & color alignment.'}`);
+          }
+        } catch (err) {
+          this.log(`Gemini Vision Match note: ${err.message.slice(0, 70)}`);
+        }
+        twoFrameSetStudio.runIterativePixelMatch(3);
+      },
+
+      // 5. Gemini Creative Natural-Language 3D Set Director
+      async directSetWithGemini(promptText) {
+        const text = (promptText || '').trim();
+        if (!text) return false;
+        if (!this.isConnected()) return false;
+
+        const es = ensureEnvStageState();
+        if (!envStageStudio.getActiveCapture()) envStageStudio.loadDemoCapture('loft');
+        renderFrame(currentTime, true);
+        const vpB64 = this.canvasToBase64Jpeg(canvas, 448);
+        const objSummary = project.objects.map(o => `${o.name} (${o.type})`).slice(0, 12).join(', ');
+        this.log(`Directing 3D set via Gemini: "${text}"`);
+        try {
+          const plan = await this.callGemini({
+            prompt: `You are the AI Director for Stage3D, a live WebGL2 3D Video Set builder.
+Current room: spaciousness=${es.spaciousness || 1.0}, objects=[${objSummary}].
+User instruction: "${text}"
+Return STRICT JSON with ONLY the fields needed to fulfill the request:
+{
+  "summary": "short 1-sentence confirmation",
+  "spaciousness": optional number 0.8..2.2,
+  "wallArtStyle": optional "bauhaus" | "ocean" | "tokyo" | "botanical" | "mono" | "gold",
+  "lightingMood": optional "sunset" | "night" | "daylight" | "neon" | "gallery" | "dramatic",
+  "envGrading": optional { "exposure": 0.5..1.9, "temp": -0.5..0.5, "contrast": 0.7..1.5, "saturation": 0.4..1.8 },
+  "stageLights": optional { "keyColor": "#RRGGBB", "keyIntensity": 0.8..3.8, "rimColor": "#RRGGBB", "rimIntensity": 0.5..3.2 },
+  "addProps": optional [{ "name": "Prop Name", "shape": "box" | "sphere" | "cone" | "cylinder" | "torus", "pos": [x,y,z], "scale": [sx,sy,sz], "color": "#RRGGBB", "emissive": "#RRGGBB", "emissiveStrength": 0..2.5 }],
+  "moveObjects": optional [{ "matchName": "substring", "deltaPos": [dx,dy,dz] }],
+  "enterWalkMode": optional boolean,
+  "enableVirtualCam": optional boolean,
+  "putMeInSet": optional boolean,
+  "runVisionMatch": optional boolean
+}`,
+            images: [vpB64],
+            jsonMode: true,
+            timeoutMs: 16000
+          });
+          if (!plan) return false;
+          snapshotProject();
+
+          if (typeof plan.spaciousness === 'number') setDirector.applySpaciousness(plan.spaciousness, true);
+          if (plan.wallArtStyle) setDirector.swapWallArtwork(plan.wallArtStyle);
+          if (plan.lightingMood) setDirector.applyLightingMood(plan.lightingMood);
+          if (plan.envGrading) {
+            const g = plan.envGrading;
+            if (typeof g.exposure === 'number') es.exposure = clamp(g.exposure, 0.4, 2.1);
+            if (typeof g.temp === 'number') es.temp = clamp(g.temp, -0.6, 0.6);
+            if (typeof g.contrast === 'number') es.contrast = clamp(g.contrast, 0.5, 1.8);
+            if (typeof g.saturation === 'number') es.saturation = clamp(g.saturation, 0.0, 2.0);
+          }
+          if (plan.stageLights) {
+            const sl = plan.stageLights;
+            if (/^#[0-9a-f]{6}$/i.test(sl.keyColor || '')) project.lighting.keyColor = sl.keyColor;
+            if (typeof sl.keyIntensity === 'number') project.lighting.keyIntensity = clamp(sl.keyIntensity, 0.5, 4.5);
+            if (/^#[0-9a-f]{6}$/i.test(sl.rimColor || '')) project.lighting.rimColor = sl.rimColor;
+            if (typeof sl.rimIntensity === 'number') project.lighting.rimIntensity = clamp(sl.rimIntensity, 0.2, 4.0);
+          }
+          if (Array.isArray(plan.addProps)) {
+            const fy = project.lighting.floorY ?? -1.05;
+            for (const pr of plan.addProps.slice(0, 4)) {
+              const allowed = ['box', 'sphere', 'cone', 'cylinder', 'torus'];
+              const sh = allowed.includes(pr.shape) ? pr.shape : 'box';
+              const sc = Array.isArray(pr.scale) && pr.scale.length === 3 ? pr.scale.map(v => clamp(Number(v) || 0.8, 0.15, 4.0)) : [0.8, 0.8, 0.8];
+              const ps = Array.isArray(pr.pos) && pr.pos.length === 3 ? [clamp(Number(pr.pos[0]) || 0, -5, 5), clamp(Number(pr.pos[1]) || (fy + sc[1] * 0.5), fy + 0.15, 4.5), clamp(Number(pr.pos[2]) || -1.5, -5.5, 2.5)] : [0, fy + sc[1] * 0.5, -1.5];
+              const obj = createDefaultObject(sh, {
+                name: pr.name || 'Gemini 3D Prop',
+                pos: ps,
+                scale: sc,
+                material: {
+                  color: /^#[0-9a-f]{6}$/i.test(pr.color || '') ? pr.color : '#64748b',
+                  metallic: 0.25, roughness: 0.42, clearcoat: 0.3, clearcoatRough: 0.2,
+                  emissive: /^#[0-9a-f]{6}$/i.test(pr.emissive || '') ? pr.emissive : '#000000',
+                  emissiveStrength: clamp(Number(pr.emissiveStrength) || 0, 0, 3.0),
+                  opacity: 1
+                }
+              });
+              project.objects.push(obj);
+              selectedObjId = obj.id;
+            }
+          }
+          if (Array.isArray(plan.moveObjects)) {
+            for (const mv of plan.moveObjects) {
+              const needle = String(mv.matchName || '').toLowerCase();
+              const obj = project.objects.find(o => o.name.toLowerCase().includes(needle));
+              if (obj && Array.isArray(mv.deltaPos) && mv.deltaPos.length === 3) {
+                obj.pos[0] += clamp(Number(mv.deltaPos[0]) || 0, -4, 4);
+                obj.pos[1] += clamp(Number(mv.deltaPos[1]) || 0, -2, 3);
+                obj.pos[2] += clamp(Number(mv.deltaPos[2]) || 0, -4, 4);
+              }
+            }
+          }
+          if (plan.enterWalkMode) setGizmoMode('walk');
+          if (plan.putMeInSet) await this.putMeIn3DSet();
+          else if (plan.enableVirtualCam) virtualCamStudio.toggleVirtualWebcamMode(true);
+          if (plan.runVisionMatch) await this.runGeminiVisionMatch();
+
+          syncAllUI();
+          this.log(`✨ Gemini Director: ${plan.summary || 'Applied 3D set edits.'}`);
+          showToast(`Gemini Director: ${plan.summary || 'Updated 3D set!'}`);
+          return true;
+        } catch (err) {
+          this.log(`Gemini Director fallback (${err.message.slice(0, 65)}) → running instant local director`);
+          return false;
+        }
+      },
+
+      tickLiveAssist(now) {
+        if (!this.liveAssist || !this.isConnected() || this.busy) return;
+        if (now - this.lastAssistMs < 7000) return;
+        const subj = getActiveVideoSubject();
+        if (!subj) return;
+        this.lastAssistMs = now;
+        this.calibrateBackgroundRemoval(subj, true);
+      }
+    };
+
+    function openGeminiModal() {
+      geminiStudio.syncUI();
+      document.getElementById('gemini-modal').classList.remove('hidden');
+    }
+    function closeGeminiModal() {
+      document.getElementById('gemini-modal').classList.add('hidden');
+    }
 
     function smoothstepVal(e0, e1, x) {
       const t = clamp((x - e0) / Math.max(0.0001, e1 - e0), 0, 1);
@@ -13767,6 +14660,8 @@ body.clean-feed-mode .clean-feed-exit {
         gl.uniform1i(chromaP.u.uKeyMode, p.keyMode ?? 0);
         gl.uniform1i(chromaP.u.uHasBgRef, mediaStudio.hasBgRef ? 1 : 0);
         gl.uniform3fv(chromaP.u.uKeyColor, hexToSrgb(p.keyColor || '#00b140'));
+        const pb = Array.isArray(p.personBox) && p.personBox.length === 4 ? p.personBox : [0.50, 0.44, 0.32, 0.48];
+        if (chromaP.u.uPersonBox) gl.uniform4f(chromaP.u.uPersonBox, pb[0], pb[1], pb[2], pb[3]);
         gl.uniform1f(chromaP.u.uSimilarity, p.similarity ?? 0.25);
         gl.uniform1f(chromaP.u.uSmoothness, p.smoothness ?? 0.12);
         gl.uniform1f(chromaP.u.uSpill, p.spill ?? 0.78);
@@ -15719,6 +16614,7 @@ body.clean-feed-mode .clean-feed-exit {
       if (matteChk) matteChk.checked = !!p.matteView;
 
       box.appendChild(selectRow('Key Removal Mode', p.keyMode ?? 0, [
+        [6, 'Gemini AI Person Cutout (Smart Matte)'],
         [0, 'Chroma Key (Green / Blue / Any)'],
         [4, 'Clean Room Key (No Green Screen!)'],
         [5, 'Auto Smart-Key (Auto Perimeter)'],
@@ -16623,6 +17519,7 @@ body.clean-feed-mode .clean-feed-exit {
           vc.appendChild(srcBtns);
 
           vc.appendChild(selectRow('Key Removal Mode', p.keyMode ?? 0, [
+            [6, 'Gemini AI Person Cutout (Smart Matte)'],
             [0, 'Chroma Key (Green/Blue)'], [4, 'Clean Room (No Green Screen)'], [5, 'Auto Smart-Key'],
             [1, 'Luma Dark (Black BG)'], [2, 'White Studio BG'], [3, 'Full Frame (No Key)']
           ], v => { p.keyMode = parseInt(v, 10); syncLiveCamDock(); }));
@@ -18037,6 +18934,10 @@ body.clean-feed-mode .clean-feed-exit {
         const subj = ensureVideoSubjectOnStage(mediaStudio.webcamActive ? 'webcam' : 'demo');
         const p = subj.params;
         const kind = btn.dataset.gsPreset;
+        if (kind === 'gemini') {
+          geminiStudio.calibrateBackgroundRemoval(subj);
+          return;
+        }
         if (kind === 'room') {
           mediaStudio.captureCleanPlate(false);
           return;
@@ -18553,9 +19454,9 @@ body.clean-feed-mode .clean-feed-exit {
     };
     document.getElementById('btn-set-director-run').addEventListener('click', runDirInput);
     if (dirInput) dirInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runDirInput(); } });
-    document.getElementById('btn-dir-pixel-match').addEventListener('click', () => twoFrameSetStudio.runIterativePixelMatch(6));
+    document.getElementById('btn-dir-pixel-match').addEventListener('click', () => geminiStudio.runGeminiVisionMatch());
     document.querySelectorAll('[data-dir-cmd]').forEach(btn => {
-      btn.addEventListener('click', () => setDirector.executePrompt(btn.dataset.dirCmd));
+      btn.addEventListener('click', () => setDirector.executePrompt(btn.dataset.dirCmd, false));
     });
     document.getElementById('btn-ref-compare').addEventListener('click', () => twoFrameSetStudio.toggleRefCompare());
     document.getElementById('btn-exit-walk').addEventListener('click', () => setGizmoMode('orbit'));
@@ -18564,6 +19465,67 @@ body.clean-feed-mode .clean-feed-exit {
     document.getElementById('btn-virtual-cam').addEventListener('click', () => virtualCamStudio.toggleVirtualWebcamMode());
     document.getElementById('btn-clean-feed').addEventListener('click', () => virtualCamStudio.toggleCleanFeedMode(true));
     document.getElementById('btn-exit-clean-feed').addEventListener('click', () => virtualCamStudio.toggleCleanFeedMode(false));
+
+    // Google Gemini Multimodal Studio Wiring
+    document.getElementById('btn-open-gemini').addEventListener('click', openGeminiModal);
+    document.getElementById('dir-ai-badge').addEventListener('click', openGeminiModal);
+    document.getElementById('btn-close-gemini').addEventListener('click', closeGeminiModal);
+    document.getElementById('gemini-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'gemini-modal') closeGeminiModal();
+    });
+    document.getElementById('btn-gemini-toggle-vis').addEventListener('click', () => {
+      const inp = document.getElementById('gemini-api-key');
+      const btn = document.getElementById('btn-gemini-toggle-vis');
+      if (!inp || !btn) return;
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      btn.textContent = isPwd ? 'Hide' : 'Show';
+    });
+    document.getElementById('btn-gemini-save').addEventListener('click', () => {
+      const key = document.getElementById('gemini-api-key')?.value || '';
+      const model = document.getElementById('gemini-model-select')?.value || 'gemini-2.5-flash';
+      geminiStudio.saveConfig(key, model);
+    });
+    document.getElementById('gemini-model-select').addEventListener('change', (e) => {
+      geminiStudio.model = e.target.value;
+      try { localStorage.setItem('stage3d_gemini_model', geminiStudio.model); } catch (_) {}
+      geminiStudio.syncUI();
+      geminiStudio.log(`Switched Gemini model to ${geminiStudio.model}`);
+    });
+    document.getElementById('btn-gemini-test').addEventListener('click', () => geminiStudio.testConnection());
+    document.getElementById('btn-gemini-clear').addEventListener('click', () => {
+      const inp = document.getElementById('gemini-api-key');
+      if (inp) inp.value = '';
+      geminiStudio.saveConfig('', geminiStudio.model);
+    });
+    document.getElementById('gemini-live-assist').addEventListener('change', (e) => {
+      geminiStudio.liveAssist = e.target.checked;
+      geminiStudio.lastAssistMs = 0;
+      geminiStudio.log(e.target.checked ? 'Continuous Gemini Live Assist ON (re-checks camera every 7s when connected)' : 'Continuous Gemini Live Assist OFF');
+      showToast(e.target.checked ? 'Gemini Live Assist ON (7s auto-tracking)' : 'Gemini Live Assist OFF');
+    });
+    document.getElementById('btn-gemini-hero-place').addEventListener('click', () => geminiStudio.putMeIn3DSet());
+    document.getElementById('btn-dir-put-me-in').addEventListener('click', () => geminiStudio.putMeIn3DSet());
+    document.getElementById('btn-gs-gemini-auto').addEventListener('click', () => geminiStudio.putMeIn3DSet());
+    document.getElementById('btn-dock-gemini-key').addEventListener('click', () => geminiStudio.calibrateBackgroundRemoval());
+    document.getElementById('btn-env-gemini-2frame').addEventListener('click', () => geminiStudio.analyzeTwoFrameSetWithGemini());
+    document.getElementById('btn-gemini-act-key').addEventListener('click', () => { closeGeminiModal(); geminiStudio.calibrateBackgroundRemoval(); });
+    document.getElementById('btn-gemini-act-2frame').addEventListener('click', () => { closeGeminiModal(); openEnvStageBuilder(); geminiStudio.analyzeTwoFrameSetWithGemini(); });
+    document.getElementById('btn-gemini-act-match').addEventListener('click', () => { closeGeminiModal(); geminiStudio.runGeminiVisionMatch(); });
+    document.getElementById('btn-gemini-act-blend').addEventListener('click', () => geminiStudio.putMeIn3DSet());
+    const runGeminiModalPrompt = () => {
+      const inp = document.getElementById('gemini-modal-prompt');
+      if (!inp) return;
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = '';
+      closeGeminiModal();
+      setDirector.executePrompt(cmd, true);
+    };
+    document.getElementById('btn-gemini-modal-run').addEventListener('click', runGeminiModalPrompt);
+    document.getElementById('gemini-modal-prompt').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); runGeminiModalPrompt(); }
+    });
 
     // Interactive Pixel-Perfect Corner, Horizon & Box-Select Drag Calibration on #env-calib-canvas
     const envCalibCanvas = document.getElementById('env-calib-canvas');
@@ -18651,6 +19613,7 @@ body.clean-feed-mode .clean-feed-exit {
         closePresetVault();
         closeGreenScreenStudio();
         closeEnvStageBuilder();
+        closeGeminiModal();
         closeTakeReadyModal();
         closeRenderModal();
         return;
@@ -18740,7 +19703,8 @@ body.clean-feed-mode .clean-feed-exit {
       const m1 = document.getElementById('envstage-modal');
       const m2 = document.getElementById('template-modal');
       const m3 = document.getElementById('preset-modal');
-      return (m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')) || (m3 && !m3.classList.contains('hidden'));
+      const m4 = document.getElementById('gemini-modal');
+      return (m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')) || (m3 && !m3.classList.contains('hidden')) || (m4 && !m4.classList.contains('hidden'));
     }
 
     function tick(now) {
@@ -18760,6 +19724,7 @@ body.clean-feed-mode .clean-feed-exit {
         }
         walkMode.tick(dt);
         envStageStudio.tickRealtimeLightMatcher(now, currentTime);
+        geminiStudio.tickLiveAssist(now);
         renderFrame(currentTime, false);
         mediaStudio.renderPreviewModal(currentTime);
         mediaStudio.updateLiveRecTimer();
@@ -18785,6 +19750,7 @@ body.clean-feed-mode .clean-feed-exit {
     populateTemplateSelect();
     initWebGL();
     mediaStudio.refreshDevices();
+    geminiStudio.init();
     syncAllUI();
     requestAnimationFrame(tick);
   })();
